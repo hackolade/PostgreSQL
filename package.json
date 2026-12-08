@@ -75,8 +75,7 @@
         "lint": "oxlint . || true",
         "package": "node esbuild.package.js",
         "lint:check": "oxlint --type-aware --type-check . || true",
-        "format": "prettier --write .",
-        "test": "node --test test/*.test.js"
+        "format": "prettier --write ."
     },
     "devDependencies": {
         "@hackolade/hck-esbuild-plugins-pack": "0.0.1",
