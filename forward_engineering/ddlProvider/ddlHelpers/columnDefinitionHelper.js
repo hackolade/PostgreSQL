@@ -94,7 +94,6 @@ const SQL_VALUE_FUNCTIONS = new Set([
 	'localtimestamp',
 	'current_user',
 	'session_user',
-	'user',
 	'current_role',
 	'null',
 ]);
