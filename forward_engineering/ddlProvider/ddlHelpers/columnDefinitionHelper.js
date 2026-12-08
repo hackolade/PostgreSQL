@@ -86,13 +86,30 @@ const decorateType = (type, columnDefinition) => {
 	return addArrayDecorator(type, array_type);
 };
 
-const decorateDefault = (type, defaultValue, isArrayType) => {
-	const constantsValues = ['current_timestamp', 'current_user', 'null'];
+const SQL_VALUE_FUNCTIONS = new Set([
+	'current_date',
+	'current_time',
+	'current_timestamp',
+	'localtime',
+	'localtimestamp',
+	'current_user',
+	'session_user',
+	'current_role',
+	'null',
+]);
 
-	const isConstantValue = constantsValues.includes(_.toLower(defaultValue));
+const FUNCTION_CALL = /^[a-z_][\w$]*(\.[a-z_][\w$]*)?\(.*\)$/isu;
+
+const isEvaluatedDefault = defaultValue => {
+	const value = _.trim(defaultValue);
+
+	return SQL_VALUE_FUNCTIONS.has(_.toLower(value)) || FUNCTION_CALL.test(value);
+};
+
+const decorateDefault = (type, defaultValue, isArrayType) => {
 	const isQuotableType = isString(type) || isDateTime(type) || isUUID(type) || isInet(type);
 
-	if (!isQuotableType || isConstantValue || isArrayType) {
+	if (!isQuotableType || isArrayType || isEvaluatedDefault(defaultValue)) {
 		return defaultValue;
 	}
 
