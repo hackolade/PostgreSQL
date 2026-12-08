@@ -73,6 +73,7 @@
     },
     "scripts": {
         "lint": "oxlint . || true",
+        "test": "node --test",
         "package": "node esbuild.package.js",
         "lint:check": "oxlint --type-aware --type-check . || true",
         "format": "prettier --write ."
