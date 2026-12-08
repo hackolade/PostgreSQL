@@ -110,6 +110,8 @@ const getKeys = (keys, jsonSchema) => {
 	});
 };
 
+const getExistingKeys = (keys, jsonSchema) => getKeys(keys, jsonSchema).filter(key => key.name);
+
 const getCompositePrimaryKeys = jsonSchema => {
 	if (!Array.isArray(jsonSchema.primaryKey)) {
 		return [];
@@ -251,6 +253,7 @@ module.exports = {
 	isInlineUnique,
 	isInlinePrimaryKey,
 	getKeys,
+	getExistingKeys,
 	hydratePrimaryKeyOptions,
 	hydrateUniqueOptions,
 	getUniqueKeyType,
