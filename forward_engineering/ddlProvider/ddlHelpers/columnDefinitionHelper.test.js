@@ -22,6 +22,7 @@ const CASES = [
 	{ type: 'varchar', value: 'NULL', expected: 'NULL' },
 	{ type: 'integer', value: "nextval('s'::regclass)", expected: "nextval('s'::regclass)" },
 	{ type: 'varchar', value: 'abc', expected: "'abc'" },
+	{ type: 'varchar', value: 'Pending (review)', expected: "'Pending (review)'" },
 	{ type: 'varchar', value: 'now', expected: "'now'" },
 	{ type: 'date', value: '2024-01-01', expected: "'2024-01-01'" },
 	{ type: 'uuid', value: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', expected: "'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'" },
