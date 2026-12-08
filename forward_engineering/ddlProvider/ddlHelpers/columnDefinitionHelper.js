@@ -99,7 +99,6 @@ const SQL_VALUE_FUNCTIONS = new Set([
 	'null',
 ]);
 
-// now(), gen_random_uuid(), public.my_func(1): evaluated at insert, so never quoted
 const FUNCTION_CALL = /^[a-z_][\w$]*(\.[a-z_][\w$]*)?\(.*\)$/isu;
 
 const isEvaluatedDefault = defaultValue => {
