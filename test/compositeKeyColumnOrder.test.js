@@ -86,4 +86,21 @@ describe('Composite keys in ALTER scripts', () => {
 		assert.match(script, /UNIQUE \(a\)/);
 		assert.match(script, /INCLUDE \(d, b\)/);
 	});
+
+	it('lists the INCLUDE columns of a single-column primary key in key order', () => {
+		const collection = getCollection({});
+		collection.properties = {
+			a: {
+				...properties.a,
+				primaryKey: true,
+				compMod: { oldField: { name: 'a', primaryKey: false } },
+				primaryKeyOptions: [{ constraintName: 'pk_a', indexInclude: includeInReverseTableOrder }],
+			},
+		};
+
+		const script = getScripts(getModifyPkConstraintsScriptDtos(collection));
+
+		assert.match(script, /PRIMARY KEY \(a\)/);
+		assert.match(script, /INCLUDE \(d, b\)/);
+	});
 });
