@@ -191,14 +191,7 @@ const getConstraintNameForCompositeUniqueKey = (uniqueKey, entityName) => {
  * */
 const getCreateCompositeUniqueKeyDDLProviderConfig = (uniqueKey, entityName, entity, dbVersion) => {
 	const constraintName = getConstraintNameForCompositeUniqueKey(uniqueKey, entityName);
-	const uniqueColumns = _.toPairs(entity.role.properties)
-		.filter(([name, jsonSchema]) =>
-			Boolean(uniqueKey.compositeUniqueKey?.find(keyDto => keyDto.keyId === jsonSchema.GUID)),
-		)
-		.map(([name, jsonSchema]) => ({
-			name,
-			isActivated: jsonSchema.isActivated,
-		}));
+	const uniqueColumns = keyHelper.getExistingKeys(uniqueKey.compositeUniqueKey, entity.role);
 
 	let storageParameters = '';
 	let indexTablespace = '';
@@ -213,14 +206,7 @@ const getCreateCompositeUniqueKeyDDLProviderConfig = (uniqueKey, entityName, ent
 		indexTablespace = uniqueKey.indexTablespace;
 	}
 	if (uniqueKey.indexInclude) {
-		includeColumns = _.toPairs(entity.role.properties)
-			.filter(([name, jsonSchema]) =>
-				Boolean(uniqueKey.indexInclude.find(keyDto => keyDto.keyId === jsonSchema.GUID)),
-			)
-			.map(([name, jsonSchema]) => ({
-				name,
-				isActivated: jsonSchema.isActivated,
-			}));
+		includeColumns = keyHelper.getExistingKeys(uniqueKey.indexInclude, entity.role);
 	}
 
 	const keyType = keyHelper.getUniqueKeyType(uniqueKey, getDbVersion(dbVersion));
@@ -410,14 +396,7 @@ const getCreateRegularUniqueKeyDDLProviderConfig = (columnName, columnJsonSchema
 			indexTablespace = constraintOption.indexTablespace;
 		}
 		if (constraintOption.indexInclude) {
-			includeColumns = _.toPairs(entity.role.properties)
-				.filter(([name, jsonSchema]) =>
-					Boolean(constraintOption.indexInclude.find(keyDto => keyDto.keyId === jsonSchema.GUID)),
-				)
-				.map(([name, jsonSchema]) => ({
-					name,
-					isActivated: jsonSchema.isActivated,
-				}));
+			includeColumns = keyHelper.getExistingKeys(constraintOption.indexInclude, entity.role);
 		}
 
 		deferrable = constraintOption.deferrable;
