@@ -479,11 +479,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -491,6 +493,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -499,11 +502,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -512,6 +517,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -524,6 +530,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -633,11 +640,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -645,6 +654,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -653,11 +663,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -666,6 +678,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -678,6 +691,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -686,6 +700,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Nulls Distinct",
 						"propertyKeyword": "nullsDistinct",
+						"enableForReference": true,
 						"propertyType": "select",
 						"defaultValue": "",
 						"options": ["", "NULLS DISTINCT", "NULLS NOT DISTINCT"]
@@ -1124,11 +1139,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -1136,6 +1153,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -1144,11 +1162,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -1157,6 +1177,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -1169,6 +1190,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -1278,11 +1300,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -1290,6 +1314,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -1298,11 +1323,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -1311,6 +1338,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -1323,6 +1351,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -1331,6 +1360,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Nulls Distinct",
 						"propertyKeyword": "nullsDistinct",
+						"enableForReference": true,
 						"propertyType": "select",
 						"defaultValue": "",
 						"options": ["", "NULLS DISTINCT", "NULLS NOT DISTINCT"]
@@ -1730,11 +1760,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -1742,6 +1774,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -1750,11 +1783,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -1763,6 +1798,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -1775,6 +1811,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -1884,11 +1921,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -1896,6 +1935,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -1904,11 +1944,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -1917,6 +1959,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -1929,6 +1972,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -1937,6 +1981,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Nulls Distinct",
 						"propertyKeyword": "nullsDistinct",
+						"enableForReference": true,
 						"propertyType": "select",
 						"defaultValue": "",
 						"options": ["", "NULLS DISTINCT", "NULLS NOT DISTINCT"]
@@ -2375,11 +2420,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -2387,6 +2434,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -2395,11 +2443,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -2408,6 +2458,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -2420,6 +2471,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -2529,11 +2581,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -2541,6 +2595,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -2549,11 +2604,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -2562,6 +2619,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -2574,6 +2632,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -2582,6 +2641,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Nulls Distinct",
 						"propertyKeyword": "nullsDistinct",
+						"enableForReference": true,
 						"propertyType": "select",
 						"defaultValue": "",
 						"options": ["", "NULLS DISTINCT", "NULLS NOT DISTINCT"]
@@ -3135,11 +3195,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -3147,6 +3209,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -3155,11 +3218,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -3168,6 +3233,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -3180,6 +3246,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -3289,11 +3356,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -3301,6 +3370,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -3309,11 +3379,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -3322,6 +3394,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -3334,6 +3407,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -3342,6 +3416,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Nulls Distinct",
 						"propertyKeyword": "nullsDistinct",
+						"enableForReference": true,
 						"propertyType": "select",
 						"defaultValue": "",
 						"options": ["", "NULLS DISTINCT", "NULLS NOT DISTINCT"]
@@ -3747,11 +3822,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -3759,6 +3836,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -3767,11 +3845,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -3780,6 +3860,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -3792,6 +3873,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -3901,11 +3983,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -3913,6 +3997,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -3921,11 +4006,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -3934,6 +4021,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -3946,6 +4034,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -3954,6 +4043,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Nulls Distinct",
 						"propertyKeyword": "nullsDistinct",
+						"enableForReference": true,
 						"propertyType": "select",
 						"defaultValue": "",
 						"options": ["", "NULLS DISTINCT", "NULLS NOT DISTINCT"]
@@ -4576,11 +4666,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -4588,6 +4680,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With options",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -4596,11 +4689,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -4609,6 +4704,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -4621,6 +4717,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -4730,11 +4827,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -4742,6 +4841,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With options",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -4750,11 +4850,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -4763,6 +4865,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -4775,6 +4878,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -4783,6 +4887,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Nulls Distinct",
 						"propertyKeyword": "nullsDistinct",
+						"enableForReference": true,
 						"propertyType": "select",
 						"defaultValue": "",
 						"options": ["", "NULLS DISTINCT", "NULLS NOT DISTINCT"]
@@ -5168,11 +5273,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -5180,6 +5287,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With options",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -5188,11 +5296,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -5201,6 +5311,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -5213,6 +5324,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -5322,11 +5434,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -5334,6 +5448,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With options",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -5342,11 +5457,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -5355,6 +5472,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -5367,6 +5485,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -5375,6 +5494,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Nulls Distinct",
 						"propertyKeyword": "nullsDistinct",
+						"enableForReference": true,
 						"propertyType": "select",
 						"defaultValue": "",
 						"options": ["", "NULLS DISTINCT", "NULLS NOT DISTINCT"]
@@ -5781,11 +5901,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -5793,6 +5915,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With options",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -5801,11 +5924,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -5814,6 +5939,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -5826,6 +5952,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -5935,11 +6062,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Constraint name",
 						"propertyKeyword": "constraintName",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Include non-key columns",
 						"propertyKeyword": "indexInclude",
+						"enableForReference": true,
 						"propertyType": "fieldList",
 						"template": "orderedList",
 						"propertyTooltip": "The optional INCLUDE clause specifies a list of columns which will be included in the constraint as non-key columns."
@@ -5947,6 +6076,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "With storage parameters",
 						"propertyKeyword": "indexStorageParameters",
+						"enableForReference": true,
 						"propertyType": "details",
 						"template": "textarea",
 						"valueType": "string",
@@ -5955,11 +6085,13 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Tablespace",
 						"propertyKeyword": "indexTablespace",
+						"enableForReference": true,
 						"propertyType": "text"
 					},
 					{
 						"propertyName": "Deferrable",
 						"propertyKeyword": "deferrable",
+						"enableForReference": true,
 						"propertyTooltip": "\nA constraint that is not deferrable will be checked immediately after every command. Checking of constraints that are deferrable can be postponed until the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -5968,6 +6100,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Check time",
 						"propertyKeyword": "deferrableConstraintCheckTime",
+						"enableForReference": true,
 						"propertyTooltip": "\nIf the constraint is INITIALLY IMMEDIATE, it is checked after each statement. This is the default. If the constraint is INITIALLY DEFERRED, it is checked only at the end of the transaction",
 						"propertyType": "select",
 						"defaultValue": "",
@@ -5980,6 +6113,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Comment",
 						"propertyKeyword": "indexComment",
+						"enableForReference": true,
 						"propertyTooltip": "comment",
 						"addTimestampButton": false,
 						"propertyType": "details",
@@ -5988,6 +6122,7 @@ making sure that you maintain a proper JSON format.
 					{
 						"propertyName": "Nulls Distinct",
 						"propertyKeyword": "nullsDistinct",
+						"enableForReference": true,
 						"propertyType": "select",
 						"defaultValue": "",
 						"options": ["", "NULLS DISTINCT", "NULLS NOT DISTINCT"]
