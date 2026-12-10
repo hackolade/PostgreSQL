@@ -98,12 +98,15 @@ const SQL_VALUE_FUNCTIONS = new Set([
 	'null',
 ]);
 
-const FUNCTION_CALL = /^[a-z_][\w$]*(\.[a-z_][\w$]*)?\(.*\)$/isu;
+// A value that starts like SQL is written as is: a function call (now() + interval '1 day'),
+// a parenthesized expression, or a quoted literal ('abc', E'it\'s', 'abc'::text).
+// Parentheses let the user force an expression and single quotes force a literal.
+const SQL_EXPRESSION_START = /^(?:[a-z_][\w$]*(?:\.[a-z_][\w$]*)?\(|\(|e?')/iu;
 
 const isEvaluatedDefault = defaultValue => {
 	const value = _.trim(defaultValue);
 
-	return SQL_VALUE_FUNCTIONS.has(_.toLower(value)) || FUNCTION_CALL.test(value);
+	return SQL_VALUE_FUNCTIONS.has(_.toLower(value)) || SQL_EXPRESSION_START.test(value);
 };
 
 const decorateDefault = (type, defaultValue, isArrayType) => {
