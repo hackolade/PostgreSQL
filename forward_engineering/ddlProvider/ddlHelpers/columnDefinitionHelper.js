@@ -98,12 +98,12 @@ const SQL_VALUE_FUNCTIONS = new Set([
 	'null',
 ]);
 
-const FUNCTION_CALL = /^[a-z_][\w$]*(\.[a-z_][\w$]*)?\(.*\)$/isu;
+const SQL_EXPRESSION_START = /^(?:[a-z_][\w$]*(?:\.[a-z_][\w$]*)?\(|\(|e?')/iu;
 
 const isEvaluatedDefault = defaultValue => {
 	const value = _.trim(defaultValue);
 
-	return SQL_VALUE_FUNCTIONS.has(_.toLower(value)) || FUNCTION_CALL.test(value);
+	return SQL_VALUE_FUNCTIONS.has(_.toLower(value)) || SQL_EXPRESSION_START.test(value);
 };
 
 const decorateDefault = (type, defaultValue, isArrayType) => {
