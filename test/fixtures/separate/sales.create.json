@@ -1,0 +1,1696 @@
+{
+	"ddlType": "plugin",
+	"data": {
+		"id": "fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7",
+		"containerData": [
+			{
+				"name": "sales",
+				"isActivated": true,
+				"ifNotExist": false
+			},
+			{},
+			{},
+			{},
+			{},
+			{}
+		],
+		"jsonSchema": {
+			"2f6d8659-3d1c-556d-a456-98e57c3e1658": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"event_log\",\"properties\":{\"event_id\":{\"type\":\"numeric\",\"GUID\":\"73d584f3-bdb6-5888-a778-82448ca38e8e\",\"compositePrimaryKey\":false,\"isActivated\":true,\"mode\":\"bigint\",\"unique\":false},\"occurred_on\":{\"type\":\"datetime\",\"GUID\":\"b42126bf-035b-5829-ad91-824a17e387c6\",\"compositePrimaryKey\":false,\"isActivated\":true,\"mode\":\"date\",\"unique\":false},\"customer_region\":{\"type\":\"char\",\"GUID\":\"f2cd237b-4744-58d8-a315-6c0a897ff807\",\"isActivated\":true,\"length\":2,\"mode\":\"char\",\"unique\":false},\"customer_no\":{\"type\":\"numeric\",\"GUID\":\"ec5c9204-25fc-58ca-a201-7f4a6ddf3358\",\"isActivated\":true,\"mode\":\"integer\",\"unique\":false},\"kind\":{\"type\":\"char\",\"GUID\":\"c40a435b-e97e-58d0-a408-21c3841ed06a\",\"isActivated\":true,\"length\":20,\"mode\":\"varchar\",\"unique\":false}},\"GUID\":\"2f6d8659-3d1c-556d-a456-98e57c3e1658\",\"Indxs\":[{\"id\":\"b8654f4d-aa2c-549d-a415-28e1f1b121db\",\"columns\":[{\"keyId\":\"c40a435b-e97e-58d0-a408-21c3841ed06a\"}],\"index_method\":\"btree\",\"indxName\":\"ix_event_kind_only\",\"isActivated\":true,\"only\":true},{\"id\":\"ffbe40fc-5f80-5880-aff1-19614f55e9b2\",\"columns\":[{\"keyId\":\"ec5c9204-25fc-58ca-a201-7f4a6ddf3358\"}],\"index_method\":\"btree\",\"indxName\":\"ix_event_kind\",\"isActivated\":true,\"only\":false}],\"isActivated\":true,\"partitioning\":[{\"id\":\"a7f72ce9-9df4-5126-a2db-878e0f86161d\",\"compositePartitionKey\":[{\"keyId\":\"b42126bf-035b-5829-ad91-824a17e387c6\"}],\"partitionBy\":\"keys\",\"partitionMethod\":\"RANGE\"}],\"collectionName\":\"event_log\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"bucketName\":\"sales\"}",
+			"c19c1188-757c-52fc-ae4b-10fe64d45376": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"event_log_2026\",\"GUID\":\"c19c1188-757c-52fc-ae4b-10fe64d45376\",\"isActivated\":true,\"partitionBounds\":\"FOR VALUES FROM ('2026-01-01') TO ('2027-01-01')\",\"partitionOf\":\"2f6d8659-3d1c-556d-a456-98e57c3e1658\",\"collectionName\":\"event_log_2026\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"bucketName\":\"sales\"}",
+			"49f3a1c6-f82d-531c-a796-517f4bcb8c60": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"region_stat\",\"properties\":{\"region_code\":{\"type\":\"char\",\"GUID\":\"dcb0a1f9-e4c5-5c4a-a73f-20874edce0bf\",\"isActivated\":true,\"length\":2,\"mode\":\"char\",\"unique\":false},\"total\":{\"type\":\"numeric\",\"GUID\":\"6b4337a8-066d-5361-acb6-2c632e7afb35\",\"isActivated\":true,\"mode\":\"numeric\",\"precision\":14,\"scale\":2,\"unique\":false}},\"GUID\":\"49f3a1c6-f82d-531c-a796-517f4bcb8c60\",\"isActivated\":true,\"partitioning\":[{\"id\":\"b9df1736-6ea9-509c-a5ec-2be72ed90349\",\"partitionBy\":\"expression\",\"partitionMethod\":\"LIST\",\"partitioning_expression\":\"lower(region_code)\"}],\"collectionName\":\"region_stat\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"bucketName\":\"sales\"}",
+			"9637cf5a-f406-5b22-af8e-37af43e43af1": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"hash_bucket\",\"properties\":{\"bucket_key\":{\"type\":\"numeric\",\"GUID\":\"a7723a63-773e-5c0f-ade0-872e0d643e0a\",\"isActivated\":true,\"mode\":\"integer\",\"unique\":false}},\"GUID\":\"9637cf5a-f406-5b22-af8e-37af43e43af1\",\"isActivated\":true,\"partitioning\":[{\"id\":\"8ed2dca5-a764-56ef-a952-edc34d8978a2\",\"compositePartitionKey\":[{\"keyId\":\"a7723a63-773e-5c0f-ade0-872e0d643e0a\"}],\"partitionBy\":\"keys\",\"partitionMethod\":\"HASH\"}],\"collectionName\":\"hash_bucket\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"bucketName\":\"sales\"}",
+			"283b9808-21ad-5115-a177-73abcc2b3814": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"hash_bucket_0\",\"GUID\":\"283b9808-21ad-5115-a177-73abcc2b3814\",\"isActivated\":true,\"partitionBounds\":\"FOR VALUES WITH (MODULUS 2, REMAINDER 0)\",\"partitionOf\":\"9637cf5a-f406-5b22-af8e-37af43e43af1\",\"collectionName\":\"hash_bucket_0\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"bucketName\":\"sales\"}",
+			"a48b49b9-02a1-50c8-a101-ad13ba6e1c5c": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"Order line\",\"properties\":{\"line_id\":{\"type\":\"numeric\",\"GUID\":\"395e241f-9f25-5d66-aa67-c81d112b8407\",\"isActivated\":true,\"mode\":\"bigserial\",\"unique\":false},\"product_id\":{\"type\":\"numeric\",\"GUID\":\"ee2c44d0-c874-5189-ad30-bdb2304edd92\",\"isActivated\":true,\"mode\":\"integer\",\"unique\":false},\"customer_region\":{\"type\":\"char\",\"GUID\":\"3c35c92b-7690-519d-a76e-9c70ba4086e7\",\"isActivated\":true,\"length\":2,\"mode\":\"char\",\"unique\":false},\"customer_no\":{\"type\":\"numeric\",\"GUID\":\"8bb90b38-be4d-5bf7-abce-9c29e386a3ff\",\"isActivated\":true,\"mode\":\"integer\",\"unique\":false},\"email\":{\"type\":\"char\",\"GUID\":\"673ddd24-fd7a-54de-a6c1-3b09d4eefb32\",\"isActivated\":true,\"length\":255,\"mode\":\"varchar\",\"unique\":false},\"tenant\":{\"type\":\"char\",\"GUID\":\"ece2eaa0-3f77-5e9b-ad7e-dd051e6cd11a\",\"isActivated\":true,\"length\":20,\"mode\":\"varchar\",\"unique\":false},\"parent_line_id\":{\"type\":\"numeric\",\"GUID\":\"e00a2372-b604-5951-a2ae-e2e8213d5b69\",\"isActivated\":true,\"mode\":\"bigint\",\"unique\":false},\"quantity\":{\"type\":\"numeric\",\"GUID\":\"61b9f98f-b915-5843-a420-92f9f122287b\",\"isActivated\":true,\"mode\":\"integer\",\"unique\":false},\"band\":{\"$ref\":\"#model/definitions/label_range\",\"GUID\":\"417afaeb-0c11-55c6-aa4c-17bf1653c5ee\",\"isActivated\":true}},\"GUID\":\"a48b49b9-02a1-50c8-a101-ad13ba6e1c5c\",\"Indxs\":[{\"id\":\"6fc43e2a-8ae7-53d3-ad66-d57d46eefddc\",\"columns\":[{\"keyId\":\"ee2c44d0-c874-5189-ad30-bdb2304edd92\"}],\"index_method\":\"btree\",\"indxName\":\"ix_order_line_product\",\"isActivated\":true}],\"isActivated\":true,\"collectionName\":\"order_line\",\"code\":\"order_line\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"businessName\":\"Order line\",\"bucketName\":\"sales\"}",
+			"f4459711-9dd6-5fa6-a346-0bc4ff7faed7": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"v_customer_orders\",\"properties\":{\"display_name\":{\"type\":\"char\",\"GUID\":\"03bf0c90-96e0-599f-a667-47d2d809675e\",\"isActivated\":true,\"length\":100,\"mode\":\"varchar\",\"ref\":\"03bf0c90-96e0-599f-a667-47d2d809675e\",\"refId\":\"498b03c1-4ff6-5884-a17e-2f9225d4c5c6\",\"unique\":false},\"contact_email\":{\"type\":\"char\",\"GUID\":\"0139ae03-c0b0-56a8-aba3-226f3575e108\",\"compositeUniqueKey\":true,\"isActivated\":true,\"length\":255,\"mode\":\"varchar\",\"ref\":\"0139ae03-c0b0-56a8-aba3-226f3575e108\",\"refId\":\"9aca194d-63d1-54b3-adcc-d831c262c768\",\"unique\":false},\"quantity\":{\"type\":\"numeric\",\"GUID\":\"61b9f98f-b915-5843-a420-92f9f122287b\",\"isActivated\":true,\"mode\":\"integer\",\"ref\":\"61b9f98f-b915-5843-a420-92f9f122287b\",\"refId\":\"63dec93c-270f-5068-a41e-f72efa73a307\",\"unique\":false}},\"GUID\":\"f4459711-9dd6-5fa6-a346-0bc4ff7faed7\",\"checkTestingScope\":\"CASCADED\",\"customScripts\":{\"afterCreateView\":\"-- after view\",\"beforeCreateView\":\"-- before view\"},\"isActivated\":true,\"orReplace\":true,\"required\":[\"display_name\"],\"viewOn\":\"c5d1d6f1-325b-5dd6-ac29-7ebb77eec5c6\",\"viewOptions\":{\"check_option\":\"local\",\"security_barrier\":true,\"security_invoker\":true},\"withCheckOption\":true}",
+			"bdae03d3-ff27-5334-a17c-0292fa7bdb61": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"mv_customer_totals\",\"GUID\":\"bdae03d3-ff27-5334-a17c-0292fa7bdb61\",\"ifNotExist\":true,\"isActivated\":true,\"materialized\":true,\"selectStatement\":\"SELECT customer_no, sum(quantity) AS total FROM sales.order_line GROUP BY customer_no\",\"storage_parameter\":{\"autovacuum\":{\"autovacuum_vacuum_threshold\":100},\"autovacuum_enabled\":true,\"fillfactor\":100,\"parallel_workers\":1,\"toast\":{\"toast_tuple_target\":4096},\"toast_autovacuum_enabled\":true},\"usingMethod\":\"heap\",\"view_tablespace_name\":\"pg_default\",\"withDataOption\":true}"
+		},
+		"jsonData": {
+			"2f6d8659-3d1c-556d-a456-98e57c3e1658": "{\n    \"event_id\": -2,\n    \"occurred_on\": \"2011-02-03 04:05:00+0000\",\n    \"customer_region\": \"Lorem\",\n    \"customer_no\": 55,\n    \"kind\": \"Lorem\"\n}",
+			"c19c1188-757c-52fc-ae4b-10fe64d45376": "{}",
+			"49f3a1c6-f82d-531c-a796-517f4bcb8c60": "{\n    \"region_code\": \"Lorem\",\n    \"total\": -8\n}",
+			"9637cf5a-f406-5b22-af8e-37af43e43af1": "{\n    \"bucket_key\": 62\n}",
+			"283b9808-21ad-5115-a177-73abcc2b3814": "{}",
+			"a48b49b9-02a1-50c8-a101-ad13ba6e1c5c": "{\n    \"line_id\": 89,\n    \"product_id\": 45,\n    \"customer_region\": \"Lorem\",\n    \"customer_no\": 75,\n    \"email\": \"Lorem\",\n    \"tenant\": \"Lorem\",\n    \"parent_line_id\": 16,\n    \"quantity\": -33,\n    \"band\": \"Lorem\"\n}"
+		},
+		"entityData": {
+			"2f6d8659-3d1c-556d-a456-98e57c3e1658": [
+				{
+					"collectionName": "event_log",
+					"isActivated": true,
+					"bucketId": "fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7",
+					"partitioning": [
+						{
+							"id": "a7f72ce9-9df4-5126-a2db-878e0f86161d",
+							"partitionMethod": "RANGE",
+							"partitionBy": "keys",
+							"compositePartitionKey": [
+								{
+									"keyId": "b42126bf-035b-5829-ad91-824a17e387c6"
+								}
+							]
+						}
+					]
+				},
+				{
+					"primaryKey": []
+				},
+				{
+					"Indxs": [
+						{
+							"id": "b8654f4d-aa2c-549d-a415-28e1f1b121db",
+							"isActivated": true,
+							"indxName": "ix_event_kind_only",
+							"index_method": "btree",
+							"only": true,
+							"columns": [
+								{
+									"keyId": "c40a435b-e97e-58d0-a408-21c3841ed06a"
+								}
+							]
+						},
+						{
+							"id": "ffbe40fc-5f80-5880-aff1-19614f55e9b2",
+							"isActivated": true,
+							"indxName": "ix_event_kind",
+							"index_method": "btree",
+							"only": false,
+							"columns": [
+								{
+									"keyId": "ec5c9204-25fc-58ca-a201-7f4a6ddf3358"
+								}
+							]
+						}
+					]
+				},
+				{},
+				{},
+				{},
+				{},
+				{}
+			],
+			"c19c1188-757c-52fc-ae4b-10fe64d45376": [
+				{
+					"collectionName": "event_log_2026",
+					"isActivated": true,
+					"bucketId": "fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7",
+					"partitionOf": "2f6d8659-3d1c-556d-a456-98e57c3e1658",
+					"partitionBounds": "FOR VALUES FROM ('2026-01-01') TO ('2027-01-01')"
+				},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{}
+			],
+			"49f3a1c6-f82d-531c-a796-517f4bcb8c60": [
+				{
+					"collectionName": "region_stat",
+					"isActivated": true,
+					"bucketId": "fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7",
+					"partitioning": [
+						{
+							"id": "b9df1736-6ea9-509c-a5ec-2be72ed90349",
+							"partitionMethod": "LIST",
+							"partitionBy": "expression",
+							"partitioning_expression": "lower(region_code)"
+						}
+					]
+				},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{}
+			],
+			"9637cf5a-f406-5b22-af8e-37af43e43af1": [
+				{
+					"collectionName": "hash_bucket",
+					"isActivated": true,
+					"bucketId": "fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7",
+					"partitioning": [
+						{
+							"id": "8ed2dca5-a764-56ef-a952-edc34d8978a2",
+							"partitionMethod": "HASH",
+							"partitionBy": "keys",
+							"compositePartitionKey": [
+								{
+									"keyId": "a7723a63-773e-5c0f-ade0-872e0d643e0a"
+								}
+							]
+						}
+					]
+				},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{}
+			],
+			"283b9808-21ad-5115-a177-73abcc2b3814": [
+				{
+					"collectionName": "hash_bucket_0",
+					"isActivated": true,
+					"bucketId": "fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7",
+					"partitionOf": "9637cf5a-f406-5b22-af8e-37af43e43af1",
+					"partitionBounds": "FOR VALUES WITH (MODULUS 2, REMAINDER 0)"
+				},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{}
+			],
+			"a48b49b9-02a1-50c8-a101-ad13ba6e1c5c": [
+				{
+					"collectionName": "order_line",
+					"code": "order_line",
+					"isActivated": true,
+					"bucketId": "fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7",
+					"businessName": "Order line"
+				},
+				{},
+				{
+					"Indxs": [
+						{
+							"id": "6fc43e2a-8ae7-53d3-ad66-d57d46eefddc",
+							"isActivated": true,
+							"indxName": "ix_order_line_product",
+							"index_method": "btree",
+							"columns": [
+								{
+									"keyId": "ee2c44d0-c874-5189-ad30-bdb2304edd92"
+								}
+							]
+						}
+					]
+				},
+				{},
+				{},
+				{},
+				{},
+				{}
+			]
+		},
+		"viewData": {
+			"f4459711-9dd6-5fa6-a346-0bc4ff7faed7": [
+				{
+					"name": "v_customer_orders",
+					"isActivated": true,
+					"bucketId": "fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7",
+					"description": "",
+					"orReplace": true,
+					"viewOptions": {
+						"check_option": "local",
+						"security_barrier": true,
+						"security_invoker": true
+					},
+					"withCheckOption": true,
+					"checkTestingScope": "CASCADED",
+					"customScripts": {
+						"beforeCreateView": "-- before view",
+						"afterCreateView": "-- after view"
+					},
+					"viewOn": "c5d1d6f1-325b-5dd6-ac29-7ebb77eec5c6"
+				},
+				{},
+				{},
+				{}
+			],
+			"bdae03d3-ff27-5334-a17c-0292fa7bdb61": [
+				{
+					"name": "mv_customer_totals",
+					"isActivated": true,
+					"bucketId": "fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7",
+					"materialized": true,
+					"ifNotExist": true,
+					"usingMethod": "heap",
+					"storage_parameter": {
+						"fillfactor": 100,
+						"parallel_workers": 1,
+						"autovacuum_enabled": true,
+						"autovacuum": {
+							"autovacuum_vacuum_threshold": 100
+						},
+						"toast_autovacuum_enabled": true,
+						"toast": {
+							"toast_tuple_target": 4096
+						}
+					},
+					"view_tablespace_name": "pg_default",
+					"selectStatement": "SELECT customer_no, sum(quantity) AS total FROM sales.order_line GROUP BY customer_no",
+					"withDataOption": true
+				},
+				{},
+				{},
+				{}
+			]
+		},
+		"relatedEntities": [],
+		"relatedSchemas": {},
+		"relatedContainers": {},
+		"internalDefinitions": {
+			"2f6d8659-3d1c-556d-a456-98e57c3e1658": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"id\":\"f86963df-0903-4a34-b5dc-d874baf06818\",\"type\":\"definitions\"}",
+			"c19c1188-757c-52fc-ae4b-10fe64d45376": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"id\":\"96c50524-0144-42d2-8108-90d660dd58c5\",\"type\":\"definitions\"}",
+			"49f3a1c6-f82d-531c-a796-517f4bcb8c60": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"id\":\"8e2dda9b-3502-4c80-9bfd-b0875caa5b5f\",\"type\":\"definitions\"}",
+			"9637cf5a-f406-5b22-af8e-37af43e43af1": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"id\":\"44b5018a-df5d-42f4-8b85-1356fde97b6f\",\"type\":\"definitions\"}",
+			"283b9808-21ad-5115-a177-73abcc2b3814": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"id\":\"204fbba5-b40f-4ecd-88d9-25416300cfb7\",\"type\":\"definitions\"}",
+			"a48b49b9-02a1-50c8-a101-ad13ba6e1c5c": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"id\":\"aa52b349-3b9d-46f5-abb2-b7c319ea671e\",\"type\":\"definitions\"}"
+		},
+		"entities": [
+			"2f6d8659-3d1c-556d-a456-98e57c3e1658",
+			"c19c1188-757c-52fc-ae4b-10fe64d45376",
+			"49f3a1c6-f82d-531c-a796-517f4bcb8c60",
+			"9637cf5a-f406-5b22-af8e-37af43e43af1",
+			"283b9808-21ad-5115-a177-73abcc2b3814",
+			"a48b49b9-02a1-50c8-a101-ad13ba6e1c5c"
+		],
+		"views": ["f4459711-9dd6-5fa6-a346-0bc4ff7faed7", "bdae03d3-ff27-5334-a17c-0292fa7bdb61"],
+		"collectionRefsDefinitionsMap": {
+			"498b03c1-4ff6-5884-a17e-2f9225d4c5c6": {
+				"bucket": [
+					{
+						"name": "core",
+						"isActivated": true,
+						"description": "Core schema",
+						"ifNotExist": true,
+						"customScripts": {
+							"beforeCreateContainer": "-- before core",
+							"afterCreateContainer": "-- after core"
+						},
+						"comments": "Schema comment"
+					},
+					{
+						"sequences": [
+							{
+								"id": "56bcbd71-576f-5712-a828-f89ad80ac47e",
+								"sequenceName": "seq_full",
+								"ifNotExist": true,
+								"dataType": "bigint",
+								"start": 100,
+								"increment": 5,
+								"minValue": 1,
+								"maxValue": 1000000,
+								"cache": 10,
+								"cycle": true,
+								"ownedByNone": false,
+								"ownedByColumn": [
+									{
+										"keyId": "c3db6158-6676-599a-a1c6-39e582f6dd5e"
+									}
+								]
+							},
+							{
+								"id": "c9448566-ec5a-5ea1-ae3e-d50ee1172b17",
+								"sequenceName": "seq_owned_none",
+								"dataType": "integer",
+								"ownedByNone": true
+							},
+							{
+								"id": "1ee7ac2c-6068-58cc-addb-3052918dc359",
+								"sequenceName": "seq_unlogged",
+								"unlogged": true,
+								"dataType": "smallint"
+							},
+							{
+								"id": "380f752d-bfff-55c5-a3be-54a32fd6ad9d",
+								"sequenceName": "seq_temporary",
+								"temporary": true
+							}
+						]
+					},
+					{
+						"UDFs": [
+							{
+								"id": "75ae3131-d7b1-5b8c-a6d7-e9fe2028d900",
+								"name": "set_updated_at",
+								"functionDescription": "Trigger function",
+								"functionOrReplace": true,
+								"functionArguments": [],
+								"functionReturnType": "trigger",
+								"functionLanguage": "plpgsql",
+								"functionBody": "BEGIN\n  NEW.updated_at := now();\n  RETURN NEW;\nEND;",
+								"functionVolatility": "VOLATILE"
+							},
+							{
+								"id": "b2926bd9-57be-5601-ab92-a122479a3e2d",
+								"name": "log_change",
+								"functionOrReplace": true,
+								"functionReturnType": "trigger",
+								"functionLanguage": "plpgsql",
+								"functionBody": "BEGIN\n  RETURN NULL;\nEND;"
+							},
+							{
+								"id": "7d79672c-8948-5561-a724-0949fb6a61a7",
+								"name": "price_with_tax",
+								"functionDescription": "All function options",
+								"functionOrReplace": true,
+								"functionArguments": [
+									{
+										"id": "254099e5-af5e-525a-adfe-3be2d46f0d5a",
+										"argumentMode": "IN",
+										"argumentName": "amount",
+										"argumentType": "numeric",
+										"defaultExpression": ""
+									},
+									{
+										"id": "fc7ce808-df29-59c0-ad51-5b9c064b68df",
+										"argumentMode": "IN",
+										"argumentName": "rate",
+										"argumentType": "numeric",
+										"defaultExpression": "0.21"
+									},
+									{
+										"id": "aa79bcd8-5bf2-5f16-a6a4-8dfc1d16fa7f",
+										"argumentMode": "OUT",
+										"argumentName": "total",
+										"argumentType": "numeric",
+										"defaultExpression": ""
+									}
+								],
+								"functionReturnsSetOf": false,
+								"functionReturnType": "",
+								"functionLanguage": "sql",
+								"functionBody": "SELECT amount * (1 + rate)",
+								"functionVolatility": "IMMUTABLE",
+								"functionLeakProof": true,
+								"functionNullArgs": "RETURNS NULL ON NULL INPUT",
+								"functionSqlSecurity": "DEFINER",
+								"functionParallel": "SAFE",
+								"functionExecutionCost": 5,
+								"functionExecutionRows": "",
+								"functionSupportFunction": "",
+								"functionConfigurationParameters": "SET search_path = core",
+								"functionComments": "Function comment"
+							},
+							{
+								"id": "e141a1b1-a94f-5698-a721-f17f894026fc",
+								"name": "list_numbers",
+								"functionArguments": [
+									{
+										"id": "cd0c155e-6f50-5890-aae6-4cc8882f2bec",
+										"argumentMode": "VARIADIC",
+										"argumentName": "nums",
+										"argumentType": "integer[]",
+										"defaultExpression": ""
+									},
+									{
+										"id": "527a46d9-5573-578c-a6f1-8845e69a1fa6",
+										"argumentMode": "INOUT",
+										"argumentName": "label",
+										"argumentType": "text",
+										"defaultExpression": ""
+									}
+								],
+								"functionReturnsSetOf": true,
+								"functionReturnType": "record",
+								"functionLanguage": "sql",
+								"functionBody": "SELECT unnest(nums), label",
+								"functionVolatility": "STABLE",
+								"functionNullArgs": "STRICT",
+								"functionSqlSecurity": "INVOKER",
+								"functionParallel": "RESTICTED",
+								"functionExecutionRows": 50
+							}
+						]
+					},
+					{
+						"Procedures": [
+							{
+								"id": "b1aa7220-ad59-5ba5-a8ca-708adcfbbd0d",
+								"name": "archive_customers",
+								"orReplace": true,
+								"language": "plpgsql",
+								"inputArgs": [
+									{
+										"id": "3c784770-3b8c-5b9a-a818-eb2c25724a10",
+										"argumentMode": "IN",
+										"argumentName": "before_date",
+										"argumentType": "date",
+										"defaultExpression": ""
+									},
+									{
+										"id": "b5a757a4-4a60-50ce-add2-57730014724f",
+										"argumentMode": "INOUT",
+										"argumentName": "moved",
+										"argumentType": "integer",
+										"defaultExpression": "0"
+									}
+								],
+								"body": "BEGIN\n  moved := 0;\nEND;",
+								"description": "Procedure description"
+							},
+							{
+								"id": "ec9a8ba9-8429-5e1f-a987-4406dbf2734a",
+								"name": "noop",
+								"language": "sql",
+								"inputArgs": [],
+								"body": "SELECT 1"
+							}
+						]
+					},
+					{},
+					{}
+				],
+				"collection": [
+					{
+						"collectionName": "customer",
+						"isActivated": true,
+						"bucketId": "a7e69130-e311-52cf-a1e7-955db15339f3",
+						"description": "Composite keys, indexes, triggers and storage options",
+						"unlogged": true,
+						"ifNotExist": true,
+						"usingMethod": "heap",
+						"storage_parameter": {
+							"fillfactor": 90,
+							"parallel_workers": 2,
+							"autovacuum_enabled": true,
+							"autovacuum": {
+								"vacuum_index_cleanup": true,
+								"vacuum_truncate": true,
+								"autovacuum_vacuum_threshold": 50,
+								"autovacuum_vacuum_scale_factor": 0.2,
+								"autovacuum_vacuum_insert_threshold": 1000,
+								"autovacuum_vacuum_insert_scale_factor": 0.2,
+								"autovacuum_analyze_threshold": 50,
+								"autovacuum_analyze_scale_factor": 0.1,
+								"autovacuum_vacuum_cost_delay": 2,
+								"autovacuum_vacuum_cost_limit": 200,
+								"autovacuum_freeze_min_age": 50000000,
+								"autovacuum_freeze_max_age": 200000000,
+								"autovacuum_freeze_table_age": 150000000,
+								"autovacuum_multixact_freeze_min_age": 5000000,
+								"autovacuum_multixact_freeze_max_age": 400000000,
+								"autovacuum_multixact_freeze_table_age": 150000000,
+								"log_autovacuum_min_duration": 1000
+							},
+							"toast_autovacuum_enabled": true,
+							"toast": {
+								"toast_tuple_target": 2048,
+								"toast_vacuum_index_cleanup": true,
+								"toast_vacuum_truncate": true,
+								"toast_autovacuum_vacuum_threshold": 50,
+								"toast_autovacuum_vacuum_scale_factor": 0.2,
+								"toast_autovacuum_vacuum_insert_threshold": 1000,
+								"toast_autovacuum_vacuum_insert_scale_factor": 0.2,
+								"toast_autovacuum_vacuum_cost_delay": 2,
+								"toast_autovacuum_vacuum_cost_limit": 200,
+								"toast_autovacuum_freeze_min_age": 50000000,
+								"toast_autovacuum_freeze_max_age": 200000000,
+								"toast_autovacuum_freeze_table_age": 150000000,
+								"toast_autovacuum_multixact_freeze_min_age": 5000000,
+								"toast_autovacuum_multixact_freeze_max_age": 400000000,
+								"toast_autovacuum_multixact_freeze_table_age": 150000000,
+								"toast_log_autovacuum_min_duration": 1000
+							},
+							"user_catalog_table": false
+						},
+						"table_tablespace_name": "pg_default",
+						"customScripts": {
+							"beforeCreateEntity": "-- before customer",
+							"afterCreateEntity": "-- after customer"
+						}
+					},
+					{
+						"primaryKey": [
+							{
+								"id": "2cbbebea-2246-5a94-a5a5-c51e38dc9a61",
+								"constraintName": "pk_customer",
+								"compositePrimaryKey": [
+									{
+										"keyId": "ee4b4c90-68ba-585c-a435-2cd4f3b05917"
+									},
+									{
+										"keyId": "84e91ca5-2bd4-5768-add2-760f4333144d"
+									}
+								],
+								"indexInclude": [
+									{
+										"keyId": "03bf0c90-96e0-599f-a667-47d2d809675e"
+									}
+								],
+								"indexStorageParameters": "fillfactor=70",
+								"indexTablespace": "pg_default",
+								"indexComment": "Composite primary key comment",
+								"deferrable": "NOT DEFERRABLE"
+							}
+						],
+						"uniqueKey": [
+							{
+								"id": "285637f9-93a8-513a-ac74-75620dea8e65",
+								"constraintName": "uk_customer_email_tenant",
+								"compositeUniqueKey": [
+									{
+										"keyId": "0139ae03-c0b0-56a8-aba3-226f3575e108"
+									},
+									{
+										"keyId": "f1c2b1fb-8651-5c30-a808-4d8219545405"
+									}
+								],
+								"indexInclude": [
+									{
+										"keyId": "8de1b069-9e57-5592-af9e-8591a4ccedb5"
+									}
+								],
+								"indexStorageParameters": "fillfactor=75",
+								"indexTablespace": "pg_default",
+								"indexComment": "Composite unique key comment",
+								"nullsDistinct": "NULLS NOT DISTINCT",
+								"deferrable": "DEFERRABLE",
+								"deferrableConstraintCheckTime": "INITIALLY IMMEDIATE",
+								"alternateKey": true
+							},
+							{
+								"id": "3a5552c2-3542-5cdf-a9cb-a64cca440ff5",
+								"constraintName": "",
+								"compositeUniqueKey": [
+									{
+										"keyId": "f1c2b1fb-8651-5c30-a808-4d8219545405"
+									},
+									{
+										"keyId": "03bf0c90-96e0-599f-a667-47d2d809675e"
+									}
+								]
+							}
+						]
+					},
+					{
+						"Indxs": [
+							{
+								"id": "bc897eb1-fd45-56a0-a997-79d4a8e9b261",
+								"isActivated": true,
+								"indxName": "ix_customer_name",
+								"index_method": "btree",
+								"unique": false,
+								"concurrently": true,
+								"ifNotExist": true,
+								"only": false,
+								"columns": [
+									{
+										"keyId": "03bf0c90-96e0-599f-a667-47d2d809675e",
+										"sortOrder": "DESC",
+										"nullsOrder": "NULLS LAST"
+									},
+									{
+										"keyId": "04f09930-5e93-5608-a8c7-03b3c45a371d",
+										"sortOrder": "ASC",
+										"nullsOrder": "NULLS FIRST"
+									}
+								],
+								"include": [
+									{
+										"keyId": "8de1b069-9e57-5592-af9e-8591a4ccedb5"
+									}
+								],
+								"index_storage_parameter": {
+									"index_fillfactor": 80,
+									"deduplicate_items": true
+								},
+								"index_tablespace_name": "pg_default",
+								"where": "status <> 'retired'",
+								"indexComment": "Btree index comment"
+							},
+							{
+								"id": "dacac85f-d654-5291-a712-5b02fd7d63df",
+								"isActivated": true,
+								"indxName": "uix_customer_email",
+								"index_method": "btree",
+								"unique": true,
+								"nullsDistinct": "NULLS NOT DISTINCT",
+								"columns": [
+									{
+										"keyId": "0139ae03-c0b0-56a8-aba3-226f3575e108"
+									}
+								]
+							},
+							{
+								"id": "d78d4815-83f3-5c97-a4c7-2033d903d28b",
+								"isActivated": true,
+								"indxName": "ix_customer_lower_email",
+								"index_method": "btree",
+								"indxExpression": [
+									{
+										"id": "87fd2a0c-d639-5556-a2b8-404c0f2f5351",
+										"value": "lower(email)"
+									},
+									{
+										"id": "c9ef200c-11b5-58f7-a4f4-89a182e09a72",
+										"value": "(credit_limit * 2)"
+									}
+								]
+							},
+							{
+								"id": "7a77815c-c7d0-5a2b-af95-b270055dddfe",
+								"isActivated": true,
+								"indxName": "ix_customer_hash",
+								"index_method": "hash",
+								"columns": [
+									{
+										"keyId": "f1c2b1fb-8651-5c30-a808-4d8219545405"
+									}
+								],
+								"index_storage_parameter": {
+									"index_fillfactor": 70
+								}
+							},
+							{
+								"id": "1f5c8c5d-d175-5e40-aadb-94faa59f5733",
+								"isActivated": true,
+								"indxName": "ix_customer_period",
+								"index_method": "gist",
+								"columns": [
+									{
+										"keyId": "6fea21b0-afc4-5575-a191-7a789cf8148a"
+									}
+								],
+								"include": [
+									{
+										"keyId": "84e91ca5-2bd4-5768-add2-760f4333144d"
+									}
+								],
+								"index_storage_parameter": {
+									"index_fillfactor": 90,
+									"index_buffering": "AUTO"
+								}
+							},
+							{
+								"id": "b5638073-f9b4-5437-a459-0ec328a867d8",
+								"isActivated": true,
+								"indxName": "ix_customer_period_sp",
+								"index_method": "spgist",
+								"columns": [
+									{
+										"keyId": "6fea21b0-afc4-5575-a191-7a789cf8148a"
+									}
+								],
+								"index_storage_parameter": {
+									"index_fillfactor": 85
+								}
+							},
+							{
+								"id": "c8d608a4-60ca-5bec-a239-c3c7fcf33cf7",
+								"isActivated": true,
+								"indxName": "ix_customer_profile",
+								"index_method": "gin",
+								"columns": [
+									{
+										"keyId": "fb43b8d0-24e2-569f-a1e9-65319090ff95"
+									}
+								],
+								"index_storage_parameter": {
+									"fastupdate": true,
+									"gin_pending_list_limit": 4096
+								}
+							},
+							{
+								"id": "7e140d93-8d86-5568-a60e-9344b0d962ce",
+								"isActivated": true,
+								"indxName": "ix_customer_created_brin",
+								"index_method": "brin",
+								"columns": [
+									{
+										"keyId": "04f09930-5e93-5608-a8c7-03b3c45a371d"
+									}
+								],
+								"index_storage_parameter": {
+									"pages_per_range": 64,
+									"autosummarize": true
+								}
+							},
+							{
+								"id": "7ab56747-ef60-583a-ac26-2a5cf79e5af3",
+								"isActivated": true,
+								"indxName": "",
+								"index_method": "btree",
+								"columns": [
+									{
+										"keyId": "8de1b069-9e57-5592-af9e-8591a4ccedb5"
+									}
+								]
+							},
+							{
+								"id": "d4c53405-b094-53c3-ac33-c5fb333caeaf",
+								"isActivated": false,
+								"indxName": "ix_customer_deactivated",
+								"index_method": "btree",
+								"columns": [
+									{
+										"keyId": "f1c2b1fb-8651-5c30-a808-4d8219545405"
+									}
+								]
+							},
+							{
+								"id": "e715bd04-ded3-50f2-abf1-ccb59071606c",
+								"isActivated": true,
+								"indxName": "ix_customer_search",
+								"index_method": "gin",
+								"columns": [
+									{
+										"keyId": "4c99ac6f-223e-5a7b-ac27-3f3be26b61c0"
+									}
+								]
+							}
+						]
+					},
+					{
+						"chkConstr": [
+							{
+								"id": "cfa11e63-dba4-5204-afbf-8d9e0dc63e8b",
+								"chkConstrName": "chk_customer_credit",
+								"constrDescription": "Credit is positive",
+								"constrExpression": "credit_limit >= 0",
+								"noInherit": false,
+								"constrComments": "Check comment"
+							},
+							{
+								"id": "d9a14cff-7a6b-518f-a6ea-688d4d18d3fc",
+								"chkConstrName": "chk_customer_status",
+								"constrExpression": "status IN ('new', 'active')",
+								"noInherit": true
+							},
+							{
+								"id": "52ba1f39-c333-5850-a1d8-cd18f9a49326",
+								"chkConstrName": "",
+								"constrExpression": "customer_no > 0"
+							}
+						]
+					},
+					{
+						"triggers": [
+							{
+								"id": "84bf489f-fd5a-567e-a1f9-6e061dcba3eb",
+								"name": "trg_customer_touch",
+								"triggerDescription": "Sets updated_at",
+								"triggerOrReplace": true,
+								"triggerConstraint": false,
+								"triggerType": "BEFORE",
+								"triggerEvents": [
+									{
+										"id": "38fcd673-85ef-5e8e-af7e-525ab766950c",
+										"triggerEvent": "UPDATE"
+									}
+								],
+								"triggerUpdateColumns": [
+									{
+										"keyId": "03bf0c90-96e0-599f-a667-47d2d809675e"
+									},
+									{
+										"keyId": "8de1b069-9e57-5592-af9e-8591a4ccedb5"
+									}
+								],
+								"triggerReferencing": false,
+								"triggerEachRowStatement": "FOR EACH ROW",
+								"triggerCondition": "OLD.status IS DISTINCT FROM NEW.status",
+								"triggerFunction": "core.set_updated_at()",
+								"triggerComments": "Trigger comment"
+							},
+							{
+								"id": "ea6f4c8b-a708-54ab-ad1e-72f945884ccf",
+								"name": "trg_customer_audit",
+								"triggerType": "AFTER",
+								"triggerEvents": [
+									{
+										"id": "83b3f27b-2a0c-5eeb-a33c-47589c33e340",
+										"triggerEvent": "INSERT"
+									},
+									{
+										"id": "1cc2ceb9-18ec-51be-ae68-6166d627f504",
+										"triggerEvent": "DELETE"
+									}
+								],
+								"triggerReferencing": true,
+								"triggerBeforeImageTransitionRelation": "",
+								"triggerAfterImageTransitionRelation": "new_rows",
+								"triggerEachRowStatement": "FOR EACH STATEMENT",
+								"triggerFunction": "core.log_change()"
+							},
+							{
+								"id": "294c328c-8808-50c7-a200-85a2b3d46cb5",
+								"name": "trg_customer_constraint",
+								"triggerConstraint": true,
+								"triggerReferencedTable": "81bd0f52-602e-55fe-a12a-372fc4115d46",
+								"triggerType": "AFTER",
+								"triggerEvents": [
+									{
+										"id": "74cb3542-acbc-5ebe-a1fe-a0e00d6fbd3c",
+										"triggerEvent": "UPDATE"
+									}
+								],
+								"triggerDeferrable": true,
+								"triggerTimeConstraintCheck": "INITIALLY DEFERRED",
+								"triggerFunction": "core.log_change()"
+							},
+							{
+								"id": "a44a5c2c-53e3-5512-a998-37d47b2c8e4d",
+								"name": "trg_customer_truncate",
+								"triggerType": "BEFORE",
+								"triggerEvents": [
+									{
+										"id": "939a526e-bde9-5668-a469-ddc7e1cd5da6",
+										"triggerEvent": "TRUNCATE"
+									}
+								],
+								"triggerEachRowStatement": "FOR EACH STATEMENT",
+								"triggerFunction": "core.log_change()"
+							}
+						]
+					},
+					{},
+					{},
+					{}
+				],
+				"collectionId": "c5d1d6f1-325b-5dd6-ac29-7ebb77eec5c6",
+				"definitionId": "03bf0c90-96e0-599f-a667-47d2d809675e",
+				"name": "display_name",
+				"definition": {
+					"name": "display_name",
+					"isActivated": true,
+					"childType": "char",
+					"mode": "varchar",
+					"length": 100,
+					"required": true,
+					"primaryKey": false,
+					"unique": false
+				}
+			},
+			"9aca194d-63d1-54b3-adcc-d831c262c768": {
+				"bucket": [
+					{
+						"name": "core",
+						"isActivated": true,
+						"description": "Core schema",
+						"ifNotExist": true,
+						"customScripts": {
+							"beforeCreateContainer": "-- before core",
+							"afterCreateContainer": "-- after core"
+						},
+						"comments": "Schema comment"
+					},
+					{
+						"sequences": [
+							{
+								"id": "56bcbd71-576f-5712-a828-f89ad80ac47e",
+								"sequenceName": "seq_full",
+								"ifNotExist": true,
+								"dataType": "bigint",
+								"start": 100,
+								"increment": 5,
+								"minValue": 1,
+								"maxValue": 1000000,
+								"cache": 10,
+								"cycle": true,
+								"ownedByNone": false,
+								"ownedByColumn": [
+									{
+										"keyId": "c3db6158-6676-599a-a1c6-39e582f6dd5e"
+									}
+								]
+							},
+							{
+								"id": "c9448566-ec5a-5ea1-ae3e-d50ee1172b17",
+								"sequenceName": "seq_owned_none",
+								"dataType": "integer",
+								"ownedByNone": true
+							},
+							{
+								"id": "1ee7ac2c-6068-58cc-addb-3052918dc359",
+								"sequenceName": "seq_unlogged",
+								"unlogged": true,
+								"dataType": "smallint"
+							},
+							{
+								"id": "380f752d-bfff-55c5-a3be-54a32fd6ad9d",
+								"sequenceName": "seq_temporary",
+								"temporary": true
+							}
+						]
+					},
+					{
+						"UDFs": [
+							{
+								"id": "75ae3131-d7b1-5b8c-a6d7-e9fe2028d900",
+								"name": "set_updated_at",
+								"functionDescription": "Trigger function",
+								"functionOrReplace": true,
+								"functionArguments": [],
+								"functionReturnType": "trigger",
+								"functionLanguage": "plpgsql",
+								"functionBody": "BEGIN\n  NEW.updated_at := now();\n  RETURN NEW;\nEND;",
+								"functionVolatility": "VOLATILE"
+							},
+							{
+								"id": "b2926bd9-57be-5601-ab92-a122479a3e2d",
+								"name": "log_change",
+								"functionOrReplace": true,
+								"functionReturnType": "trigger",
+								"functionLanguage": "plpgsql",
+								"functionBody": "BEGIN\n  RETURN NULL;\nEND;"
+							},
+							{
+								"id": "7d79672c-8948-5561-a724-0949fb6a61a7",
+								"name": "price_with_tax",
+								"functionDescription": "All function options",
+								"functionOrReplace": true,
+								"functionArguments": [
+									{
+										"id": "254099e5-af5e-525a-adfe-3be2d46f0d5a",
+										"argumentMode": "IN",
+										"argumentName": "amount",
+										"argumentType": "numeric",
+										"defaultExpression": ""
+									},
+									{
+										"id": "fc7ce808-df29-59c0-ad51-5b9c064b68df",
+										"argumentMode": "IN",
+										"argumentName": "rate",
+										"argumentType": "numeric",
+										"defaultExpression": "0.21"
+									},
+									{
+										"id": "aa79bcd8-5bf2-5f16-a6a4-8dfc1d16fa7f",
+										"argumentMode": "OUT",
+										"argumentName": "total",
+										"argumentType": "numeric",
+										"defaultExpression": ""
+									}
+								],
+								"functionReturnsSetOf": false,
+								"functionReturnType": "",
+								"functionLanguage": "sql",
+								"functionBody": "SELECT amount * (1 + rate)",
+								"functionVolatility": "IMMUTABLE",
+								"functionLeakProof": true,
+								"functionNullArgs": "RETURNS NULL ON NULL INPUT",
+								"functionSqlSecurity": "DEFINER",
+								"functionParallel": "SAFE",
+								"functionExecutionCost": 5,
+								"functionExecutionRows": "",
+								"functionSupportFunction": "",
+								"functionConfigurationParameters": "SET search_path = core",
+								"functionComments": "Function comment"
+							},
+							{
+								"id": "e141a1b1-a94f-5698-a721-f17f894026fc",
+								"name": "list_numbers",
+								"functionArguments": [
+									{
+										"id": "cd0c155e-6f50-5890-aae6-4cc8882f2bec",
+										"argumentMode": "VARIADIC",
+										"argumentName": "nums",
+										"argumentType": "integer[]",
+										"defaultExpression": ""
+									},
+									{
+										"id": "527a46d9-5573-578c-a6f1-8845e69a1fa6",
+										"argumentMode": "INOUT",
+										"argumentName": "label",
+										"argumentType": "text",
+										"defaultExpression": ""
+									}
+								],
+								"functionReturnsSetOf": true,
+								"functionReturnType": "record",
+								"functionLanguage": "sql",
+								"functionBody": "SELECT unnest(nums), label",
+								"functionVolatility": "STABLE",
+								"functionNullArgs": "STRICT",
+								"functionSqlSecurity": "INVOKER",
+								"functionParallel": "RESTICTED",
+								"functionExecutionRows": 50
+							}
+						]
+					},
+					{
+						"Procedures": [
+							{
+								"id": "b1aa7220-ad59-5ba5-a8ca-708adcfbbd0d",
+								"name": "archive_customers",
+								"orReplace": true,
+								"language": "plpgsql",
+								"inputArgs": [
+									{
+										"id": "3c784770-3b8c-5b9a-a818-eb2c25724a10",
+										"argumentMode": "IN",
+										"argumentName": "before_date",
+										"argumentType": "date",
+										"defaultExpression": ""
+									},
+									{
+										"id": "b5a757a4-4a60-50ce-add2-57730014724f",
+										"argumentMode": "INOUT",
+										"argumentName": "moved",
+										"argumentType": "integer",
+										"defaultExpression": "0"
+									}
+								],
+								"body": "BEGIN\n  moved := 0;\nEND;",
+								"description": "Procedure description"
+							},
+							{
+								"id": "ec9a8ba9-8429-5e1f-a987-4406dbf2734a",
+								"name": "noop",
+								"language": "sql",
+								"inputArgs": [],
+								"body": "SELECT 1"
+							}
+						]
+					},
+					{},
+					{}
+				],
+				"collection": [
+					{
+						"collectionName": "customer",
+						"isActivated": true,
+						"bucketId": "a7e69130-e311-52cf-a1e7-955db15339f3",
+						"description": "Composite keys, indexes, triggers and storage options",
+						"unlogged": true,
+						"ifNotExist": true,
+						"usingMethod": "heap",
+						"storage_parameter": {
+							"fillfactor": 90,
+							"parallel_workers": 2,
+							"autovacuum_enabled": true,
+							"autovacuum": {
+								"vacuum_index_cleanup": true,
+								"vacuum_truncate": true,
+								"autovacuum_vacuum_threshold": 50,
+								"autovacuum_vacuum_scale_factor": 0.2,
+								"autovacuum_vacuum_insert_threshold": 1000,
+								"autovacuum_vacuum_insert_scale_factor": 0.2,
+								"autovacuum_analyze_threshold": 50,
+								"autovacuum_analyze_scale_factor": 0.1,
+								"autovacuum_vacuum_cost_delay": 2,
+								"autovacuum_vacuum_cost_limit": 200,
+								"autovacuum_freeze_min_age": 50000000,
+								"autovacuum_freeze_max_age": 200000000,
+								"autovacuum_freeze_table_age": 150000000,
+								"autovacuum_multixact_freeze_min_age": 5000000,
+								"autovacuum_multixact_freeze_max_age": 400000000,
+								"autovacuum_multixact_freeze_table_age": 150000000,
+								"log_autovacuum_min_duration": 1000
+							},
+							"toast_autovacuum_enabled": true,
+							"toast": {
+								"toast_tuple_target": 2048,
+								"toast_vacuum_index_cleanup": true,
+								"toast_vacuum_truncate": true,
+								"toast_autovacuum_vacuum_threshold": 50,
+								"toast_autovacuum_vacuum_scale_factor": 0.2,
+								"toast_autovacuum_vacuum_insert_threshold": 1000,
+								"toast_autovacuum_vacuum_insert_scale_factor": 0.2,
+								"toast_autovacuum_vacuum_cost_delay": 2,
+								"toast_autovacuum_vacuum_cost_limit": 200,
+								"toast_autovacuum_freeze_min_age": 50000000,
+								"toast_autovacuum_freeze_max_age": 200000000,
+								"toast_autovacuum_freeze_table_age": 150000000,
+								"toast_autovacuum_multixact_freeze_min_age": 5000000,
+								"toast_autovacuum_multixact_freeze_max_age": 400000000,
+								"toast_autovacuum_multixact_freeze_table_age": 150000000,
+								"toast_log_autovacuum_min_duration": 1000
+							},
+							"user_catalog_table": false
+						},
+						"table_tablespace_name": "pg_default",
+						"customScripts": {
+							"beforeCreateEntity": "-- before customer",
+							"afterCreateEntity": "-- after customer"
+						}
+					},
+					{
+						"primaryKey": [
+							{
+								"id": "2cbbebea-2246-5a94-a5a5-c51e38dc9a61",
+								"constraintName": "pk_customer",
+								"compositePrimaryKey": [
+									{
+										"keyId": "ee4b4c90-68ba-585c-a435-2cd4f3b05917"
+									},
+									{
+										"keyId": "84e91ca5-2bd4-5768-add2-760f4333144d"
+									}
+								],
+								"indexInclude": [
+									{
+										"keyId": "03bf0c90-96e0-599f-a667-47d2d809675e"
+									}
+								],
+								"indexStorageParameters": "fillfactor=70",
+								"indexTablespace": "pg_default",
+								"indexComment": "Composite primary key comment",
+								"deferrable": "NOT DEFERRABLE"
+							}
+						],
+						"uniqueKey": [
+							{
+								"id": "285637f9-93a8-513a-ac74-75620dea8e65",
+								"constraintName": "uk_customer_email_tenant",
+								"compositeUniqueKey": [
+									{
+										"keyId": "0139ae03-c0b0-56a8-aba3-226f3575e108"
+									},
+									{
+										"keyId": "f1c2b1fb-8651-5c30-a808-4d8219545405"
+									}
+								],
+								"indexInclude": [
+									{
+										"keyId": "8de1b069-9e57-5592-af9e-8591a4ccedb5"
+									}
+								],
+								"indexStorageParameters": "fillfactor=75",
+								"indexTablespace": "pg_default",
+								"indexComment": "Composite unique key comment",
+								"nullsDistinct": "NULLS NOT DISTINCT",
+								"deferrable": "DEFERRABLE",
+								"deferrableConstraintCheckTime": "INITIALLY IMMEDIATE",
+								"alternateKey": true
+							},
+							{
+								"id": "3a5552c2-3542-5cdf-a9cb-a64cca440ff5",
+								"constraintName": "",
+								"compositeUniqueKey": [
+									{
+										"keyId": "f1c2b1fb-8651-5c30-a808-4d8219545405"
+									},
+									{
+										"keyId": "03bf0c90-96e0-599f-a667-47d2d809675e"
+									}
+								]
+							}
+						]
+					},
+					{
+						"Indxs": [
+							{
+								"id": "bc897eb1-fd45-56a0-a997-79d4a8e9b261",
+								"isActivated": true,
+								"indxName": "ix_customer_name",
+								"index_method": "btree",
+								"unique": false,
+								"concurrently": true,
+								"ifNotExist": true,
+								"only": false,
+								"columns": [
+									{
+										"keyId": "03bf0c90-96e0-599f-a667-47d2d809675e",
+										"sortOrder": "DESC",
+										"nullsOrder": "NULLS LAST"
+									},
+									{
+										"keyId": "04f09930-5e93-5608-a8c7-03b3c45a371d",
+										"sortOrder": "ASC",
+										"nullsOrder": "NULLS FIRST"
+									}
+								],
+								"include": [
+									{
+										"keyId": "8de1b069-9e57-5592-af9e-8591a4ccedb5"
+									}
+								],
+								"index_storage_parameter": {
+									"index_fillfactor": 80,
+									"deduplicate_items": true
+								},
+								"index_tablespace_name": "pg_default",
+								"where": "status <> 'retired'",
+								"indexComment": "Btree index comment"
+							},
+							{
+								"id": "dacac85f-d654-5291-a712-5b02fd7d63df",
+								"isActivated": true,
+								"indxName": "uix_customer_email",
+								"index_method": "btree",
+								"unique": true,
+								"nullsDistinct": "NULLS NOT DISTINCT",
+								"columns": [
+									{
+										"keyId": "0139ae03-c0b0-56a8-aba3-226f3575e108"
+									}
+								]
+							},
+							{
+								"id": "d78d4815-83f3-5c97-a4c7-2033d903d28b",
+								"isActivated": true,
+								"indxName": "ix_customer_lower_email",
+								"index_method": "btree",
+								"indxExpression": [
+									{
+										"id": "87fd2a0c-d639-5556-a2b8-404c0f2f5351",
+										"value": "lower(email)"
+									},
+									{
+										"id": "c9ef200c-11b5-58f7-a4f4-89a182e09a72",
+										"value": "(credit_limit * 2)"
+									}
+								]
+							},
+							{
+								"id": "7a77815c-c7d0-5a2b-af95-b270055dddfe",
+								"isActivated": true,
+								"indxName": "ix_customer_hash",
+								"index_method": "hash",
+								"columns": [
+									{
+										"keyId": "f1c2b1fb-8651-5c30-a808-4d8219545405"
+									}
+								],
+								"index_storage_parameter": {
+									"index_fillfactor": 70
+								}
+							},
+							{
+								"id": "1f5c8c5d-d175-5e40-aadb-94faa59f5733",
+								"isActivated": true,
+								"indxName": "ix_customer_period",
+								"index_method": "gist",
+								"columns": [
+									{
+										"keyId": "6fea21b0-afc4-5575-a191-7a789cf8148a"
+									}
+								],
+								"include": [
+									{
+										"keyId": "84e91ca5-2bd4-5768-add2-760f4333144d"
+									}
+								],
+								"index_storage_parameter": {
+									"index_fillfactor": 90,
+									"index_buffering": "AUTO"
+								}
+							},
+							{
+								"id": "b5638073-f9b4-5437-a459-0ec328a867d8",
+								"isActivated": true,
+								"indxName": "ix_customer_period_sp",
+								"index_method": "spgist",
+								"columns": [
+									{
+										"keyId": "6fea21b0-afc4-5575-a191-7a789cf8148a"
+									}
+								],
+								"index_storage_parameter": {
+									"index_fillfactor": 85
+								}
+							},
+							{
+								"id": "c8d608a4-60ca-5bec-a239-c3c7fcf33cf7",
+								"isActivated": true,
+								"indxName": "ix_customer_profile",
+								"index_method": "gin",
+								"columns": [
+									{
+										"keyId": "fb43b8d0-24e2-569f-a1e9-65319090ff95"
+									}
+								],
+								"index_storage_parameter": {
+									"fastupdate": true,
+									"gin_pending_list_limit": 4096
+								}
+							},
+							{
+								"id": "7e140d93-8d86-5568-a60e-9344b0d962ce",
+								"isActivated": true,
+								"indxName": "ix_customer_created_brin",
+								"index_method": "brin",
+								"columns": [
+									{
+										"keyId": "04f09930-5e93-5608-a8c7-03b3c45a371d"
+									}
+								],
+								"index_storage_parameter": {
+									"pages_per_range": 64,
+									"autosummarize": true
+								}
+							},
+							{
+								"id": "7ab56747-ef60-583a-ac26-2a5cf79e5af3",
+								"isActivated": true,
+								"indxName": "",
+								"index_method": "btree",
+								"columns": [
+									{
+										"keyId": "8de1b069-9e57-5592-af9e-8591a4ccedb5"
+									}
+								]
+							},
+							{
+								"id": "d4c53405-b094-53c3-ac33-c5fb333caeaf",
+								"isActivated": false,
+								"indxName": "ix_customer_deactivated",
+								"index_method": "btree",
+								"columns": [
+									{
+										"keyId": "f1c2b1fb-8651-5c30-a808-4d8219545405"
+									}
+								]
+							},
+							{
+								"id": "e715bd04-ded3-50f2-abf1-ccb59071606c",
+								"isActivated": true,
+								"indxName": "ix_customer_search",
+								"index_method": "gin",
+								"columns": [
+									{
+										"keyId": "4c99ac6f-223e-5a7b-ac27-3f3be26b61c0"
+									}
+								]
+							}
+						]
+					},
+					{
+						"chkConstr": [
+							{
+								"id": "cfa11e63-dba4-5204-afbf-8d9e0dc63e8b",
+								"chkConstrName": "chk_customer_credit",
+								"constrDescription": "Credit is positive",
+								"constrExpression": "credit_limit >= 0",
+								"noInherit": false,
+								"constrComments": "Check comment"
+							},
+							{
+								"id": "d9a14cff-7a6b-518f-a6ea-688d4d18d3fc",
+								"chkConstrName": "chk_customer_status",
+								"constrExpression": "status IN ('new', 'active')",
+								"noInherit": true
+							},
+							{
+								"id": "52ba1f39-c333-5850-a1d8-cd18f9a49326",
+								"chkConstrName": "",
+								"constrExpression": "customer_no > 0"
+							}
+						]
+					},
+					{
+						"triggers": [
+							{
+								"id": "84bf489f-fd5a-567e-a1f9-6e061dcba3eb",
+								"name": "trg_customer_touch",
+								"triggerDescription": "Sets updated_at",
+								"triggerOrReplace": true,
+								"triggerConstraint": false,
+								"triggerType": "BEFORE",
+								"triggerEvents": [
+									{
+										"id": "38fcd673-85ef-5e8e-af7e-525ab766950c",
+										"triggerEvent": "UPDATE"
+									}
+								],
+								"triggerUpdateColumns": [
+									{
+										"keyId": "03bf0c90-96e0-599f-a667-47d2d809675e"
+									},
+									{
+										"keyId": "8de1b069-9e57-5592-af9e-8591a4ccedb5"
+									}
+								],
+								"triggerReferencing": false,
+								"triggerEachRowStatement": "FOR EACH ROW",
+								"triggerCondition": "OLD.status IS DISTINCT FROM NEW.status",
+								"triggerFunction": "core.set_updated_at()",
+								"triggerComments": "Trigger comment"
+							},
+							{
+								"id": "ea6f4c8b-a708-54ab-ad1e-72f945884ccf",
+								"name": "trg_customer_audit",
+								"triggerType": "AFTER",
+								"triggerEvents": [
+									{
+										"id": "83b3f27b-2a0c-5eeb-a33c-47589c33e340",
+										"triggerEvent": "INSERT"
+									},
+									{
+										"id": "1cc2ceb9-18ec-51be-ae68-6166d627f504",
+										"triggerEvent": "DELETE"
+									}
+								],
+								"triggerReferencing": true,
+								"triggerBeforeImageTransitionRelation": "",
+								"triggerAfterImageTransitionRelation": "new_rows",
+								"triggerEachRowStatement": "FOR EACH STATEMENT",
+								"triggerFunction": "core.log_change()"
+							},
+							{
+								"id": "294c328c-8808-50c7-a200-85a2b3d46cb5",
+								"name": "trg_customer_constraint",
+								"triggerConstraint": true,
+								"triggerReferencedTable": "81bd0f52-602e-55fe-a12a-372fc4115d46",
+								"triggerType": "AFTER",
+								"triggerEvents": [
+									{
+										"id": "74cb3542-acbc-5ebe-a1fe-a0e00d6fbd3c",
+										"triggerEvent": "UPDATE"
+									}
+								],
+								"triggerDeferrable": true,
+								"triggerTimeConstraintCheck": "INITIALLY DEFERRED",
+								"triggerFunction": "core.log_change()"
+							},
+							{
+								"id": "a44a5c2c-53e3-5512-a998-37d47b2c8e4d",
+								"name": "trg_customer_truncate",
+								"triggerType": "BEFORE",
+								"triggerEvents": [
+									{
+										"id": "939a526e-bde9-5668-a469-ddc7e1cd5da6",
+										"triggerEvent": "TRUNCATE"
+									}
+								],
+								"triggerEachRowStatement": "FOR EACH STATEMENT",
+								"triggerFunction": "core.log_change()"
+							}
+						]
+					},
+					{},
+					{},
+					{}
+				],
+				"collectionId": "c5d1d6f1-325b-5dd6-ac29-7ebb77eec5c6",
+				"definitionId": "0139ae03-c0b0-56a8-aba3-226f3575e108",
+				"name": "email",
+				"definition": {
+					"name": "email",
+					"isActivated": true,
+					"childType": "char",
+					"mode": "varchar",
+					"length": 255,
+					"primaryKey": false,
+					"compositeUniqueKey": true,
+					"unique": false
+				}
+			},
+			"63dec93c-270f-5068-a41e-f72efa73a307": {
+				"bucket": [
+					{
+						"name": "sales",
+						"isActivated": true,
+						"ifNotExist": false
+					},
+					{},
+					{},
+					{},
+					{},
+					{}
+				],
+				"collection": [
+					{
+						"collectionName": "order_line",
+						"code": "order_line",
+						"isActivated": true,
+						"bucketId": "fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7",
+						"businessName": "Order line"
+					},
+					{},
+					{
+						"Indxs": [
+							{
+								"id": "6fc43e2a-8ae7-53d3-ad66-d57d46eefddc",
+								"isActivated": true,
+								"indxName": "ix_order_line_product",
+								"index_method": "btree",
+								"columns": [
+									{
+										"keyId": "ee2c44d0-c874-5189-ad30-bdb2304edd92"
+									}
+								]
+							}
+						]
+					},
+					{},
+					{},
+					{},
+					{},
+					{}
+				],
+				"collectionId": "a48b49b9-02a1-50c8-a101-ad13ba6e1c5c",
+				"definitionId": "61b9f98f-b915-5843-a420-92f9f122287b",
+				"name": "quantity",
+				"definition": {
+					"name": "quantity",
+					"isActivated": true,
+					"childType": "numeric",
+					"mode": "integer",
+					"default": "",
+					"primaryKey": false,
+					"unique": false,
+					"checkConstraint": []
+				}
+			}
+		},
+		"relationships": [],
+		"level": "container",
+		"options": {
+			"additionalOptions": [
+				{
+					"id": "applyDropStatements",
+					"value": false,
+					"forUpdate": true,
+					"name": "Apply Drop Statements",
+					"isDropInStatements": true
+				}
+			],
+			"origin": "menu",
+			"fakerLocalization": "en",
+			"dropDescription": false,
+			"separateBucket": false,
+			"skipFieldsSorting": false,
+			"skipJSONDataGeneration": false,
+			"scriptGenerationOptions": {
+				"feOptionsSetGloballyByUser": {
+					"primaryKeys": "inline",
+					"foreignKeys": "inline",
+					"uniqueConstraints": "inline",
+					"columnNotNullConstraints": "inline",
+					"checkConstraints": "inline",
+					"columnDefaultValues": "inline",
+					"schemaComments": "separate",
+					"tableComments": "separate",
+					"viewComments": "separate",
+					"columnComments": "separate"
+				},
+				"feActiveOptions": {
+					"primaryKeys": "separate",
+					"foreignKeys": "separate",
+					"uniqueConstraints": "separate",
+					"columnNotNullConstraints": "separate",
+					"checkConstraints": "separate",
+					"columnDefaultValues": "separate",
+					"schemaComments": "separate",
+					"tableComments": "separate",
+					"viewComments": "separate",
+					"columnComments": "separate"
+				},
+				"isModalShown": false,
+				"forceRefreshScript": false
+			},
+			"sortPrimaryKeysToTop": true,
+			"targetCustomScriptsPaths": {}
+		},
+		"modelData": [
+			{
+				"modelName": "PostgreSQL reference model",
+				"description": "Reference model for the plugin DDL snapshot tests. Every name is invented.",
+				"dbVendor": "PostgreSQL",
+				"dbVersion": "v17.x",
+				"database_name": "reference_db",
+				"tablespace_name": "pg_default",
+				"encoding": "UTF8",
+				"template": "template0",
+				"locale": "",
+				"LC_COLLATE": "C",
+				"LC_CTYPE": "C",
+				"customScripts": {
+					"headerScript": "-- header script",
+					"footerScript": "-- footer script",
+					"beforeCreateContainer": "",
+					"afterCreateContainer": "",
+					"beforeCreateEntity": "",
+					"afterCreateEntity": "",
+					"beforeCreateView": "",
+					"afterCreateView": ""
+				},
+				"businessGlossaries": []
+			},
+			{
+				"relationships": [
+					{
+						"name": "fk_product_parent",
+						"id": "6813e933-4f14-5aac-ab60-30447fe029b8",
+						"relationshipType": "Foreign Key",
+						"isActivated": true,
+						"bucketId": "a7e69130-e311-52cf-a1e7-955db15339f3",
+						"parentCollection": "81bd0f52-602e-55fe-a12a-372fc4115d46",
+						"childCollection": "81bd0f52-602e-55fe-a12a-372fc4115d46",
+						"parentField": [
+							["81bd0f52-602e-55fe-a12a-372fc4115d46", "c3db6158-6676-599a-a1c6-39e582f6dd5e"]
+						],
+						"childField": [
+							["81bd0f52-602e-55fe-a12a-372fc4115d46", "1064b706-118f-53e6-a9c3-7e2d46df16c1"]
+						],
+						"parentCardinality": "1",
+						"childCardinality": "0..n",
+						"customProperties": {
+							"deferrable": "NOT DEFERRABLE"
+						},
+						"hackoladeStyles": {
+							"id": "1cd037f0-551f-4ccd-ab19-60a7aaeba44f",
+							"autoPositioning": true,
+							"type": "Orthogonal",
+							"thickness": 2,
+							"color": "#79c4ff",
+							"dataType": "",
+							"shape": [
+								{
+									"x": 1050,
+									"y": 100
+								},
+								{
+									"x": 1050,
+									"y": 75
+								},
+								{
+									"x": 1225,
+									"y": 75
+								},
+								{
+									"x": 1225,
+									"y": 150
+								},
+								{
+									"x": 1200,
+									"y": 150
+								}
+							],
+							"sides": ["top", "right"]
+						}
+					}
+				]
+			},
+			{
+				"sources": []
+			},
+			{}
+		],
+		"collections": [
+			"{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"event_log\",\"properties\":{\"event_id\":{\"type\":\"numeric\",\"GUID\":\"73d584f3-bdb6-5888-a778-82448ca38e8e\",\"compositePrimaryKey\":false,\"isActivated\":true,\"mode\":\"bigint\",\"unique\":false},\"occurred_on\":{\"type\":\"datetime\",\"GUID\":\"b42126bf-035b-5829-ad91-824a17e387c6\",\"compositePrimaryKey\":false,\"isActivated\":true,\"mode\":\"date\",\"unique\":false},\"customer_region\":{\"type\":\"char\",\"GUID\":\"f2cd237b-4744-58d8-a315-6c0a897ff807\",\"isActivated\":true,\"length\":2,\"mode\":\"char\",\"unique\":false},\"customer_no\":{\"type\":\"numeric\",\"GUID\":\"ec5c9204-25fc-58ca-a201-7f4a6ddf3358\",\"isActivated\":true,\"mode\":\"integer\",\"unique\":false},\"kind\":{\"type\":\"char\",\"GUID\":\"c40a435b-e97e-58d0-a408-21c3841ed06a\",\"isActivated\":true,\"length\":20,\"mode\":\"varchar\",\"unique\":false}},\"GUID\":\"2f6d8659-3d1c-556d-a456-98e57c3e1658\",\"Indxs\":[{\"id\":\"b8654f4d-aa2c-549d-a415-28e1f1b121db\",\"columns\":[{\"keyId\":\"c40a435b-e97e-58d0-a408-21c3841ed06a\"}],\"index_method\":\"btree\",\"indxName\":\"ix_event_kind_only\",\"isActivated\":true,\"only\":true},{\"id\":\"ffbe40fc-5f80-5880-aff1-19614f55e9b2\",\"columns\":[{\"keyId\":\"ec5c9204-25fc-58ca-a201-7f4a6ddf3358\"}],\"index_method\":\"btree\",\"indxName\":\"ix_event_kind\",\"isActivated\":true,\"only\":false}],\"isActivated\":true,\"partitioning\":[{\"id\":\"a7f72ce9-9df4-5126-a2db-878e0f86161d\",\"compositePartitionKey\":[{\"keyId\":\"b42126bf-035b-5829-ad91-824a17e387c6\"}],\"partitionBy\":\"keys\",\"partitionMethod\":\"RANGE\"}],\"collectionName\":\"event_log\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"bucketName\":\"sales\"}",
+			"{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"event_log_2026\",\"GUID\":\"c19c1188-757c-52fc-ae4b-10fe64d45376\",\"isActivated\":true,\"partitionBounds\":\"FOR VALUES FROM ('2026-01-01') TO ('2027-01-01')\",\"partitionOf\":\"2f6d8659-3d1c-556d-a456-98e57c3e1658\",\"collectionName\":\"event_log_2026\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"bucketName\":\"sales\"}",
+			"{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"region_stat\",\"properties\":{\"region_code\":{\"type\":\"char\",\"GUID\":\"dcb0a1f9-e4c5-5c4a-a73f-20874edce0bf\",\"isActivated\":true,\"length\":2,\"mode\":\"char\",\"unique\":false},\"total\":{\"type\":\"numeric\",\"GUID\":\"6b4337a8-066d-5361-acb6-2c632e7afb35\",\"isActivated\":true,\"mode\":\"numeric\",\"precision\":14,\"scale\":2,\"unique\":false}},\"GUID\":\"49f3a1c6-f82d-531c-a796-517f4bcb8c60\",\"isActivated\":true,\"partitioning\":[{\"id\":\"b9df1736-6ea9-509c-a5ec-2be72ed90349\",\"partitionBy\":\"expression\",\"partitionMethod\":\"LIST\",\"partitioning_expression\":\"lower(region_code)\"}],\"collectionName\":\"region_stat\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"bucketName\":\"sales\"}",
+			"{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"hash_bucket\",\"properties\":{\"bucket_key\":{\"type\":\"numeric\",\"GUID\":\"a7723a63-773e-5c0f-ade0-872e0d643e0a\",\"isActivated\":true,\"mode\":\"integer\",\"unique\":false}},\"GUID\":\"9637cf5a-f406-5b22-af8e-37af43e43af1\",\"isActivated\":true,\"partitioning\":[{\"id\":\"8ed2dca5-a764-56ef-a952-edc34d8978a2\",\"compositePartitionKey\":[{\"keyId\":\"a7723a63-773e-5c0f-ade0-872e0d643e0a\"}],\"partitionBy\":\"keys\",\"partitionMethod\":\"HASH\"}],\"collectionName\":\"hash_bucket\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"bucketName\":\"sales\"}",
+			"{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"hash_bucket_0\",\"GUID\":\"283b9808-21ad-5115-a177-73abcc2b3814\",\"isActivated\":true,\"partitionBounds\":\"FOR VALUES WITH (MODULUS 2, REMAINDER 0)\",\"partitionOf\":\"9637cf5a-f406-5b22-af8e-37af43e43af1\",\"collectionName\":\"hash_bucket_0\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"bucketName\":\"sales\"}",
+			"{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"Order line\",\"properties\":{\"line_id\":{\"type\":\"numeric\",\"GUID\":\"395e241f-9f25-5d66-aa67-c81d112b8407\",\"isActivated\":true,\"mode\":\"bigserial\",\"unique\":false},\"product_id\":{\"type\":\"numeric\",\"GUID\":\"ee2c44d0-c874-5189-ad30-bdb2304edd92\",\"isActivated\":true,\"mode\":\"integer\",\"unique\":false},\"customer_region\":{\"type\":\"char\",\"GUID\":\"3c35c92b-7690-519d-a76e-9c70ba4086e7\",\"isActivated\":true,\"length\":2,\"mode\":\"char\",\"unique\":false},\"customer_no\":{\"type\":\"numeric\",\"GUID\":\"8bb90b38-be4d-5bf7-abce-9c29e386a3ff\",\"isActivated\":true,\"mode\":\"integer\",\"unique\":false},\"email\":{\"type\":\"char\",\"GUID\":\"673ddd24-fd7a-54de-a6c1-3b09d4eefb32\",\"isActivated\":true,\"length\":255,\"mode\":\"varchar\",\"unique\":false},\"tenant\":{\"type\":\"char\",\"GUID\":\"ece2eaa0-3f77-5e9b-ad7e-dd051e6cd11a\",\"isActivated\":true,\"length\":20,\"mode\":\"varchar\",\"unique\":false},\"parent_line_id\":{\"type\":\"numeric\",\"GUID\":\"e00a2372-b604-5951-a2ae-e2e8213d5b69\",\"isActivated\":true,\"mode\":\"bigint\",\"unique\":false},\"quantity\":{\"type\":\"numeric\",\"GUID\":\"61b9f98f-b915-5843-a420-92f9f122287b\",\"isActivated\":true,\"mode\":\"integer\",\"unique\":false},\"band\":{\"$ref\":\"#model/definitions/label_range\",\"GUID\":\"417afaeb-0c11-55c6-aa4c-17bf1653c5ee\",\"isActivated\":true}},\"GUID\":\"a48b49b9-02a1-50c8-a101-ad13ba6e1c5c\",\"Indxs\":[{\"id\":\"6fc43e2a-8ae7-53d3-ad66-d57d46eefddc\",\"columns\":[{\"keyId\":\"ee2c44d0-c874-5189-ad30-bdb2304edd92\"}],\"index_method\":\"btree\",\"indxName\":\"ix_order_line_product\",\"isActivated\":true}],\"isActivated\":true,\"collectionName\":\"order_line\",\"code\":\"order_line\",\"bucketId\":\"fe5f48bb-23d0-50ed-a1e9-228c62dd3ac7\",\"businessName\":\"Order line\",\"bucketName\":\"sales\"}",
+			"{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"v_customer_orders\",\"properties\":{\"display_name\":{\"type\":\"char\",\"GUID\":\"03bf0c90-96e0-599f-a667-47d2d809675e\",\"isActivated\":true,\"length\":100,\"mode\":\"varchar\",\"ref\":\"03bf0c90-96e0-599f-a667-47d2d809675e\",\"refId\":\"498b03c1-4ff6-5884-a17e-2f9225d4c5c6\",\"unique\":false},\"contact_email\":{\"type\":\"char\",\"GUID\":\"0139ae03-c0b0-56a8-aba3-226f3575e108\",\"compositeUniqueKey\":true,\"isActivated\":true,\"length\":255,\"mode\":\"varchar\",\"ref\":\"0139ae03-c0b0-56a8-aba3-226f3575e108\",\"refId\":\"9aca194d-63d1-54b3-adcc-d831c262c768\",\"unique\":false},\"quantity\":{\"type\":\"numeric\",\"GUID\":\"61b9f98f-b915-5843-a420-92f9f122287b\",\"isActivated\":true,\"mode\":\"integer\",\"ref\":\"61b9f98f-b915-5843-a420-92f9f122287b\",\"refId\":\"63dec93c-270f-5068-a41e-f72efa73a307\",\"unique\":false}},\"GUID\":\"f4459711-9dd6-5fa6-a346-0bc4ff7faed7\",\"checkTestingScope\":\"CASCADED\",\"customScripts\":{\"afterCreateView\":\"-- after view\",\"beforeCreateView\":\"-- before view\"},\"isActivated\":true,\"orReplace\":true,\"required\":[\"display_name\"],\"viewOn\":\"c5d1d6f1-325b-5dd6-ac29-7ebb77eec5c6\",\"viewOptions\":{\"check_option\":\"local\",\"security_barrier\":true,\"security_invoker\":true},\"withCheckOption\":true}",
+			"{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"mv_customer_totals\",\"GUID\":\"bdae03d3-ff27-5334-a17c-0292fa7bdb61\",\"ifNotExist\":true,\"isActivated\":true,\"materialized\":true,\"selectStatement\":\"SELECT customer_no, sum(quantity) AS total FROM sales.order_line GROUP BY customer_no\",\"storage_parameter\":{\"autovacuum\":{\"autovacuum_vacuum_threshold\":100},\"autovacuum_enabled\":true,\"fillfactor\":100,\"parallel_workers\":1,\"toast\":{\"toast_tuple_target\":4096},\"toast_autovacuum_enabled\":true},\"usingMethod\":\"heap\",\"view_tablespace_name\":\"pg_default\",\"withDataOption\":true}"
+		],
+		"isUpdateScript": false,
+		"modelDefinitions": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"definitions\",\"properties\":{\"status_kind\":{\"type\":\"enum\",\"description\":\"Lifecycle state of a record\",\"GUID\":\"a14a80c7-442e-5367-a960-82834ac74e8c\",\"comments\":\"Enum type comment\",\"enum\":[\"draft\",\"active\",\"retired\"],\"isActivated\":true,\"definitionRefs\":[[\"e94acbc2-3b68-5bf9-a132-0da28d1948eb\",\"e583143c-2522-51b9-a688-cbe4218d6b53\"]]},\"postal_address\":{\"type\":\"composite\",\"description\":\"Composite type for an address\",\"properties\":{\"street\":{\"type\":\"char\",\"GUID\":\"f082c701-f863-5768-a63c-f75d5eecb6bf\",\"isActivated\":true,\"length\":100,\"mode\":\"varchar\"},\"city\":{\"type\":\"char\",\"GUID\":\"3954ca76-2332-5fc2-acee-834dd1f2e749\",\"collationRule\":\"C\",\"isActivated\":true,\"mode\":\"text\"},\"zip\":{\"type\":\"char\",\"GUID\":\"e3a364b7-6c93-5813-a2da-5eb4ec68a022\",\"isActivated\":true,\"length\":5,\"mode\":\"char\"},\"geo_point\":{\"type\":\"geometry\",\"GUID\":\"2fbed45a-f3bf-51f1-ab98-84b677790c37\",\"isActivated\":false,\"mode\":\"point\"}},\"GUID\":\"f6eb1c8d-0b10-5acc-ab88-b187c62f3665\",\"isActivated\":true,\"definitionRefs\":[[\"e94acbc2-3b68-5bf9-a132-0da28d1948eb\",\"f70aa112-d942-5c94-afe6-0b6b51f47e0e\"]]},\"price_band\":{\"type\":\"range_udt\",\"description\":\"Range of prices\",\"GUID\":\"84b41c31-788d-5d05-a503-8c6cd865a051\",\"isActivated\":true,\"multiRangeType\":\"price_band_multi\",\"operatorClass\":\"numeric_ops\",\"rangeSubtype\":\"numeric\",\"definitionRefs\":[[\"e94acbc2-3b68-5bf9-a132-0da28d1948eb\",\"65878e86-c03c-533d-a6b2-3824ef33a669\"]]},\"label_range\":{\"type\":\"range_udt\",\"GUID\":\"ff988b6e-8d77-5f6b-aeb9-26424c20fd14\",\"collation\":\"C\",\"isActivated\":true,\"rangeSubtype\":\"text\",\"definitionRefs\":[[\"a48b49b9-02a1-50c8-a101-ad13ba6e1c5c\",\"417afaeb-0c11-55c6-aa4c-17bf1653c5ee\"]]},\"positive_amount\":{\"type\":\"domain\",\"description\":\"Domain with NOT NULL, default and check\",\"GUID\":\"18e465a2-413b-5f4d-a3e4-9cdf5fddb878\",\"checkConstraints\":[{\"id\":\"e3498220-eeb9-58ca-a5d0-6eed2893e690\",\"expression\":\"VALUE >= 0\",\"name\":\"positive_amount_check\"}],\"isActivated\":true,\"underlyingType\":\"numeric(12,2)\",\"definitionRefs\":[[\"e94acbc2-3b68-5bf9-a132-0da28d1948eb\",\"18a01130-9ca9-5601-a3c3-f0c38e7ad4c6\"]]},\"short_code\":{\"type\":\"domain\",\"GUID\":\"bd43f4f7-4427-554b-a1c7-5bb455a9f6d9\",\"checkConstraints\":[{\"id\":\"3fc795af-fef7-5f09-a7c8-cf033598f2ad\",\"expression\":\"VALUE ~ '^[A-Z]+$'\",\"name\":\"\"}],\"collation\":\"C\",\"isActivated\":true,\"underlyingType\":\"varchar(10)\",\"definitionRefs\":[[\"e94acbc2-3b68-5bf9-a132-0da28d1948eb\",\"62298c23-517c-5fb1-afd2-07da993f2fa1\"]]},\"unused_kind\":{\"type\":\"enum\",\"GUID\":\"ca084e85-3969-58dd-a5e6-d342d0054459\",\"enum\":[\"a\",\"b\"],\"isActivated\":false}},\"GUID\":\"93570ee5-3fbd-5e5f-a7a5-4147bab64012\"}",
+		"externalDefinitions": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"externalDefinitions\",\"GUID\":\"46c5f0fa-e92a-5a6e-a004-0fea21c065c9\"}",
+		"entitiesData": null
+	}
+}

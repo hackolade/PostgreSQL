@@ -1,0 +1,128 @@
+{
+	"data": {
+		"containerData": [],
+		"jsonSchema": {
+			"4087f488-a5f7-4a78-9de3-254810a1c7e3": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"comparisonModelCollection\",\"properties\":{\"containers\":{\"type\":\"object\",\"properties\":{\"added\":{\"type\":\"vector\",\"GUID\":\"007b1382-08d3-4b72-b007-d5f942361090\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"deleted\":{\"type\":\"vector\",\"GUID\":\"1564ec17-28c7-42e1-bf84-a6f2422a4964\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"modified\":{\"type\":\"vector\",\"GUID\":\"998a6865-dfa5-436c-bcfa-c14b80249eb2\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false}},\"GUID\":\"a49e82ad-4e07-43b3-9eb7-90957eef51cd\",\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"isActivated\":true,\"subtype\":\"object\",\"triggerUpdateColumns\":false,\"unique\":false},\"entities\":{\"type\":\"object\",\"properties\":{\"added\":{\"type\":\"vector\",\"GUID\":\"c78e9ec0-43d0-4b60-8a9e-7f1571bcfe43\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"deleted\":{\"type\":\"vector\",\"GUID\":\"7aa492c3-a31a-4c27-a7d0-bb1fd137a46a\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"modified\":{\"type\":\"vector\",\"GUID\":\"ad7d4445-dd94-4516-9f52-2959cd188bb8\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false}},\"GUID\":\"53836be5-23f7-4dba-ad15-5ecb986bf815\",\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"isActivated\":true,\"subtype\":\"object\",\"triggerUpdateColumns\":false,\"unique\":false},\"relationships\":{\"type\":\"object\",\"properties\":{\"added\":{\"type\":\"vector\",\"GUID\":\"92c36c6f-e706-4bfc-b4d9-8136fee8c13e\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"deleted\":{\"type\":\"vector\",\"GUID\":\"bf08a5cd-875d-4686-8a32-551b8a0d3a12\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"modified\":{\"type\":\"vector\",\"GUID\":\"9c78d3f7-5e13-4439-a835-44e65d52a548\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false}},\"GUID\":\"b4a1bbd2-8248-482a-8bf3-dd5f503d35f4\",\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"isActivated\":true,\"subtype\":\"object\",\"triggerUpdateColumns\":false,\"unique\":false},\"views\":{\"type\":\"object\",\"properties\":{\"added\":{\"type\":\"vector\",\"GUID\":\"94de41d1-c8bc-43e4-85c3-73981ee309e3\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"deleted\":{\"type\":\"vector\",\"GUID\":\"6af64063-9f9c-4d73-af99-05962cb1fe3a\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"modified\":{\"type\":\"vector\",\"GUID\":\"9758c5ac-efc9-4bad-8101-a7e9534e06d1\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false}},\"GUID\":\"419f8d08-000c-471e-80bc-d7f2cfd54135\",\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"isActivated\":true,\"subtype\":\"object\",\"triggerUpdateColumns\":false,\"unique\":false},\"modelDefinitions\":{\"type\":\"object\",\"properties\":{\"added\":{\"type\":\"vector\",\"GUID\":\"4b3b32a2-33a1-408d-b11d-1ce409eeb1c0\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"deleted\":{\"type\":\"vector\",\"GUID\":\"103c544f-1f6c-4e7d-b480-e4e3ea90d44d\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"modified\":{\"type\":\"vector\",\"GUID\":\"b195440f-6bc7-4c3e-bc40-91d6645d5ea9\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false}},\"GUID\":\"531a3947-7956-4861-95af-0b7633636b78\",\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"isActivated\":true,\"subtype\":\"object\",\"triggerUpdateColumns\":false,\"unique\":false}},\"GUID\":\"4087f488-a5f7-4a78-9de3-254810a1c7e3\",\"additionalProperties\":false,\"ifNotExist\":true,\"isActivated\":true,\"memory_optimized\":false,\"on_commit\":\"PRESERVE ROWS\",\"table_tablespace_name\":\"pg_default\",\"collectionName\":\"comparisonModelCollection\",\"bucketName\":\"\"}"
+		},
+		"jsonData": {
+			"4087f488-a5f7-4a78-9de3-254810a1c7e3": "{\n    \"containers\": {\n        \"added\": [],\n        \"deleted\": [],\n        \"modified\": []\n    },\n    \"entities\": {\n        \"added\": [],\n        \"deleted\": [],\n        \"modified\": []\n    },\n    \"relationships\": {\n        \"added\": [],\n        \"deleted\": [],\n        \"modified\": []\n    },\n    \"views\": {\n        \"added\": [],\n        \"deleted\": [],\n        \"modified\": []\n    },\n    \"modelDefinitions\": {\n        \"added\": [],\n        \"deleted\": [],\n        \"modified\": []\n    }\n}"
+		},
+		"entityData": {
+			"4087f488-a5f7-4a78-9de3-254810a1c7e3": [
+				{
+					"collectionName": "comparisonModelCollection",
+					"isActivated": true,
+					"additionalProperties": false,
+					"ifNotExist": true,
+					"on_commit": "PRESERVE ROWS",
+					"table_tablespace_name": "pg_default"
+				},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{}
+			]
+		},
+		"viewData": {},
+		"relatedEntities": [],
+		"relatedSchemas": {},
+		"relatedContainers": {},
+		"internalDefinitions": {
+			"4087f488-a5f7-4a78-9de3-254810a1c7e3": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"definitions\",\"GUID\":\"66cc92d4-ccf8-45b7-8ff0-b64570fe7ad8\"}"
+		},
+		"entities": ["4087f488-a5f7-4a78-9de3-254810a1c7e3"],
+		"views": [],
+		"collectionRefsDefinitionsMap": {},
+		"relationships": [],
+		"level": "container",
+		"options": {
+			"additionalOptions": [
+				{
+					"id": "applyDropStatements",
+					"value": false,
+					"forUpdate": true,
+					"name": "Apply Drop Statements",
+					"isDropInStatements": true
+				}
+			],
+			"origin": "menu",
+			"fakerLocalization": "en",
+			"dropDescription": false,
+			"separateBucket": false,
+			"skipFieldsSorting": false,
+			"skipJSONDataGeneration": false,
+			"scriptGenerationOptions": {
+				"feOptionsSetGloballyByUser": {
+					"primaryKeys": "inline",
+					"foreignKeys": "inline",
+					"uniqueConstraints": "inline",
+					"columnNotNullConstraints": "inline",
+					"checkConstraints": "inline",
+					"columnDefaultValues": "inline",
+					"schemaComments": "separate",
+					"tableComments": "separate",
+					"viewComments": "separate",
+					"columnComments": "separate"
+				},
+				"feActiveOptions": {
+					"primaryKeys": "inline",
+					"foreignKeys": "inline",
+					"uniqueConstraints": "inline",
+					"columnNotNullConstraints": "inline",
+					"checkConstraints": "inline",
+					"columnDefaultValues": "inline",
+					"schemaComments": "separate",
+					"tableComments": "separate",
+					"viewComments": "separate",
+					"columnComments": "separate"
+				},
+				"isModalShown": false,
+				"forceRefreshScript": false
+			},
+			"sortPrimaryKeysToTop": true,
+			"targetCustomScriptsPaths": {},
+			"keepDtos": true,
+			"returnScriptStatements": true
+		},
+		"modelData": [
+			{
+				"modelName": "New model",
+				"dbVendor": "PostgreSQL",
+				"dbVersion": "v17.x",
+				"tablespace_name": "pg_default",
+				"encoding": "UTF8",
+				"customScripts": {
+					"headerScript": "-- header script",
+					"footerScript": "-- footer script",
+					"beforeCreateContainer": "",
+					"afterCreateContainer": "",
+					"beforeCreateEntity": "",
+					"afterCreateEntity": "",
+					"beforeCreateView": "",
+					"afterCreateView": ""
+				},
+				"businessGlossaries": []
+			},
+			{
+				"relationships": []
+			},
+			{
+				"sources": []
+			},
+			{}
+		],
+		"collections": [
+			"{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"title\":\"comparisonModelCollection\",\"properties\":{\"containers\":{\"type\":\"object\",\"properties\":{\"added\":{\"type\":\"vector\",\"GUID\":\"007b1382-08d3-4b72-b007-d5f942361090\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"deleted\":{\"type\":\"vector\",\"GUID\":\"1564ec17-28c7-42e1-bf84-a6f2422a4964\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"modified\":{\"type\":\"vector\",\"GUID\":\"998a6865-dfa5-436c-bcfa-c14b80249eb2\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false}},\"GUID\":\"a49e82ad-4e07-43b3-9eb7-90957eef51cd\",\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"isActivated\":true,\"subtype\":\"object\",\"triggerUpdateColumns\":false,\"unique\":false},\"entities\":{\"type\":\"object\",\"properties\":{\"added\":{\"type\":\"vector\",\"GUID\":\"c78e9ec0-43d0-4b60-8a9e-7f1571bcfe43\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"deleted\":{\"type\":\"vector\",\"GUID\":\"7aa492c3-a31a-4c27-a7d0-bb1fd137a46a\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"modified\":{\"type\":\"vector\",\"GUID\":\"ad7d4445-dd94-4516-9f52-2959cd188bb8\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false}},\"GUID\":\"53836be5-23f7-4dba-ad15-5ecb986bf815\",\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"isActivated\":true,\"subtype\":\"object\",\"triggerUpdateColumns\":false,\"unique\":false},\"relationships\":{\"type\":\"object\",\"properties\":{\"added\":{\"type\":\"vector\",\"GUID\":\"92c36c6f-e706-4bfc-b4d9-8136fee8c13e\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"deleted\":{\"type\":\"vector\",\"GUID\":\"bf08a5cd-875d-4686-8a32-551b8a0d3a12\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"modified\":{\"type\":\"vector\",\"GUID\":\"9c78d3f7-5e13-4439-a835-44e65d52a548\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false}},\"GUID\":\"b4a1bbd2-8248-482a-8bf3-dd5f503d35f4\",\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"isActivated\":true,\"subtype\":\"object\",\"triggerUpdateColumns\":false,\"unique\":false},\"views\":{\"type\":\"object\",\"properties\":{\"added\":{\"type\":\"vector\",\"GUID\":\"94de41d1-c8bc-43e4-85c3-73981ee309e3\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"deleted\":{\"type\":\"vector\",\"GUID\":\"6af64063-9f9c-4d73-af99-05962cb1fe3a\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"modified\":{\"type\":\"vector\",\"GUID\":\"9758c5ac-efc9-4bad-8101-a7e9534e06d1\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false}},\"GUID\":\"419f8d08-000c-471e-80bc-d7f2cfd54135\",\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"isActivated\":true,\"subtype\":\"object\",\"triggerUpdateColumns\":false,\"unique\":false},\"modelDefinitions\":{\"type\":\"object\",\"properties\":{\"added\":{\"type\":\"vector\",\"GUID\":\"4b3b32a2-33a1-408d-b11d-1ce409eeb1c0\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"deleted\":{\"type\":\"vector\",\"GUID\":\"103c544f-1f6c-4e7d-b480-e4e3ea90d44d\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false},\"modified\":{\"type\":\"vector\",\"GUID\":\"b195440f-6bc7-4c3e-bc40-91d6645d5ea9\",\"additionalItems\":true,\"alternateKey\":false,\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"dimension\":1,\"isActivated\":true,\"subtype\":\"vector\",\"triggerUpdateColumns\":false,\"unique\":false,\"uniqueItems\":false}},\"GUID\":\"531a3947-7956-4861-95af-0b7633636b78\",\"compositeKey\":[\"compositePartitionKey\",\"compositePrimaryKey\",\"compositeUniqueKey\",\"triggerUpdateColumns\"],\"compositePartitionKey\":false,\"compositePrimaryKey\":false,\"compositeUniqueKey\":false,\"isActivated\":true,\"subtype\":\"object\",\"triggerUpdateColumns\":false,\"unique\":false}},\"GUID\":\"4087f488-a5f7-4a78-9de3-254810a1c7e3\",\"additionalProperties\":false,\"ifNotExist\":true,\"isActivated\":true,\"memory_optimized\":false,\"on_commit\":\"PRESERVE ROWS\",\"table_tablespace_name\":\"pg_default\",\"collectionName\":\"comparisonModelCollection\",\"bucketName\":\"\"}"
+		],
+		"isUpdateScript": true,
+		"modelDefinitions": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"definitions\",\"GUID\":\"93570ee5-3fbd-5e5f-a7a5-4147bab64012\"}",
+		"externalDefinitions": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"externalDefinitions\",\"GUID\":\"46c5f0fa-e92a-5a6e-a004-0fea21c065c9\"}",
+		"entitiesData": null,
+		"appVersion": "9.0.3",
+		"pluginVersion": "0.2.57",
+		"appTarget": "PostgreSQL"
+	}
+}
