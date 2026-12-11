@@ -76,8 +76,7 @@
         "package": "node esbuild.package.js",
         "lint:check": "oxlint --type-aware --type-check . || true",
         "format": "prettier --write .",
-        "test": "node --test \"test/**/*.test.js\"",
-        "test:postgres": "sh test/tools/runOnPostgres.sh"
+        "test": "node --test \"test/**/*.test.js\""
     },
     "devDependencies": {
         "@hackolade/hck-esbuild-plugins-pack": "0.0.1",
