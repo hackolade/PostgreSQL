@@ -13,14 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const process = require('node:process');
 
-const CHANNELS = [
-	'generate-ddl-on-model-level',
-	'generate-ddl-on-container-level',
-	'generate-ddl-on-entity-level',
-	'generate-ddl-on-view-level',
-	'generateTargetScript',
-	'generateContainerScript',
-];
+const CHANNELS = ['generate-ddl-on-container-level', 'generateTargetScript'];
 
 const hookSource = channels => `(() => {
 	if (window.__ddlCapture) return 'already hooked';
@@ -31,7 +24,7 @@ const hookSource = channels => `(() => {
 	const originalSend = ipcRenderer.send.bind(ipcRenderer);
 	ipcRenderer.send = (channel, ...args) => {
 		if (channels.includes(channel)) {
-			records.push({ kind: 'request', channel, payload: JSON.stringify(args[0]) });
+			records.push({ channel, payload: JSON.stringify(args[0]) });
 		}
 		return originalSend(channel, ...args);
 	};
@@ -104,7 +97,7 @@ const main = async () => {
 		);
 		for (const record of batches.flatMap(batch => JSON.parse(batch))) {
 			count++;
-			const fileName = `${String(count).padStart(2, '0')}-${record.channel}-${record.kind}.json`;
+			const fileName = `${String(count).padStart(4, '0')}-${record.channel}-request.json`;
 			fs.writeFileSync(path.join(outputFolder, fileName), withoutMachinePaths(record.payload) + '\n');
 			console.log(`Saved ${fileName}`);
 		}

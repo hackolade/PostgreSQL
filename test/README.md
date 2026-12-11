@@ -12,13 +12,15 @@ UPDATE_SNAPSHOTS=1 npm test
 
 The DDL comes from Hackolade Studio's own forward-engineering code, as in Studio, so the test needs Studio
 installed (macOS, `/Applications/Hackolade.app`, or set `HACKOLADE_APP`). Without it the tests are skipped.
-The Studio code is loaded from the installed application and started with Electron in Node mode; nothing is
-copied into this repository. A different Studio version can change the output, so record the version you used.
+Studio's code is loaded from the installed application and started with Electron in Node mode; none of it is
+copied into this repository. A different Studio version can change the output: when the installed version is not
+the one the fixtures were captured with, the test output says so.
 
 For each schema of the model, Studio produces:
 
 - the CREATE script: Studio's DDL engine calling `forward_engineering/ddlProvider`;
-- the statements generated "In separate statement": the plugin's `generateContainerScript`.
+- the statements generated "In separate statement": Studio sends them as `generateTargetScript`, which calls the
+  plugin's `generateContainerScript`.
 
 The test joins them as Studio does (index statements last), without the header comments and the custom scripts
 that Studio adds around them.
@@ -27,11 +29,13 @@ that Studio adds around them.
 
 `fixtures/` holds the reference model and what Studio passed to the plugin for it, captured from a running Studio:
 
-- `reference-model.json`: invented names, it covers the properties of `properties_pane` except those listed in
-  the pull request that added it (pgvector, PostGIS, dbt, `functionWindow`);
+- `reference-model.json`: invented names, it covers the properties of `properties_pane` except `functionWindow`,
+  the pgvector index options and vector `dimension`, PostGIS `typeModifier` and `srid`, `dbtConfig`,
+  `dbtIncrementalStrategy`, `minProperties` and `maxProperties`. There is no property for identity columns;
 - `default/`: Script Generation Options left to their defaults;
 - `separate/`: every option set to "In separate statement";
-- `studio-configurations.json.gz`: Studio and plugin configurations, the same for every request.
+- `studio-configurations.json.gz`: the Properties Pane configurations Studio passes with every request, and the
+  Studio version used for the capture.
 
 To capture again after a change to the model or a new option set:
 

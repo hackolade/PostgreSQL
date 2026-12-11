@@ -20,14 +20,42 @@ const writeJson = (file, content) => fs.writeFileSync(file, JSON.stringify(conte
 const readStoredConfigurations = () =>
 	fs.existsSync(CONFIGURATIONS_FILE) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(CONFIGURATIONS_FILE))) : {};
 
-const keepConfigurations = captured => {
-	const stored = readStoredConfigurations();
-	const merged = { ...stored, ...captured };
+const mergeConfigurations = (stored, captured) => {
 	const changed = Object.keys(captured).some(key => key in stored && !isDeepStrictEqual(stored[key], captured[key]));
 	if (changed) {
-		throw new Error('Studio configurations differ from studio-configurations.json.gz: recapture every option set.');
+		throw new Error(
+			`Studio configurations differ from ${CONFIGURATIONS_FILE}. Delete it, then capture and import every option set again.`,
+		);
 	}
-	fs.writeFileSync(CONFIGURATIONS_FILE, zlib.gzipSync(JSON.stringify(merged)));
+	return { ...stored, ...captured };
+};
+
+const toFixtures = requests => {
+	let schemaName = '';
+	return requests.flatMap(({ file, payload }) => {
+		if (file.includes('generate-ddl-on-container-level')) {
+			const { configurations, pluginConfiguration, appVersion, ddlType, data } = payload;
+			schemaName = data.containerData[0].name;
+			return [
+				{
+					file: `${schemaName}.create.json`,
+					content: { ddlType, data },
+					shared: { configurations, pluginConfiguration, studioVersion: appVersion },
+				},
+			];
+		}
+		if (file.includes('generateTargetScript')) {
+			const { pluginConfiguration, appVersion, ...data } = payload;
+			return [
+				{
+					file: `${schemaName}.separate-statements.json`,
+					content: { data },
+					shared: { pluginConfiguration, studioVersion: appVersion },
+				},
+			];
+		}
+		return [];
+	});
 };
 
 const main = () => {
@@ -40,25 +68,18 @@ const main = () => {
 		.filter(file => file.endsWith('-request.json'))
 		.toSorted()
 		.map(file => ({ file, payload: JSON.parse(fs.readFileSync(path.join(captureFolder, file), 'utf8')) }));
+	const fixtures = toFixtures(requests);
+	const configurations = fixtures.reduce(
+		(stored, { shared }) => mergeConfigurations(stored, shared),
+		readStoredConfigurations(),
+	);
 
 	const outputFolder = path.join(FIXTURES, optionSet);
 	fs.rmSync(outputFolder, { recursive: true, force: true });
 	fs.mkdirSync(outputFolder, { recursive: true });
-
-	let schemaName = '';
-	for (const { file, payload } of requests) {
-		if (file.includes('generate-ddl-on-container-level')) {
-			const { configurations, pluginConfiguration, ddlType, data } = payload;
-			keepConfigurations({ configurations, pluginConfiguration });
-			schemaName = data.containerData[0].name;
-			writeJson(path.join(outputFolder, `${schemaName}.create.json`), { ddlType, data });
-		} else if (file.includes('generateTargetScript')) {
-			const { pluginConfiguration, ...data } = payload;
-			keepConfigurations({ pluginConfiguration });
-			writeJson(path.join(outputFolder, `${schemaName}.separate-statements.json`), { data });
-		}
-	}
-	console.log(`Imported ${requests.length} requests into ${outputFolder}`);
+	fixtures.forEach(({ file, content }) => writeJson(path.join(outputFolder, file), content));
+	fs.writeFileSync(CONFIGURATIONS_FILE, zlib.gzipSync(JSON.stringify(configurations)));
+	console.log(`Imported ${fixtures.length} requests into ${outputFolder}`);
 };
 
 main();

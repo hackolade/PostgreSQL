@@ -16,15 +16,27 @@ const WORKERS = path.join(APP_PATH, 'Contents', 'Resources', 'app.asar');
 
 const isStudioInstalled = () => fs.existsSync(EXECUTABLE);
 
+const getStudioVersion = () =>
+	fs
+		.readFileSync(path.join(APP_PATH, 'Contents', 'Info.plist'), 'utf8')
+		.match(/<key>CFBundleShortVersionString<\/key>\s*<string>([^<]+)<\/string>/u)?.[1];
+
 // The workers write their log under ~/Documents, which macOS may refuse to a process started from a terminal.
-const workerHome = fs.mkdtempSync(path.join(os.tmpdir(), 'hck-pg-tests-'));
+let workerHome;
+const getWorkerHome = () => {
+	if (!workerHome) {
+		workerHome = fs.mkdtempSync(path.join(os.tmpdir(), 'hck-pg-tests-'));
+		process.on('exit', () => fs.rmSync(workerHome, { recursive: true, force: true }));
+	}
+	return workerHome;
+};
 
 const callWorker = ({ workerFile, args = [], message, eventType }) =>
 	new Promise((resolve, reject) => {
 		const worker = fork(workerFile, args, {
 			execPath: EXECUTABLE,
 			execArgv: [],
-			env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', HOME: workerHome },
+			env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', HOME: getWorkerHome() },
 			stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
 		});
 		let stderr = '';
@@ -76,6 +88,7 @@ const generateContainerScript = ({ data }) =>
 
 module.exports = {
 	isStudioInstalled,
+	getStudioVersion,
 	generateCreateScript,
 	generateContainerScript,
 };
