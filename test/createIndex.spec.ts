@@ -114,7 +114,7 @@ it('HCK-19196: keeps an expression that is already a valid index element', () =>
 	).toMatch(/USING BTREE \(a, lower\(email\), \(a \+ b\) DESC NULLS LAST, lower\(name\) text_pattern_ops\)/u);
 });
 
-it.fails('HCK-19200: writes the operator class and options of a pgvector index', () => {
+it('HCK-19200: writes the operator class and options of a pgvector index', () => {
 	const script = normalize(
 		createIndex({
 			index_method: 'hnsw',
@@ -125,10 +125,20 @@ it.fails('HCK-19200: writes the operator class and options of a pgvector index',
 	);
 
 	expect(script).toMatch(/\(embedding vector_cosine_ops\)/u);
-	expect(script).toMatch(/WITH \(m ?= ?16, ef_construction ?= ?64\)/u);
+	expect(script).toMatch(/WITH \( ?m ?= ?16, ef_construction ?= ?64\)/u);
+	expect(
+		normalize(
+			createIndex({
+				index_method: 'ivfflat',
+				columns: [{ name: 'embedding', isActivated: true }],
+				vectorDistance: 'vector_l2_ops',
+				vectorIndexOptions: { lists: 100 },
+			}),
+		),
+	).toMatch(/USING IVFFLAT \(embedding vector_l2_ops\) WITH \( ?lists=100\)/u);
 });
 
-it.fails('HCK-19217: writes INCLUDE before NULLS NOT DISTINCT', () => {
+it('HCK-19217: writes INCLUDE before NULLS NOT DISTINCT', () => {
 	expect(
 		normalize(
 			createIndex({

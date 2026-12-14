@@ -871,6 +871,21 @@ making sure that you maintain a proper JSON format.
 									"level": "model",
 									"key": "dbVersion",
 									"value": "v15.x"
+								},
+								{
+									"level": "model",
+									"key": "dbVersion",
+									"value": "v16.x"
+								},
+								{
+									"level": "model",
+									"key": "dbVersion",
+									"value": "v17.x"
+								},
+								{
+									"level": "model",
+									"key": "dbVersion",
+									"value": "v18.x"
 								}
 							]
 						}
@@ -999,6 +1014,21 @@ making sure that you maintain a proper JSON format.
 											"level": "model",
 											"key": "dbVersion",
 											"value": "v15.x"
+										},
+										{
+											"level": "model",
+											"key": "dbVersion",
+											"value": "v16.x"
+										},
+										{
+											"level": "model",
+											"key": "dbVersion",
+											"value": "v17.x"
+										},
+										{
+											"level": "model",
+											"key": "dbVersion",
+											"value": "v18.x"
 										}
 									]
 								}
