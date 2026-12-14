@@ -1,6 +1,6 @@
-const assert = require('node:assert/strict');
-const { test } = require('node:test');
-const createDdlProvider = require('../forward_engineering/ddlProvider/ddlProvider');
+import { expect, it } from 'vitest';
+
+import createDdlProvider from '../forward_engineering/ddlProvider/ddlProvider.js';
 
 const ddlProvider = createDdlProvider(null, null, null);
 
@@ -22,8 +22,8 @@ const relationship = properties => ({
 const dbData = { dbVersion: 'v17.x' };
 const schemaData = { schemaName: 's' };
 
-void test('writes an inline foreign key with all its options', () => {
-	assert.deepEqual(
+it('writes an inline foreign key with all its options', () => {
+	expect(
 		ddlProvider.createForeignKeyConstraint(
 			relationship({
 				customProperties: {
@@ -37,39 +37,36 @@ void test('writes an inline foreign key with all its options', () => {
 			dbData,
 			schemaData,
 		),
-		{
-			statement:
-				'CONSTRAINT fk_child_parent FOREIGN KEY (parent_id) REFERENCES s.parent (id) MATCH SIMPLE ON DELETE CASCADE ON UPDATE NO ACTION DEFERRABLE INITIALLY DEFERRED',
-			isActivated: true,
-		},
-	);
+	).toEqual({
+		statement:
+			'CONSTRAINT fk_child_parent FOREIGN KEY (parent_id) REFERENCES s.parent (id) MATCH SIMPLE ON DELETE CASCADE ON UPDATE NO ACTION DEFERRABLE INITIALLY DEFERRED',
+		isActivated: true,
+	});
 });
 
-void test('writes an inline foreign key without a name', () => {
-	assert.deepEqual(ddlProvider.createForeignKeyConstraint(relationship({ name: '' }), dbData, schemaData), {
+it('writes an inline foreign key without a name', () => {
+	expect(ddlProvider.createForeignKeyConstraint(relationship({ name: '' }), dbData, schemaData)).toEqual({
 		statement: 'FOREIGN KEY (parent_id) REFERENCES s.parent (id)',
 		isActivated: true,
 	});
 });
 
-void test('marks a deactivated foreign key', () => {
-	assert.equal(
+it('marks a deactivated foreign key', () => {
+	expect(
 		ddlProvider.createForeignKeyConstraint(relationship({ isActivated: false }), dbData, schemaData).isActivated,
-		false,
-	);
+	).toBe(false);
 });
 
-void test('writes a separate foreign key', () => {
-	assert.deepEqual(ddlProvider.createForeignKey(relationship(), dbData, schemaData), {
+it('writes a separate foreign key', () => {
+	expect(ddlProvider.createForeignKey(relationship(), dbData, schemaData)).toEqual({
 		statement:
 			'ALTER TABLE IF EXISTS s.child ADD CONSTRAINT fk_child_parent FOREIGN KEY (parent_id) REFERENCES s.parent(id);',
 		isActivated: true,
 	});
 });
 
-void test('HCK-19176: writes a separate foreign key without a name', { todo: 'HCK-19176' }, () => {
-	assert.equal(
-		ddlProvider.createForeignKey(relationship({ name: '' }), dbData, schemaData).statement,
+it.fails('HCK-19176: writes a separate foreign key without a name', () => {
+	expect(ddlProvider.createForeignKey(relationship({ name: '' }), dbData, schemaData).statement).toBe(
 		'ALTER TABLE IF EXISTS s.child ADD FOREIGN KEY (parent_id) REFERENCES s.parent(id);',
 	);
 });

@@ -1,6 +1,6 @@
-const assert = require('node:assert/strict');
-const { test } = require('node:test');
-const createDdlProvider = require('../forward_engineering/ddlProvider/ddlProvider');
+import { expect, it } from 'vitest';
+
+import createDdlProvider from '../forward_engineering/ddlProvider/ddlProvider.js';
 
 const ddlProvider = createDdlProvider(null, null, null);
 
@@ -25,12 +25,12 @@ const createIndex = (properties, isParentActivated = true) =>
 
 const normalize = script => script.replaceAll(/\s+/gu, ' ').trim();
 
-void test('creates an index with its method', () => {
-	assert.equal(createIndex({}), 'CREATE INDEX ix\n ON s.t USING BTREE (a) ;\n');
+it('creates an index with its method', () => {
+	expect(createIndex({})).toBe('CREATE INDEX ix\n ON s.t USING BTREE (a) ;\n');
 });
 
-void test('writes all btree options and the index comment', () => {
-	assert.equal(
+it('writes all btree options and the index comment', () => {
+	expect(
 		createIndex({
 			concurrently: true,
 			ifNotExist: true,
@@ -44,37 +44,35 @@ void test('writes all btree options and the index comment', () => {
 			where: "c <> 'retired'",
 			indexComment: 'Index comment',
 		}),
+	).toBe(
 		"CREATE INDEX CONCURRENTLY IF NOT EXISTS ix\n ON s.t USING BTREE (a DESC NULLS LAST, b ASC NULLS FIRST) \n INCLUDE (c)\n WITH (\n\tfillfactor=80,\n\tdeduplicate_items=ON)\n TABLESPACE pg_default\n WHERE c <> 'retired';\n\nCOMMENT ON INDEX s.ix IS 'Index comment';\n",
 	);
 });
 
-void test('writes the storage parameters of each index method', () => {
-	assert.equal(
+it('writes the storage parameters of each index method', () => {
+	expect(
 		createIndex({
 			index_method: 'gist',
 			index_storage_parameter: { index_fillfactor: 90, index_buffering: 'AUTO' },
 		}),
-		'CREATE INDEX ix\n ON s.t USING GIST (a) \n WITH (\n\tfillfactor=90,\n\tbuffering=AUTO);\n',
-	);
-	assert.equal(
+	).toBe('CREATE INDEX ix\n ON s.t USING GIST (a) \n WITH (\n\tfillfactor=90,\n\tbuffering=AUTO);\n');
+	expect(
 		createIndex({
 			index_method: 'gin',
 			index_storage_parameter: { fastupdate: true, gin_pending_list_limit: 4096 },
 		}),
-		'CREATE INDEX ix\n ON s.t USING GIN (a) \n WITH (\n\tfastupdate=ON,\n\tgin_pending_list_limit=4096);\n',
-	);
-	assert.equal(
+	).toBe('CREATE INDEX ix\n ON s.t USING GIN (a) \n WITH (\n\tfastupdate=ON,\n\tgin_pending_list_limit=4096);\n');
+	expect(
 		createIndex({ index_method: 'brin', index_storage_parameter: { pages_per_range: 64, autosummarize: true } }),
-		'CREATE INDEX ix\n ON s.t USING BRIN (a) \n WITH (\n\tpages_per_range=64,\n\tautosummarize=ON);\n',
-	);
+	).toBe('CREATE INDEX ix\n ON s.t USING BRIN (a) \n WITH (\n\tpages_per_range=64,\n\tautosummarize=ON);\n');
 });
 
-void test('writes ON ONLY', () => {
-	assert.equal(createIndex({ only: true }), 'CREATE INDEX ix\n ON ONLY s.t USING BTREE (a) ;\n');
+it('writes ON ONLY', () => {
+	expect(createIndex({ only: true })).toBe('CREATE INDEX ix\n ON ONLY s.t USING BTREE (a) ;\n');
 });
 
-void test('quotes names with special characters', () => {
-	assert.equal(
+it('quotes names with special characters', () => {
+	expect(
 		ddlProvider.createIndex(
 			'Mixed Table',
 			{
@@ -90,23 +88,21 @@ void test('quotes names with special characters', () => {
 			{ dbVersion: 'v17.x' },
 			true,
 		),
-		'CREATE INDEX "Ix Mixed"\n ON "Mixed Schema"."Mixed Table" USING BTREE ("user") ;\n',
-	);
+	).toBe('CREATE INDEX "Ix Mixed"\n ON "Mixed Schema"."Mixed Table" USING BTREE ("user") ;\n');
 });
 
-void test('comments out a deactivated index', () => {
-	assert.equal(createIndex({ isActivated: false }), '/*\nCREATE INDEX ix\n ON s.t USING BTREE (a) ;\n */\n');
+it('comments out a deactivated index', () => {
+	expect(createIndex({ isActivated: false })).toBe('/*\nCREATE INDEX ix\n ON s.t USING BTREE (a) ;\n */\n');
 });
 
-void test('HCK-19196: keeps the columns next to an expression and wraps each expression', { todo: 'HCK-19196' }, () => {
-	assert.match(
-		createIndex({ indxExpression: [{ value: 'lower(email)' }] }),
+it.fails('HCK-19196: keeps the columns next to an expression and wraps each expression', () => {
+	expect(createIndex({ indxExpression: [{ value: 'lower(email)' }] })).toMatch(
 		/USING BTREE \(a, \(lower\(email\)\)\)/u,
 	);
-	assert.match(createIndex({ columns: [], indxExpression: [{ value: 'a + b' }] }), /USING BTREE \(\(a \+ b\)\)/u);
+	expect(createIndex({ columns: [], indxExpression: [{ value: 'a + b' }] })).toMatch(/USING BTREE \(\(a \+ b\)\)/u);
 });
 
-void test('HCK-19200: writes the operator class and options of a pgvector index', { todo: 'HCK-19200' }, () => {
+it.fails('HCK-19200: writes the operator class and options of a pgvector index', () => {
 	const script = normalize(
 		createIndex({
 			index_method: 'hnsw',
@@ -116,12 +112,12 @@ void test('HCK-19200: writes the operator class and options of a pgvector index'
 		}),
 	);
 
-	assert.match(script, /\(embedding vector_cosine_ops\)/u);
-	assert.match(script, /WITH \(m ?= ?16, ef_construction ?= ?64\)/u);
+	expect(script).toMatch(/\(embedding vector_cosine_ops\)/u);
+	expect(script).toMatch(/WITH \(m ?= ?16, ef_construction ?= ?64\)/u);
 });
 
-void test('HCK-19217: writes INCLUDE before NULLS NOT DISTINCT', { todo: 'HCK-19217' }, () => {
-	assert.match(
+it.fails('HCK-19217: writes INCLUDE before NULLS NOT DISTINCT', () => {
+	expect(
 		normalize(
 			createIndex({
 				unique: true,
@@ -129,6 +125,5 @@ void test('HCK-19217: writes INCLUDE before NULLS NOT DISTINCT', { todo: 'HCK-19
 				include: [{ name: 'b', isActivated: true }],
 			}),
 		),
-		/\(a\) INCLUDE \(b\) NULLS NOT DISTINCT/u,
-	);
+	).toMatch(/\(a\) INCLUDE \(b\) NULLS NOT DISTINCT/u);
 });

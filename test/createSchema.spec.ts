@@ -1,6 +1,6 @@
-const assert = require('node:assert/strict');
-const { test } = require('node:test');
-const createDdlProvider = require('../forward_engineering/ddlProvider/ddlProvider');
+import { expect, it } from 'vitest';
+
+import createDdlProvider from '../forward_engineering/ddlProvider/ddlProvider.js';
 
 const ddlProvider = createDdlProvider(null, null, null);
 
@@ -21,19 +21,18 @@ const createFunction = udf =>
 
 const createSequence = sequence => ddlProvider.createSchemaSequence({ schemaName: 's', sequence });
 
-void test('creates a schema and sets the search path', () => {
-	assert.equal(createSchema({}), 'CREATE SCHEMA s;\nSET search_path TO s, public;');
+it('creates a schema and sets the search path', () => {
+	expect(createSchema({})).toBe('CREATE SCHEMA s;\nSET search_path TO s, public;');
 });
 
-void test('writes IF NOT EXISTS and the schema comment', () => {
-	assert.equal(
-		createSchema({ ifNotExist: true, comments: 'Schema comment' }),
+it('writes IF NOT EXISTS and the schema comment', () => {
+	expect(createSchema({ ifNotExist: true, comments: 'Schema comment' })).toBe(
 		"CREATE SCHEMA IF NOT EXISTS s;\nSET search_path TO s, public;\n\nCOMMENT ON SCHEMA s IS 'Schema comment';",
 	);
 });
 
-void test('writes a function with all its options', () => {
-	assert.equal(
+it('writes a function with all its options', () => {
+	expect(
 		createFunction({
 			functionOrReplace: true,
 			functionArguments: [
@@ -49,12 +48,13 @@ void test('writes a function with all its options', () => {
 			functionExecutionCost: 5,
 			functionConfigurationParameters: 'search_path = s',
 		}),
+	).toBe(
 		'CREATE SCHEMA s;\nSET search_path TO s, public;\n\nCREATE OR REPLACE FUNCTION s.f\n\t(IN a numeric DEFAULT 0.21)\n\tRETURNS numeric\n\tLANGUAGE sql\n\tIMMUTABLE\n\tLEAKPROOF\n\tSTRICT\n\tSECURITY DEFINER\n\tPARALLEL SAFE\n\tCOST 5\n\tSET search_path = s\nAS $BODY$\nSELECT a\n$BODY$;',
 	);
 });
 
-void test('writes a procedure', () => {
-	assert.equal(
+it('writes a procedure', () => {
+	expect(
 		createSchema({
 			procedures: [
 				{
@@ -73,12 +73,13 @@ void test('writes a procedure', () => {
 				},
 			],
 		}),
+	).toBe(
 		'CREATE SCHEMA s;\nSET search_path TO s, public;\n\nCREATE OR REPLACE PROCEDURE s.p (INOUT moved integer DEFAULT 0)\n\tLANGUAGE plpgsql\nAS $BODY$\nBEGIN\n  moved := 0;\nEND;\n$BODY$;',
 	);
 });
 
-void test('writes a sequence with all its options', () => {
-	assert.equal(
+it('writes a sequence with all its options', () => {
+	expect(
 		createSequence({
 			sequenceName: 'seq',
 			ifNotExist: true,
@@ -91,43 +92,39 @@ void test('writes a sequence with all its options', () => {
 			cycle: true,
 			ownedByColumn: [],
 		}),
+	).toBe(
 		'CREATE SEQUENCE IF NOT EXISTS s.seq\n\tAS bigint\n\tINCREMENT BY 5\n\tSTART WITH 100\n\tMINVALUE 1\n\tMAXVALUE 1000\n\tCACHE 10\n\tCYCLE;\n',
 	);
 });
 
-void test('writes OWNED BY NONE, UNLOGGED and TEMPORARY sequences', () => {
-	assert.equal(
-		createSequence({ sequenceName: 'seq', dataType: 'integer', ownedByNone: true }),
+it('writes OWNED BY NONE, UNLOGGED and TEMPORARY sequences', () => {
+	expect(createSequence({ sequenceName: 'seq', dataType: 'integer', ownedByNone: true })).toBe(
 		'CREATE SEQUENCE s.seq\n\tAS integer\n\tOWNED BY NONE;\n',
 	);
-	assert.equal(createSequence({ sequenceName: 'seq', unlogged: true }), 'CREATE UNLOGGED SEQUENCE s.seq;\n');
-	assert.equal(createSequence({ sequenceName: 'seq', temporary: true }), 'CREATE TEMPORARY SEQUENCE seq;\n');
+	expect(createSequence({ sequenceName: 'seq', unlogged: true })).toBe('CREATE UNLOGGED SEQUENCE s.seq;\n');
+	expect(createSequence({ sequenceName: 'seq', temporary: true })).toBe('CREATE TEMPORARY SEQUENCE seq;\n');
 });
 
-void test('HCK-19170: leaves OWNED BY out of CREATE SEQUENCE', { todo: 'HCK-19170' }, () => {
-	assert.equal(
-		createSequence({ sequenceName: 't_id_seq', dataType: 'integer', ownedByColumn: [{ name: 't.id' }] }),
+it.fails('HCK-19170: leaves OWNED BY out of CREATE SEQUENCE', () => {
+	expect(createSequence({ sequenceName: 't_id_seq', dataType: 'integer', ownedByColumn: [{ name: 't.id' }] })).toBe(
 		'CREATE SEQUENCE s.t_id_seq\n\tAS integer;\n',
 	);
 });
 
-void test('HCK-19340: writes SET once when the configuration parameter starts with SET', { todo: 'HCK-19340' }, () => {
-	assert.match(
-		createFunction({ functionConfigurationParameters: 'SET search_path = s' }),
+it.fails('HCK-19340: writes SET once when the configuration parameter starts with SET', () => {
+	expect(createFunction({ functionConfigurationParameters: 'SET search_path = s' })).toMatch(
 		/\n\tSET search_path = s\n/u,
 	);
 });
 
-void test('HCK-19341: writes PARALLEL RESTRICTED for the misspelled option', { todo: 'HCK-19341' }, () => {
-	assert.match(
-		createFunction({ functionReturnType: 'int', functionParallel: 'RESTICTED' }),
+it.fails('HCK-19341: writes PARALLEL RESTRICTED for the misspelled option', () => {
+	expect(createFunction({ functionReturnType: 'int', functionParallel: 'RESTICTED' })).toMatch(
 		/\n\tPARALLEL RESTRICTED\n/u,
 	);
 });
 
-void test('HCK-19346: writes no RETURNS when the return type is empty', { todo: 'HCK-19346' }, () => {
-	assert.doesNotMatch(
+it.fails('HCK-19346: writes no RETURNS when the return type is empty', () => {
+	expect(
 		createFunction({ functionArguments: [{ argumentMode: 'OUT', argumentName: 't', argumentType: 'numeric' }] }),
-		/RETURNS/u,
-	);
+	).not.toMatch(/RETURNS/u);
 });

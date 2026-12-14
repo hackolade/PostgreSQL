@@ -1,6 +1,6 @@
-const assert = require('node:assert/strict');
-const { test } = require('node:test');
-const createDdlProvider = require('../forward_engineering/ddlProvider/ddlProvider');
+import { expect, it } from 'vitest';
+
+import createDdlProvider from '../forward_engineering/ddlProvider/ddlProvider.js';
 
 const ddlProvider = createDdlProvider(null, null, null);
 
@@ -23,19 +23,18 @@ const table = properties => ({
 
 const createTable = (properties, isActivated = true) => ddlProvider.createTable(table(properties), isActivated);
 
-void test('creates a table with its schema', () => {
-	assert.equal(createTable({}), 'CREATE TABLE s.t (\n\tid integer,\n\tlabel text\n);\n');
+it('creates a table with its schema', () => {
+	expect(createTable({})).toBe('CREATE TABLE s.t (\n\tid integer,\n\tlabel text\n);\n');
 });
 
-void test('writes UNLOGGED and IF NOT EXISTS', () => {
-	assert.equal(
-		createTable({ unlogged: true, ifNotExist: true }),
+it('writes UNLOGGED and IF NOT EXISTS', () => {
+	expect(createTable({ unlogged: true, ifNotExist: true })).toBe(
 		'CREATE UNLOGGED TABLE IF NOT EXISTS s.t (\n\tid integer,\n\tlabel text\n);\n',
 	);
 });
 
-void test('writes key, check and foreign key constraints after the columns', () => {
-	assert.equal(
+it('writes key, check and foreign key constraints after the columns', () => {
+	expect(
 		createTable({
 			keyConstraints: [
 				{ keyType: 'PRIMARY KEY', name: 'pk_t', columns: [{ name: 'id', isActivated: true }], include: [] },
@@ -45,12 +44,13 @@ void test('writes key, check and foreign key constraints after the columns', () 
 				{ statement: 'CONSTRAINT fk FOREIGN KEY (id) REFERENCES s.p (id)', isActivated: true },
 			],
 		}),
+	).toBe(
 		'CREATE TABLE s.t (\n\tid integer,\n\tlabel text,\n\tCONSTRAINT pk_t PRIMARY KEY (id),\n\tCONSTRAINT chk CHECK (id > 0),\n\tCONSTRAINT fk FOREIGN KEY (id) REFERENCES s.p (id)\n);\n',
 	);
 });
 
-void test('writes the options of a key constraint', () => {
-	assert.equal(
+it('writes the options of a key constraint', () => {
+	expect(
 		createTable({
 			keyConstraints: [
 				{
@@ -65,19 +65,19 @@ void test('writes the options of a key constraint', () => {
 				},
 			],
 		}),
+	).toBe(
 		'CREATE TABLE s.t (\n\tid integer,\n\tlabel text,\n\tCONSTRAINT uk_t UNIQUE NULLS NOT DISTINCT (label) INCLUDE (id) WITH (fillfactor=75) USING INDEX TABLESPACE pg_default DEFERRABLE INITIALLY IMMEDIATE\n);\n',
 	);
 });
 
-void test('writes INHERITS', () => {
-	assert.equal(
-		createTable({ inherits: '(parent)' }),
+it('writes INHERITS', () => {
+	expect(createTable({ inherits: '(parent)' })).toBe(
 		'CREATE TABLE s.t (\n\tid integer,\n\tlabel text\n) INHERITS (parent);\n',
 	);
 });
 
-void test('writes PARTITION BY on keys or on an expression', () => {
-	assert.equal(
+it('writes PARTITION BY on keys or on an expression', () => {
+	expect(
 		createTable({
 			partitioning: {
 				partitionMethod: 'RANGE',
@@ -85,9 +85,8 @@ void test('writes PARTITION BY on keys or on an expression', () => {
 				compositePartitionKey: [{ name: 'id', isActivated: true }],
 			},
 		}),
-		'CREATE TABLE s.t (\n\tid integer,\n\tlabel text\n) PARTITION BY RANGE (id);\n',
-	);
-	assert.equal(
+	).toBe('CREATE TABLE s.t (\n\tid integer,\n\tlabel text\n) PARTITION BY RANGE (id);\n');
+	expect(
 		createTable({
 			partitioning: {
 				partitionMethod: 'LIST',
@@ -96,37 +95,35 @@ void test('writes PARTITION BY on keys or on an expression', () => {
 				compositePartitionKey: [],
 			},
 		}),
-		'CREATE TABLE s.t (\n\tid integer,\n\tlabel text\n) PARTITION BY LIST (lower(label));\n',
-	);
+	).toBe('CREATE TABLE s.t (\n\tid integer,\n\tlabel text\n) PARTITION BY LIST (lower(label));\n');
 });
 
-void test('writes a partition with its bounds', () => {
-	assert.match(
-		createTable({ partitionOf: 's.parent', partitionBounds: 'FOR VALUES IN (1)' }),
+it('writes a partition with its bounds', () => {
+	expect(createTable({ partitionOf: 's.parent', partitionBounds: 'FOR VALUES IN (1)' })).toMatch(
 		/^CREATE TABLE s\.t\n PARTITION OF s\.parent\s+FOR VALUES IN \(1\);\n$/u,
 	);
 });
 
-void test('writes the access method, storage parameters and tablespace', () => {
-	assert.equal(
+it('writes the access method, storage parameters and tablespace', () => {
+	expect(
 		createTable({
 			usingMethod: 'heap',
 			storage_parameter: { fillfactor: 90, autovacuum: {}, toast: {} },
 			table_tablespace_name: 'pg_default',
 		}),
+	).toBe(
 		'CREATE TABLE s.t (\n\tid integer,\n\tlabel text\n) USING heap\nWITH (\n\tfillfactor=90\n)\nTABLESPACE pg_default;\n',
 	);
 });
 
-void test('writes the table comment', () => {
-	assert.equal(
-		createTable({ description: "Table's comment" }),
+it('writes the table comment', () => {
+	expect(createTable({ description: "Table's comment" })).toBe(
 		"CREATE TABLE s.t (\n\tid integer,\n\tlabel text\n);\n\nCOMMENT ON TABLE s.t IS E'Table\\'s comment';\n",
 	);
 });
 
-void test('writes triggers after the table', () => {
-	assert.equal(
+it('writes triggers after the table', () => {
+	expect(
 		createTable({
 			triggers: [
 				{
@@ -139,76 +136,66 @@ void test('writes triggers after the table', () => {
 				},
 			],
 		}),
+	).toBe(
 		'CREATE TABLE s.t (\n\tid integer,\n\tlabel text\n);\n\nCREATE OR REPLACE TRIGGER trg AFTER INSERT OR DELETE\n\tON s.t\n\tFOR EACH STATEMENT\n\tEXECUTE FUNCTION s.log_change();\n',
 	);
 });
 
-void test('comments out a deactivated table', () => {
-	assert.equal(createTable({}, false), '/*\nCREATE TABLE s.t (\n\tid integer,\n\tlabel text\n);\n */\n');
+it('comments out a deactivated table', () => {
+	expect(createTable({}, false)).toBe('/*\nCREATE TABLE s.t (\n\tid integer,\n\tlabel text\n);\n */\n');
 });
 
-void test('writes a check constraint', () => {
-	assert.equal(
-		ddlProvider.createCheckConstraint({ name: 'chk', expression: 'price > 0', noInherit: true }),
+it('writes a check constraint', () => {
+	expect(ddlProvider.createCheckConstraint({ name: 'chk', expression: 'price > 0', noInherit: true })).toBe(
 		'CONSTRAINT chk CHECK (price > 0) NO INHERIT',
 	);
 });
 
-void test(
-	'HCK-19169: keeps the comma before the constraints when the last column is deactivated',
-	{ todo: 'HCK-19169' },
-	() => {
-		assert.equal(
-			createTable({
-				columns: ['id integer', '-- label text'],
-				columnDefinitions: [
-					{ name: 'id', type: 'integer', isActivated: true },
-					{ name: 'label', type: 'text', isActivated: false },
-				],
-				checkConstraints: ['CONSTRAINT chk CHECK (id > 0)'],
-			}),
-			'CREATE TABLE s.t (\n\tid integer,\n\t-- label text,\n\tCONSTRAINT chk CHECK (id > 0)\n);\n',
-		);
-	},
-);
+it.fails('HCK-19169: keeps the comma before the constraints when the last column is deactivated', () => {
+	expect(
+		createTable({
+			columns: ['id integer', '-- label text'],
+			columnDefinitions: [
+				{ name: 'id', type: 'integer', isActivated: true },
+				{ name: 'label', type: 'text', isActivated: false },
+			],
+			checkConstraints: ['CONSTRAINT chk CHECK (id > 0)'],
+		}),
+	).toBe('CREATE TABLE s.t (\n\tid integer,\n\t-- label text,\n\tCONSTRAINT chk CHECK (id > 0)\n);\n');
+});
 
-void test('HCK-19199: writes storage parameters set to false', { todo: 'HCK-19199' }, () => {
-	assert.match(
-		createTable({ storage_parameter: { autovacuum_enabled: false, autovacuum: {}, toast: {} } }),
+it.fails('HCK-19199: writes storage parameters set to false', () => {
+	expect(createTable({ storage_parameter: { autovacuum_enabled: false, autovacuum: {}, toast: {} } })).toMatch(
 		/WITH \(\n\tautovacuum_enabled=false\n\)/u,
 	);
 });
 
-void test(
-	'HCK-19201: wraps the trigger condition, quotes the name and writes the comment',
-	{ todo: 'HCK-19201' },
-	() => {
-		const script = createTable({
-			triggers: [
-				{
-					name: 'Touch row',
-					triggerType: 'BEFORE',
-					triggerEvents: [{ triggerEvent: 'UPDATE' }],
-					triggerEachRowStatement: 'FOR EACH ROW',
-					triggerCondition: 'NEW.id <> OLD.id',
-					triggerFunction: 's.f()',
-					triggerComments: 'Trigger comment',
-				},
-			],
-		});
+it.fails('HCK-19201: wraps the trigger condition, quotes the name and writes the comment', () => {
+	const script = createTable({
+		triggers: [
+			{
+				name: 'Touch row',
+				triggerType: 'BEFORE',
+				triggerEvents: [{ triggerEvent: 'UPDATE' }],
+				triggerEachRowStatement: 'FOR EACH ROW',
+				triggerCondition: 'NEW.id <> OLD.id',
+				triggerFunction: 's.f()',
+				triggerComments: 'Trigger comment',
+			},
+		],
+	});
 
-		assert.match(script, /CREATE TRIGGER "Touch row" BEFORE UPDATE/u);
-		assert.match(script, /\tWHEN \(NEW\.id <> OLD\.id\)\n/u);
-		assert.match(script, /COMMENT ON TRIGGER "Touch row" ON s\.t IS 'Trigger comment';/u);
-	},
-);
-
-void test('HCK-19202: writes ON COMMIT of a temporary table', { todo: 'HCK-19202' }, () => {
-	assert.match(createTable({ temporary: true, on_commit: 'DROP' }), /\) ON COMMIT DROP;\n$/u);
+	expect(script).toMatch(/CREATE TRIGGER "Touch row" BEFORE UPDATE/u);
+	expect(script).toMatch(/\tWHEN \(NEW\.id <> OLD\.id\)\n/u);
+	expect(script).toMatch(/COMMENT ON TRIGGER "Touch row" ON s\.t IS 'Trigger comment';/u);
 });
 
-void test('HCK-19206: writes the comment of a key constraint', { todo: 'HCK-19206' }, () => {
-	assert.match(
+it.fails('HCK-19202: writes ON COMMIT of a temporary table', () => {
+	expect(createTable({ temporary: true, on_commit: 'DROP' })).toMatch(/\) ON COMMIT DROP;\n$/u);
+});
+
+it.fails('HCK-19206: writes the comment of a key constraint', () => {
+	expect(
 		createTable({
 			keyConstraints: [
 				{
@@ -220,15 +207,14 @@ void test('HCK-19206: writes the comment of a key constraint', { todo: 'HCK-1920
 				},
 			],
 		}),
-		/COMMENT ON CONSTRAINT pk_t ON s\.t IS 'Key comment';/u,
-	);
+	).toMatch(/COMMENT ON CONSTRAINT pk_t ON s\.t IS 'Key comment';/u);
 });
 
-void test('HCK-19210: writes no schema for a temporary table', { todo: 'HCK-19210' }, () => {
-	assert.equal(createTable({ temporary: true }), 'CREATE TEMPORARY TABLE t (\n\tid integer,\n\tlabel text\n);\n');
+it.fails('HCK-19210: writes no schema for a temporary table', () => {
+	expect(createTable({ temporary: true })).toBe('CREATE TEMPORARY TABLE t (\n\tid integer,\n\tlabel text\n);\n');
 });
 
-void test('HCK-19211: quotes and schema-qualifies the INHERITS parents', { todo: 'HCK-19211' }, () => {
+it.fails('HCK-19211: quotes and schema-qualifies the INHERITS parents', () => {
 	const { inherits } = ddlProvider.hydrateTable({
 		tableData: {
 			dbData: { dbVersion: 'v17.x' },
@@ -241,10 +227,10 @@ void test('HCK-19211: quotes and schema-qualifies the INHERITS parents', { todo:
 		jsonSchema: { properties: {} },
 	});
 
-	assert.equal(inherits, '(core."Base Table", core."user")');
+	expect(inherits).toBe('(core."Base Table", core."user")');
 });
 
-void test('HCK-19207: writes PARTITION OF with the technical name of the parent', { todo: 'HCK-19207' }, () => {
+it.fails('HCK-19207: writes PARTITION OF with the technical name of the parent', () => {
 	const { partitionOf } = ddlProvider.hydrateTable({
 		tableData: {
 			dbData: { dbVersion: 'v17.x' },
@@ -254,19 +240,17 @@ void test('HCK-19207: writes PARTITION OF with the technical name of the parent'
 		jsonSchema: { properties: {} },
 	});
 
-	assert.equal(partitionOf, 'sales.event_log');
+	expect(partitionOf).toBe('sales.event_log');
 });
 
-void test('HCK-19216: writes only column names in CREATE TABLE AS', { todo: 'HCK-19216' }, () => {
-	assert.equal(
-		createTable({ selectStatement: "SELECT 1 AS id, 'a' AS label" }),
+it.fails('HCK-19216: writes only column names in CREATE TABLE AS', () => {
+	expect(createTable({ selectStatement: "SELECT 1 AS id, 'a' AS label" })).toBe(
 		"CREATE TABLE s.t (id, label) AS SELECT 1 AS id, 'a' AS label;\n",
 	);
 });
 
-void test('HCK-19219: keeps the parentheses of a check made of several conditions', { todo: 'HCK-19219' }, () => {
-	assert.equal(
-		ddlProvider.createCheckConstraint({ name: 'chk', expression: '(price > 0) OR (price IS NULL)' }),
+it.fails('HCK-19219: keeps the parentheses of a check made of several conditions', () => {
+	expect(ddlProvider.createCheckConstraint({ name: 'chk', expression: '(price > 0) OR (price IS NULL)' })).toBe(
 		'CONSTRAINT chk CHECK ((price > 0) OR (price IS NULL))',
 	);
 });
