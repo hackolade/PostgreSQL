@@ -95,11 +95,23 @@ it('comments out a deactivated index', () => {
 	expect(createIndex({ isActivated: false })).toBe('/*\nCREATE INDEX ix\n ON s.t USING BTREE (a) ;\n */\n');
 });
 
-it.fails('HCK-19196: keeps the columns next to an expression and wraps each expression', () => {
-	expect(createIndex({ indxExpression: [{ value: 'lower(email)' }] })).toMatch(
-		/USING BTREE \(a, \(lower\(email\)\)\)/u,
+it('HCK-19196: keeps the columns next to an expression and wraps each expression', () => {
+	expect(createIndex({ indxExpression: [{ value: 'a + b' }, { value: 'email::text' }] })).toMatch(
+		/USING BTREE \(a, \(a \+ b\), \(email::text\)\)/u,
 	);
 	expect(createIndex({ columns: [], indxExpression: [{ value: 'a + b' }] })).toMatch(/USING BTREE \(\(a \+ b\)\)/u);
+});
+
+it('HCK-19196: keeps an expression that is already a valid index element', () => {
+	expect(
+		createIndex({
+			indxExpression: [
+				{ value: 'lower(email)' },
+				{ value: '(a + b) DESC NULLS LAST' },
+				{ value: 'lower(name) text_pattern_ops' },
+			],
+		}),
+	).toMatch(/USING BTREE \(a, lower\(email\), \(a \+ b\) DESC NULLS LAST, lower\(name\) text_pattern_ops\)/u);
 });
 
 it.fails('HCK-19200: writes the operator class and options of a pgvector index', () => {

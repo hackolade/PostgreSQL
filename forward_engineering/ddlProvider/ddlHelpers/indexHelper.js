@@ -30,10 +30,51 @@ const mapIndexKey = ({ name, sortOrder, nullsOrder, collation, opclass }) => {
 	return `${wrapInQuotes(name)}${collationStr}${opclassStr}${sortOrderStr}${nullsOrderStr}`;
 };
 
+const INDEX_ELEMENT_HEAD_REGEX = /^("[^"]*"|[\w$]+)(\.("[^"]*"|[\w$]+))*/u;
+const INDEX_ELEMENT_OPTIONS_REGEX =
+	/^(\s+COLLATE\s+("[^"]*"|[\w.]+))?(\s+(?!(?:ASC|DESC|NULLS)\b)[\w.]+)?(\s+(ASC|DESC))?(\s+NULLS\s+(FIRST|LAST))?\s*$/iu;
+
+const getClosingParenthesisIndex = (text, openIndex) => {
+	let depth = 0;
+
+	for (let index = openIndex; index < text.length; index++) {
+		depth += { '(': 1, ')': -1 }[text[index]] ?? 0;
+
+		if (depth === 0) {
+			return index;
+		}
+	}
+
+	return -1;
+};
+
+const getIndexElementEnd = expression => {
+	const name = expression.match(INDEX_ELEMENT_HEAD_REGEX)?.[0] ?? '';
+
+	if (expression[name.length] !== '(') {
+		return name.length;
+	}
+
+	return getClosingParenthesisIndex(expression, name.length) + 1;
+};
+
+// An expression already written as an index element (column, function call or parenthesized expression,
+// then collation, operator class and order) is kept as is: reverse-engineering stores keys like `lower(email) DESC`.
+const wrapIndexExpression = expression => {
+	const end = getIndexElementEnd(expression);
+
+	return end > 0 && INDEX_ELEMENT_OPTIONS_REGEX.test(expression.slice(end)) ? expression : `(${expression})`;
+};
+
 const getIndexKeys = ({ columns = [], indexExpressions, isParentActivated, isAllColumnsDeactivated }) => {
-	return indexExpressions.length
-		? ' (' + indexExpressions.join(', ') + ')'
-		: getColumnsList(columns, isAllColumnsDeactivated, isParentActivated, mapIndexKey);
+	const expressionKeys = indexExpressions.map(expression => ({ expression: wrapIndexExpression(expression) }));
+
+	return getColumnsList(
+		[...columns, ...expressionKeys],
+		isAllColumnsDeactivated,
+		isParentActivated,
+		key => key.expression ?? mapIndexKey(key),
+	);
 };
 
 const getIndexOptions = (index, isParentActivated) => {
