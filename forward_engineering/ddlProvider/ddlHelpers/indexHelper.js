@@ -30,9 +30,12 @@ const mapIndexKey = ({ name, sortOrder, nullsOrder, collation, opclass }) => {
 	return `${wrapInQuotes(name)}${collationStr}${opclassStr}${sortOrderStr}${nullsOrderStr}`;
 };
 
-const INDEX_ELEMENT_HEAD_REGEX = /^("[^"]*"|[\w$]+)(\.("[^"]*"|[\w$]+))*/u;
-const INDEX_ELEMENT_OPTIONS_REGEX =
-	/^(\s+COLLATE\s+("[^"]*"|[\w.]+))?(\s+(?!(?:ASC|DESC|NULLS)\b)[\w.]+)?(\s+(ASC|DESC))?(\s+NULLS\s+(FIRST|LAST))?\s*$/iu;
+const INDEX_NAME_PATTERN = String.raw`(?:"[^"]*"|[\w$]+)(?:\.(?:"[^"]*"|[\w$]+))*`;
+const INDEX_ELEMENT_HEAD_REGEX = new RegExp(`^${INDEX_NAME_PATTERN}`, 'u');
+const INDEX_ELEMENT_OPTIONS_REGEX = new RegExp(
+	String.raw`^(\s+COLLATE\s+${INDEX_NAME_PATTERN})?(\s+(?!(?:ASC|DESC|NULLS)\b)${INDEX_NAME_PATTERN})?(\s+(ASC|DESC))?(\s+NULLS\s+(FIRST|LAST))?\s*$`,
+	'iu',
+);
 
 const getClosingParenthesisIndex = (text, openIndex) => {
 	let depth = 0;

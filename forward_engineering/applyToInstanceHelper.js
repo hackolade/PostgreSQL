@@ -21,10 +21,11 @@ const removeCreateDbScript = script => {
 	return script.replace(createDbScriptRegexp, '');
 };
 
-const CONCURRENT_INDEX_REGEXP = /\/\*[\s\S]*?\*\/|--[^\n]*|(CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY\b[^;]*;)/giu;
+const CONCURRENT_INDEX_REGEXP =
+	/\/\*[\s\S]*?\*\/|--[^\n]*|'(?:[^']|'')*'|(CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY\b(?:'(?:[^']|'')*'|[^;'])*;)/giu;
 
 // A multi-statement query runs in one transaction, which CREATE INDEX CONCURRENTLY refuses:
-// such a statement is sent alone, in script order. Matches inside comments (deactivated objects) are skipped.
+// such a statement is sent alone, in script order. Matches inside comments (deactivated objects) and strings are skipped.
 const splitConcurrentIndexes = script => {
 	const { parts, start } = [...script.matchAll(CONCURRENT_INDEX_REGEXP)]
 		.filter(match => match[1])

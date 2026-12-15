@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+
 import { afterEach, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
@@ -41,4 +42,15 @@ it('HCK-19225: keeps a script without CREATE INDEX CONCURRENTLY in one query', a
 	const script = 'CREATE TABLE s.t (a int);\n/*\nCREATE INDEX CONCURRENTLY ix\n ON s.t USING BTREE (a) ;\n */\n';
 
 	expect(await applyScript(script)).toEqual([script.trim()]);
+});
+
+it('HCK-19225: ignores semicolons and comment marks inside strings', async () => {
+	const index = "CREATE INDEX CONCURRENTLY ix\n ON s.t USING BTREE (a) WHERE b <> ';' ;";
+	const comment = "COMMENT ON TABLE s.t IS 'see /* note';";
+
+	expect(await applyScript([comment, index, "COMMENT ON TABLE s.t IS 'end */';"].join('\n'))).toEqual([
+		comment,
+		index,
+		"COMMENT ON TABLE s.t IS 'end */';",
+	]);
 });

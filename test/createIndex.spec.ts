@@ -114,6 +114,12 @@ it('HCK-19196: keeps an expression that is already a valid index element', () =>
 	).toMatch(/USING BTREE \(a, lower\(email\), \(a \+ b\) DESC NULLS LAST, lower\(name\) text_pattern_ops\)/u);
 });
 
+it('HCK-19196: keeps a reverse-engineered key with a quoted collation and a schema-qualified operator class', () => {
+	const key = 'lower(email) COLLATE pg_catalog."default" pg_catalog.text_ops ASC NULLS LAST';
+
+	expect(createIndex({ columns: [], indxExpression: [{ value: key }] })).toContain(`USING BTREE (${key})`);
+});
+
 it('HCK-19200: writes the operator class and options of a pgvector index', () => {
 	const script = normalize(
 		createIndex({
