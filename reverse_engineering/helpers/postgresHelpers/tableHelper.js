@@ -233,9 +233,28 @@ const prepareTableIndexes = tableIndexesResult => {
 					: _.map(columns, column => _.omit(column, 'sortOrder', 'nullsOrder')),
 			...(nullsDistinct && { nullsDistinct }),
 			...(indexData.index_comment && { indexComment: indexData.index_comment }),
+			...getVectorIndexProperties(indexData),
 		};
 
 		return clearEmptyPropertiesInObject(index);
+	});
+};
+
+const VECTOR_INDEX_OPTION_NAMES = { hnsw: ['m', 'ef_construction'], ivfflat: ['lists'] };
+
+const getVectorIndexProperties = indexData => {
+	const optionNames = VECTOR_INDEX_OPTION_NAMES[indexData.index_method];
+
+	if (!optionNames) {
+		return {};
+	}
+
+	const parameters = _.fromPairs(_.map(indexData.storage_parameters, splitByEqualitySymbol));
+	const vectorDistance = _.last(_.split(_.first(indexData.opclasses), '.')) || undefined;
+
+	return clearEmptyPropertiesInObject({
+		vectorDistance,
+		vectorIndexOptions: _.mapValues(_.pick(parameters, optionNames), Number),
 	});
 };
 
