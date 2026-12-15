@@ -44,6 +44,16 @@ it('HCK-19225: keeps a script without CREATE INDEX CONCURRENTLY in one query', a
 	expect(await applyScript(script)).toEqual([script.trim()]);
 });
 
+it('HCK-19225: keeps a dollar-quoted function body in one query', async () => {
+	const script = [
+		'CREATE FUNCTION s.f() RETURNS void AS $body$',
+		"BEGIN RAISE NOTICE 'it''s'; EXECUTE 'x'; CREATE INDEX CONCURRENTLY ix ON s.t (a); END",
+		'$body$ LANGUAGE plpgsql;',
+	].join('\n');
+
+	expect(await applyScript(script)).toEqual([script]);
+});
+
 it('HCK-19225: ignores semicolons and comment marks inside strings', async () => {
 	const index = "CREATE INDEX CONCURRENTLY ix\n ON s.t USING BTREE (a) WHERE b <> ';' ;";
 	const comment = "COMMENT ON TABLE s.t IS 'see /* note';";
