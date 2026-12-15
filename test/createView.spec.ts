@@ -108,7 +108,7 @@ it.fails('HCK-19223: writes the check option only once', () => {
 		checkTestingScope: 'CASCADED',
 	});
 
-	expect(script.match(/check_option|CHECK OPTION/giu).length).toBe(1);
+	expect(script.match(/check_option|CHECK OPTION/giu)).toHaveLength(1);
 });
 
 it.fails('HCK-19339: leaves out a view without columns or select statement', () => {
