@@ -2072,6 +2072,33 @@ making sure that you maintain a proper JSON format.
 				"valueType": "string"
 			},
 			{
+				"propertyName": "Interval options",
+				"propertyKeyword": "intervalOptions",
+				"propertyType": "select",
+				"options": [
+					"",
+					"YEAR",
+					"MONTH",
+					"DAY",
+					"HOUR",
+					"MINUTE",
+					"SECOND",
+					"YEAR TO MONTH",
+					"DAY TO HOUR",
+					"DAY TO MINUTE",
+					"DAY TO SECOND",
+					"HOUR TO MINUTE",
+					"HOUR TO SECOND",
+					"MINUTE TO SECOND"
+				],
+				"data": "options",
+				"valueType": "string",
+				"dependency": {
+					"key": "mode",
+					"value": "interval"
+				}
+			},
+			{
 				"propertyName": "Precision",
 				"propertyKeyword": "timePrecision",
 				"propertyType": "numeric",
@@ -2109,29 +2136,37 @@ making sure that you maintain a proper JSON format.
 					}
 				},
 				"dependency": {
-					"key": "mode",
-					"value": ["time", "timestamp", "interval"]
-				},
-				"disabledOnCondition": {
 					"type": "and",
 					"values": [
 						{
 							"key": "mode",
-							"value": "interval"
+							"value": ["time", "timestamp", "interval"]
 						},
 						{
-							"key": "intervalOptions",
-							"value": [
-								"YEAR",
-								"MONTH",
-								"DAY",
-								"HOUR",
-								"MINUTE",
-								"YEAR TO MONTH",
-								"DAY TO HOUR",
-								"DAY TO MINUTE",
-								"HOUR TO MINUTE"
-							]
+							"type": "not",
+							"values": {
+								"type": "and",
+								"values": [
+									{
+										"key": "mode",
+										"value": "interval"
+									},
+									{
+										"key": "intervalOptions",
+										"value": [
+											"YEAR",
+											"MONTH",
+											"DAY",
+											"HOUR",
+											"MINUTE",
+											"YEAR TO MONTH",
+											"DAY TO HOUR",
+											"DAY TO MINUTE",
+											"HOUR TO MINUTE"
+										]
+									}
+								]
+							}
 						}
 					]
 				}
@@ -2144,32 +2179,6 @@ making sure that you maintain a proper JSON format.
 				"dependency": {
 					"key": "mode",
 					"value": ["time", "timestamp"]
-				}
-			},
-			{
-				"propertyName": "Interval options",
-				"propertyKeyword": "intervalOptions",
-				"propertyType": "select",
-				"options": [
-					"YEAR",
-					"MONTH",
-					"DAY",
-					"HOUR",
-					"MINUTE",
-					"SECOND",
-					"YEAR TO MONTH",
-					"DAY TO HOUR",
-					"DAY TO MINUTE",
-					"DAY TO SECOND",
-					"HOUR TO MINUTE",
-					"HOUR TO SECOND",
-					"MINUTE TO SECOND"
-				],
-				"data": "options",
-				"valueType": "string",
-				"dependency": {
-					"key": "mode",
-					"value": "interval"
 				}
 			},
 			{
