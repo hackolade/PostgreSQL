@@ -13,7 +13,7 @@ const setViewSuffix = name => `${name}${VIEW_SUFFIX}`;
 const getViewSelectStatement = ({ viewData, viewDefinitionFallback }) => {
 	const definition = _.trim(viewData?.view_definition || viewDefinitionFallback?.definition);
 
-	return _.trim(_.trimEnd(definition, ';'));
+	return _.trimEnd(definition, ';');
 };
 
 const generateCreateViewScript = (viewName, selectStatement) => {

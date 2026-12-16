@@ -36,7 +36,11 @@ it('takes the select statement from pg_views when information_schema has none', 
 it('keeps the view options next to the select statement', () => {
 	const { data } = reverseView({
 		viewData: { view_definition: 'SELECT 1;', check_option: 'LOCAL' },
-		viewOptions: { persistence: 't', view_options: ['security_barrier=true'], description: 'A view' },
+		viewOptions: {
+			persistence: 't',
+			view_options: ['check_option=local', 'security_barrier=true'],
+			description: 'A view',
+		},
 	});
 
 	expect(data).toMatchObject({
@@ -44,7 +48,7 @@ it('keeps the view options next to the select statement', () => {
 		withCheckOption: true,
 		checkTestingScope: 'LOCAL',
 		temporary: true,
-		viewOptions: { security_barrier: 'true' },
+		viewOptions: { check_option: 'local', security_barrier: 'true' },
 		description: 'A view',
 	});
 });
