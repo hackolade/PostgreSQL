@@ -2084,6 +2084,29 @@ making sure that you maintain a proper JSON format.
 				"dependency": {
 					"key": "mode",
 					"value": ["time", "timestamp", "interval"]
+				},
+				"disabledOnCondition": {
+					"type": "and",
+					"values": [
+						{
+							"key": "mode",
+							"value": "interval"
+						},
+						{
+							"key": "intervalOptions",
+							"value": [
+								"YEAR",
+								"MONTH",
+								"DAY",
+								"HOUR",
+								"MINUTE",
+								"YEAR TO MONTH",
+								"DAY TO HOUR",
+								"DAY TO MINUTE",
+								"HOUR TO MINUTE"
+							]
+						}
+					]
 				}
 			},
 			{

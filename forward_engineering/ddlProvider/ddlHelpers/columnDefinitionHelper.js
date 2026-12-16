@@ -11,9 +11,9 @@ const addLength = (type, length) => {
 const addScalePrecision = (type, precision, scale) => {
 	if (_.isNumber(scale)) {
 		return `${type}(${precision},${scale})`;
-	} else {
-		return `${type}(${precision})`;
 	}
+
+	return `${type}(${precision})`;
 };
 
 const addPrecision = (type, precision) => {
@@ -53,6 +53,15 @@ const decorateVector = (type, dimension) => {
 	return `${type}(${dimension})`;
 };
 
+// PostgreSQL accepts a precision on an interval only when its last field is SECOND.
+const canHaveIntervalPrecision = intervalOptions => !intervalOptions || intervalOptions.endsWith('SECOND');
+
+const decorateInterval = (type, intervalOptions, timePrecision) => {
+	const typeWithFields = intervalOptions ? `${type} ${intervalOptions}` : type;
+
+	return canHaveIntervalPrecision(intervalOptions) ? addPrecision(typeWithFields, timePrecision) : typeWithFields;
+};
+
 const canHaveLength = type => ['char', 'varchar', 'bit', 'varbit'].includes(type);
 const canHavePrecision = type => type === 'numeric';
 const canHaveTimePrecision = type => ['time', 'timestamp'].includes(type);
@@ -62,8 +71,19 @@ const canHaveTypeModifier = type => ['geography', 'geometry'].includes(type);
 const isKnownMultiwordsType = type => 'double precision' === type;
 
 const decorateType = (type, columnDefinition) => {
-	const { length, precision, scale, typeModifier, srid, timezone, timePrecision, dimension, subtype, array_type } =
-		columnDefinition;
+	const {
+		length,
+		precision,
+		scale,
+		typeModifier,
+		srid,
+		timezone,
+		timePrecision,
+		intervalOptions,
+		dimension,
+		subtype,
+		array_type,
+	} = columnDefinition;
 
 	const safeType = isKnownMultiwordsType(type) ? type : wrapInQuotes(type);
 
@@ -77,6 +97,8 @@ const decorateType = (type, columnDefinition) => {
 		type = addTypeModifier({ type: safeType, typeModifier, srid });
 	} else if (canHaveTimePrecision(type) && (_.isNumber(timePrecision) || timezone)) {
 		type = addWithTimezone(addPrecision(safeType, timePrecision), timezone);
+	} else if (type === 'interval') {
+		type = decorateInterval(safeType, intervalOptions, timePrecision);
 	} else if (isVector(type)) {
 		type = dimension ? decorateVector(subtype, dimension) : subtype;
 	} else {

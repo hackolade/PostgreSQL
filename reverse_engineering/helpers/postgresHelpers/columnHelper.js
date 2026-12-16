@@ -1,6 +1,17 @@
 const _ = require('lodash');
 const { isVector } = require('../../../forward_engineering/ddlProvider/ddlHelpers/typeHelper');
 
+// The typmod of an interval packs its fields in the high 16 bits and its precision in the low 16 bits,
+// where 0xFFFF means no precision.
+const INTERVAL_FIELDS_UNIT = 0x10000;
+const INTERVAL_NO_PRECISION = 0xffff;
+
+const decodeIntervalPrecision = typmod => {
+	const precision = typmod % INTERVAL_FIELDS_UNIT;
+
+	return precision === INTERVAL_NO_PRECISION ? undefined : precision;
+};
+
 const columnPropertiesMapper = {
 	column_default: 'default',
 	is_nullable: {
@@ -29,10 +40,18 @@ const columnPropertiesMapper = {
 			if (isVector(column.udt_name)) {
 				return true;
 			}
+			if (column.data_type === 'interval') {
+				return _.isNumber(decodeIntervalPrecision(value));
+			}
 			return canHaveTimePrecision(column.data_type);
 		},
+		convert: (column, value) => (column.data_type === 'interval' ? decodeIntervalPrecision(value) : value),
 	},
-	interval_type: 'intervalOptions',
+	interval_type: {
+		keyword: 'intervalOptions',
+		// information_schema.columns appends the precision, as in DAY TO SECOND(3); it is read from attribute_mode.
+		convert: (column, value) => value?.replace(/\(\d+\)$/u, ''),
+	},
 	collation_name: 'collationRule',
 	column_name: 'name',
 	number_of_array_dimensions: 'numberOfArrayDimensions',
@@ -45,8 +64,12 @@ const columnPropertiesMapper = {
 const keysToExclude = ['numberOfArrayDimensions', 'udt_name'];
 
 const getColumnValue = (column, key, value) => {
-	if (columnPropertiesMapper[key]?.check) {
-		return columnPropertiesMapper[key].check(column, value) ? value : '';
+	const mapper = columnPropertiesMapper[key];
+	if (mapper?.check && !mapper.check(column, value)) {
+		return '';
+	}
+	if (mapper?.convert) {
+		return mapper.convert(column, value);
 	}
 
 	return _.get(columnPropertiesMapper, `${key}.values.${value}`, value);
@@ -103,7 +126,7 @@ const getArrayType = (userDefinedTypes, column) => {
 
 	return {
 		...typeData,
-		array_type: _.fill(Array(column.numberOfArrayDimensions), ''),
+		array_type: Array.from({ length: column.numberOfArrayDimensions }, () => ''),
 	};
 };
 
@@ -254,7 +277,7 @@ const setSubtypeFromSampledJsonValues = (columns, documents) => {
 const safeParse = json => {
 	try {
 		return JSON.parse(json);
-	} catch (error) {
+	} catch {
 		return {};
 	}
 };
