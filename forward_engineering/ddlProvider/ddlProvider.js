@@ -99,7 +99,7 @@ const ddlProvider = () => {
 
 			const statement = _.chain([schemaStatement, createFunctionStatement, createProceduresStatement])
 				.compact()
-				.map(script => _.trim(script))
+				.map(script => script.trim())
 				.join('\n\n')
 				.trim()
 				.value();
@@ -173,9 +173,8 @@ const ddlProvider = () => {
 				partitionOf && !keyConstraintsString
 					? '\n\t'
 					: `${addCommaPrefix('\n\t', !doKeyConstraintsHaveWarnings)}`;
-			const checkConstraintsValue = _.isEmpty(checkConstraints)
-				? ''
-				: wrap(checkConstraints.join(',\n\t'), checkConstraintPrefix, '');
+			const checkConstraintsValue =
+				checkConstraints.length === 0 ? '' : wrap(checkConstraints.join(',\n\t'), checkConstraintPrefix, '');
 
 			const isEmptyPartitionBody =
 				partitionOf && !keyConstraintsValue && !checkConstraintsValue && !foreignKeyConstraintsString;
@@ -216,7 +215,7 @@ const ddlProvider = () => {
 
 			return commentIfDeactivated(
 				[tableStatement, createTriggerStatements]
-					.map(statement => _.trim(statement))
+					.map(statement => statement.trim())
 					.join('\n\n')
 					.trim() + '\n',
 				{
@@ -236,9 +235,10 @@ const ddlProvider = () => {
 				: '';
 			const collation = columnDefinition.collationRule ? ` COLLATE "${columnDefinition.collationRule}"` : '';
 			const isArrayType = Array.isArray(columnDefinition.array_type) && columnDefinition.array_type.length > 0;
-			const defaultValue = _.isUndefined(columnDefinition.default)
-				? ''
-				: ' DEFAULT ' + decorateDefault(type, columnDefinition.default, isArrayType);
+			const defaultValue =
+				columnDefinition.default === undefined
+					? ''
+					: ' DEFAULT ' + decorateDefault(type, columnDefinition.default, isArrayType);
 
 			const checkConstraintData = _.first(columnDefinition.checkConstraint);
 			const checkConstraint = checkConstraintData?.expression
@@ -559,7 +559,7 @@ const ddlProvider = () => {
 
 			return commentIfDeactivated(
 				[createViewScript, createTriggersStatements]
-					.map(statement => _.trim(statement))
+					.map(statement => statement.trim())
 					.join('\n\n')
 					.trim() + '\n',
 				{
@@ -621,9 +621,10 @@ const ddlProvider = () => {
 				? jsonSchema.collationRule
 				: '';
 			const timeTypes = ['time', 'timestamp'];
-			const timePrecision = [...timeTypes, 'interval'].includes(columnDefinition.type)
-				? jsonSchema.timePrecision
-				: '';
+			const timePrecision =
+				columnDefinition.type === 'interval' || timeTypes.includes(columnDefinition.type)
+					? jsonSchema.timePrecision
+					: '';
 			const timezone = _.includes(timeTypes, columnDefinition.type) ? jsonSchema.timezone : '';
 			const intervalOptions = columnDefinition.type === 'interval' ? jsonSchema.intervalOptions : '';
 			const dbVersion = getDbVersion(schemaData.dbVersion);

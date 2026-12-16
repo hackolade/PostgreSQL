@@ -53,12 +53,13 @@ const decorateVector = (type, dimension) => {
 	return `${type}(${dimension})`;
 };
 
-const canHaveIntervalPrecision = intervalOptions => !intervalOptions || intervalOptions.endsWith('SECOND');
-
 const decorateInterval = (type, intervalOptions, timePrecision) => {
-	const typeWithFields = intervalOptions ? `${type} ${intervalOptions}` : type;
+	if (!intervalOptions) {
+		return addPrecision(type, timePrecision);
+	}
+	const typeWithFields = `${type} ${intervalOptions}`;
 
-	return canHaveIntervalPrecision(intervalOptions) ? addPrecision(typeWithFields, timePrecision) : typeWithFields;
+	return intervalOptions.endsWith('SECOND') ? addPrecision(typeWithFields, timePrecision) : typeWithFields;
 };
 
 const canHaveLength = type => ['char', 'varchar', 'bit', 'varbit'].includes(type);

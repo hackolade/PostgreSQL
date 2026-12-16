@@ -7,7 +7,7 @@ const INTERVAL_NO_PRECISION = 0xffff;
 const decodeIntervalPrecision = typmod => {
 	const precision = typmod % INTERVAL_FIELDS_UNIT;
 
-	return precision === INTERVAL_NO_PRECISION ? undefined : precision;
+	return precision === INTERVAL_NO_PRECISION ? '' : precision;
 };
 
 const columnPropertiesMapper = {
@@ -38,10 +38,7 @@ const columnPropertiesMapper = {
 			if (isVector(column.udt_name)) {
 				return true;
 			}
-			if (column.data_type === 'interval') {
-				return _.isNumber(decodeIntervalPrecision(value));
-			}
-			return canHaveTimePrecision(column.data_type);
+			return column.data_type === 'interval' || canHaveTimePrecision(column.data_type);
 		},
 		convert: (column, value) => (column.data_type === 'interval' ? decodeIntervalPrecision(value) : value),
 	},

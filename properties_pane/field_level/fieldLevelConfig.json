@@ -2107,34 +2107,7 @@ making sure that you maintain a proper JSON format.
 				"minValue": 0,
 				"maxValue": 6,
 				"step": 1,
-				"typeDecorator": {
-					"dependency": {
-						"type": "not",
-						"values": {
-							"type": "and",
-							"values": [
-								{
-									"key": "mode",
-									"value": "interval"
-								},
-								{
-									"key": "intervalOptions",
-									"value": [
-										"YEAR",
-										"MONTH",
-										"DAY",
-										"HOUR",
-										"MINUTE",
-										"YEAR TO MONTH",
-										"DAY TO HOUR",
-										"DAY TO MINUTE",
-										"HOUR TO MINUTE"
-									]
-								}
-							]
-						}
-					}
-				},
+				"typeDecorator": true,
 				"dependency": {
 					"type": "and",
 					"values": [
