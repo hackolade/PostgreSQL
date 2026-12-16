@@ -105,13 +105,20 @@ it('keeps an index with deactivated columns active when it has an expression', (
 	expect(script).toContain('lower(email)');
 });
 
-it('ignores the columns hidden by the expressions and wraps each expression', () => {
+it('writes the columns before the expressions and wraps each expression', () => {
 	expect(createIndex({ indxExpression: [{ value: 'a + b' }, { value: 'email::text' }] })).toMatch(
-		/USING BTREE \(\(a \+ b\), \(email::text\)\)/u,
+		/USING BTREE \(a, \(a \+ b\), \(email::text\)\)/u,
 	);
+	expect(
+		createIndex({
+			unique: true,
+			columns: [{ name: 'tenant_id', isActivated: true }],
+			indxExpression: [{ value: 'lower(email)' }],
+		}),
+	).toMatch(/USING BTREE \(tenant_id, lower\(email\)\)/u);
 });
 
-it('keeps columns and expressions in the order of the expressions', () => {
+it('keeps the order of the expressions when there are no columns', () => {
 	expect(createIndex({ columns: [], indxExpression: [{ value: 'id' }, { value: 'lower(email)' }] })).toMatch(
 		/USING BTREE \(id, lower\(email\)\)/u,
 	);
@@ -126,7 +133,7 @@ it('keeps an expression that is already a valid index element', () => {
 				{ value: 'lower(name) text_pattern_ops' },
 			],
 		}),
-	).toMatch(/USING BTREE \(lower\(email\), \(a \+ b\) DESC NULLS LAST, lower\(name\) text_pattern_ops\)/u);
+	).toMatch(/USING BTREE \(a, lower\(email\), \(a \+ b\) DESC NULLS LAST, lower\(name\) text_pattern_ops\)/u);
 });
 
 it('keeps a reverse-engineered key with a quoted collation and a schema-qualified operator class', () => {
@@ -138,15 +145,20 @@ it('keeps a reverse-engineered key with a quoted collation and a schema-qualifie
 it('reads parentheses inside strings and operator class parameters as part of the element', () => {
 	const replaced = "replace(phone, '('::text, ''::text) pg_catalog.text_ops ASC NULLS LAST";
 
-	expect(createIndex({ indxExpression: [{ value: replaced }] })).toContain(`USING BTREE (${replaced})`);
+	expect(createIndex({ columns: [], indxExpression: [{ value: replaced }] })).toContain(`USING BTREE (${replaced})`);
 	expect(
-		createIndex({ index_method: 'gist', indxExpression: [{ value: 'name gist_trgm_ops(siglen=32)' }] }),
+		createIndex({
+			index_method: 'gist',
+			columns: [],
+			indxExpression: [{ value: 'name gist_trgm_ops(siglen=32)' }],
+		}),
 	).toContain('USING GIST (name gist_trgm_ops(siglen=32))');
 });
 
 it('wraps boolean expressions that look like an index element', () => {
 	expect(
 		createIndex({
+			columns: [],
 			indxExpression: [{ value: 'NOT deleted' }, { value: 'NOT(deleted)' }, { value: 'deleted ISNULL' }],
 		}),
 	).toContain('USING BTREE ((NOT deleted), (NOT(deleted)), (deleted ISNULL))');
@@ -157,6 +169,7 @@ it('applies the pgvector distance to expressions without an operator class', () 
 		createIndex({
 			index_method: 'hnsw',
 			vectorDistance: 'bit_hamming_ops',
+			columns: [],
 			indxExpression: [{ value: '(binary_quantize(embedding)::bit(3))' }, { value: 'embedding vector_l2_ops' }],
 		}),
 	).toContain('USING HNSW ((binary_quantize(embedding)::bit(3)) bit_hamming_ops, embedding vector_l2_ops)');

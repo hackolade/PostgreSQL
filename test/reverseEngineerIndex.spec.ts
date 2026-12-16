@@ -48,3 +48,33 @@ it('leaves the distance empty when the operator class is not in the list', () =>
 	expect(hnsw).not.toHaveProperty('vectorDistance');
 	expect(hnsw).toMatchObject({ vectorIndexOptions: { m: 16 } });
 });
+
+it('leaves the order out of expressions for methods other than btree', () => {
+	const [hnsw, gin, btree] = prepareTableIndexes([
+		indexRow({
+			index_method: 'hnsw',
+			columns: [null],
+			expressions: ['((embedding)::halfvec(3))'],
+			opclasses: ['public.halfvec_cosine_ops'],
+			nulls_first: [null],
+		}),
+		indexRow({
+			index_method: 'gin',
+			columns: [null],
+			expressions: ["to_tsvector('english'::regconfig, body)"],
+			opclasses: ['pg_catalog.tsvector_ops'],
+			nulls_first: [null],
+		}),
+		indexRow({
+			index_method: 'btree',
+			columns: [null],
+			expressions: ['lower(email)'],
+			opclasses: ['pg_catalog.text_ops'],
+			ascendings: [true],
+		}),
+	]);
+
+	expect(hnsw.indxExpression).toEqual([{ value: '((embedding)::halfvec(3)) public.halfvec_cosine_ops' }]);
+	expect(gin.indxExpression).toEqual([{ value: "to_tsvector('english'::regconfig, body) pg_catalog.tsvector_ops" }]);
+	expect(btree.indxExpression).toEqual([{ value: 'lower(email) pg_catalog.text_ops ASC NULLS LAST' }]);
+});

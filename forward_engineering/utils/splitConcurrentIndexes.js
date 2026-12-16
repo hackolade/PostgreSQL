@@ -101,12 +101,14 @@ const removeLeadingComments = statement => {
 	return isComment ? removeLeadingComments(text.slice(getSkippedEnd(text, 0))) : text;
 };
 
+const isConcurrentIndex = statement => CONCURRENT_INDEX_START.test(removeLeadingComments(statement));
+
 // PostgreSQL refuses CREATE INDEX CONCURRENTLY inside the implicit transaction of a multi-statement query.
 const splitConcurrentIndexes = script => {
 	const queries = [''];
 
 	for (const statement of splitStatements(script)) {
-		if (CONCURRENT_INDEX_START.test(removeLeadingComments(statement))) {
+		if (isConcurrentIndex(statement)) {
 			queries.push(statement, '');
 		} else {
 			queries[queries.length - 1] += statement;
@@ -116,4 +118,4 @@ const splitConcurrentIndexes = script => {
 	return queries.filter(query => query.trim());
 };
 
-module.exports = { splitConcurrentIndexes };
+module.exports = { splitConcurrentIndexes, isConcurrentIndex };

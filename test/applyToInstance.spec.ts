@@ -98,3 +98,15 @@ it('says that the earlier parts were applied when a later part fails', async () 
 		message: expect.stringMatching(/first 1 part\(s\) were already applied.*relation "ix" already exists/su),
 	});
 });
+
+it('warns about an invalid index when the first part is a failed concurrent index', async () => {
+	vi.spyOn(postgresService, 'connect').mockResolvedValue(undefined);
+	vi.spyOn(postgresService, 'logVersion').mockResolvedValue(undefined);
+	vi.spyOn(postgresService, 'applyScript').mockRejectedValueOnce(new Error('could not create unique index "ix"'));
+	const script = 'CREATE UNIQUE INDEX CONCURRENTLY ix\n ON s.t USING BTREE (a) ;\nCREATE TABLE s.u (a int);';
+
+	await expect(applyToInstance({ script }, { error: () => {} }, { require: () => ({}) })).rejects.toMatchObject({
+		message:
+			'A failed CREATE INDEX CONCURRENTLY can leave an invalid index to drop before running the script again. could not create unique index "ix"',
+	});
+});

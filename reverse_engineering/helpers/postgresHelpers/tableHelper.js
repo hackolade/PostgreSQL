@@ -292,7 +292,8 @@ const getIndexKeys = indexData => {
 const mapIndexExpressions = indexData => {
 	return _.map(indexData.expressions, (expression, columnIndex) => {
 		const { sortOrder, nullsOrder, opclass, collation } = getIndexKeyOptions(indexData, columnIndex);
-		const options = mapIndexKey({ name: '', sortOrder, nullsOrder, collation, opclass });
+		const order = indexData.index_method === 'btree' ? { sortOrder, nullsOrder } : {};
+		const options = mapIndexKey({ name: '', ...order, collation, opclass });
 		const value = expression + options;
 
 		return { value };

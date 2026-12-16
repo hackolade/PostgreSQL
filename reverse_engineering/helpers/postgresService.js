@@ -472,7 +472,7 @@ const isSystemSchema = schema_name => {
 const getGetIndexesQuery = postgresVersion => {
 	if (postgresVersion === 10) {
 		return queryConstants.GET_TABLE_INDEXES_V_10;
-	} else if (postgresVersion > 15) {
+	} else if (postgresVersion >= 15) {
 		return queryConstants.GET_TABLE_INDEXES_V_15;
 	} else {
 		return queryConstants.GET_TABLE_INDEXES;
