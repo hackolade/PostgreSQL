@@ -5,6 +5,7 @@ const {
 	wrapInQuotes,
 	isViewActivated,
 	getId,
+	isMaterializedView,
 } = require('../../../utils/general');
 const assignTemplates = require('../../../utils/assignTemplates');
 const templates = require('../../../ddlProvider/templates');
@@ -37,7 +38,8 @@ const getRenameViewScriptDto = view => {
 		return;
 	}
 
-	const script = assignTemplates(templates.renameView, {
+	const template = isMaterializedView(view) ? templates.renameMaterializedView : templates.renameView;
+	const script = assignTemplates(template, {
 		viewName: getNamePrefixedWithSchemaName(oldName, compMod.keyspaceName),
 		newName: wrapInQuotes(newName),
 	});

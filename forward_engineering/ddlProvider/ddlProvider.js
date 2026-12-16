@@ -52,6 +52,7 @@ const {
 const { getTriggersScript, hydrateTriggers } = require('./ddlHelpers/triggerHelper');
 const { getLocaleProperties } = require('./ddlHelpers/databaseHelper');
 const materializedViewHelper = require('./ddlHelpers/materializedViewHelper');
+const { getRecursiveClause } = require('./ddlHelpers/viewHelper');
 
 module.exports = (baseProvider, options, app) => {
 	return {
@@ -471,7 +472,7 @@ module.exports = (baseProvider, options, app) => {
 			const viewName = getNamePrefixedWithSchemaName(viewData.name, viewData.schemaName);
 
 			const comment = assignTemplates(templates.comment, {
-				object: 'VIEW',
+				object: viewData.materialized ? 'MATERIALIZED VIEW' : 'VIEW',
 				objectName: viewName,
 				comment: wrapComment(viewData.comment),
 			});
@@ -479,6 +480,10 @@ module.exports = (baseProvider, options, app) => {
 			const isActivated = isViewActivated(viewData, { isActivated: viewIsActivated });
 			const deactivatedWholeStatement = !isActivated;
 			const { columns, tables } = getViewData(viewData.keys);
+
+			if (_.isEmpty(columns) && !_.trim(viewData.selectStatement)) {
+				return '';
+			}
 			let columnsAsString = columns.map(column => column.statement).join(',\n\t\t');
 
 			if (!deactivatedWholeStatement) {
@@ -499,9 +504,10 @@ module.exports = (baseProvider, options, app) => {
 						keys: columnsAsString,
 					});
 
-			const check_option = viewData.viewOptions?.check_option
-				? `check_option=${viewData.viewOptions?.check_option}`
-				: '';
+			const check_option =
+				viewData.viewOptions?.check_option && !viewData.withCheckOption
+					? `check_option=${viewData.viewOptions?.check_option}`
+					: '';
 			const security_barrier = viewData.viewOptions?.security_barrier ? `security_barrier` : '';
 			const dbVersionWhereSecurityInvokerAppeared = 15;
 			const security_invoker =
@@ -544,6 +550,7 @@ module.exports = (baseProvider, options, app) => {
 				name: viewName,
 				orReplace: viewData.orReplace ? ' OR REPLACE' : '',
 				temporary: viewData.temporary ? ' TEMPORARY' : '',
+				...getRecursiveClause({ viewData, isActivated }),
 				checkOption: getCheckOption(viewData),
 				comment: viewData.comment ? comment : '',
 				withOptions,
@@ -573,6 +580,14 @@ module.exports = (baseProvider, options, app) => {
 				viewName,
 			};
 			return assignTemplates(templates.dropView, templatesConfig);
+		},
+
+		/**
+		 * @param viewName {string}
+		 * @return string
+		 * */
+		dropMaterializedView(viewName) {
+			return assignTemplates(templates.dropMaterializedView, { viewName });
 		},
 
 		createViewIndex() {

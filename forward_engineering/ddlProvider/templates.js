@@ -41,6 +41,8 @@ module.exports = {
 
 	renameView: 'ALTER VIEW IF EXISTS ${viewName} RENAME TO ${newName};',
 
+	renameMaterializedView: 'ALTER MATERIALIZED VIEW IF EXISTS ${viewName} RENAME TO ${newName};',
+
 	addCheckConstraint:
 		'ALTER TABLE IF EXISTS ${tableName} ADD CONSTRAINT ${constraintName} CHECK (${expression})${noInherit};',
 
@@ -80,6 +82,8 @@ module.exports = {
 
 	updateCommentOnView: 'COMMENT ON VIEW ${viewName} IS ${comment};',
 
+	updateCommentOnMaterializedView: 'COMMENT ON MATERIALIZED VIEW ${viewName} IS ${comment};',
+
 	createSchemaOnly: 'CREATE SCHEMA IF NOT EXISTS ${schemaName};',
 
 	dropSchema: 'DROP SCHEMA IF EXISTS ${schemaName};',
@@ -99,7 +103,7 @@ module.exports = {
 	reindexIndex: 'REINDEX INDEX ${indexName};\n',
 
 	createView:
-		'CREATE${orReplace}${temporary} VIEW ${name}${withOptions}\nAS ${selectStatement}${checkOption};\n\n${comment}\n',
+		'CREATE${orReplace}${temporary}${recursive} VIEW ${name}${columnList}${withOptions}\nAS ${selectStatement}${checkOption};\n\n${comment}\n',
 
 	createMaterializedView:
 		'CREATE MATERIALIZED VIEW${ifNotExist} ${name}${options}\nAS ${selectStatement}${withDataClause};\n\n${comment}\n',
@@ -107,6 +111,8 @@ module.exports = {
 	viewSelectStatement: 'SELECT ${keys}\n\tFROM ${tableName}',
 
 	dropView: 'DROP VIEW IF EXISTS ${viewName};',
+
+	dropMaterializedView: 'DROP MATERIALIZED VIEW IF EXISTS ${viewName};',
 
 	createFunction:
 		'CREATE${orReplace} FUNCTION ${name}\n' +

@@ -90,7 +90,7 @@ it.fails('HCK-19210: writes no schema for a temporary view', () => {
 	expect(createView({ temporary: true })).toBe('CREATE TEMPORARY VIEW v\nAS SELECT 1 AS n;\n');
 });
 
-it.fails('HCK-19222: creates a recursive view with its column list', () => {
+it('HCK-19222: creates a recursive view with its column list', () => {
 	expect(
 		createView({
 			name: 'v_rec',
@@ -101,7 +101,7 @@ it.fails('HCK-19222: creates a recursive view with its column list', () => {
 	).toMatch(/^CREATE RECURSIVE VIEW s\.v_rec \(n\)\s+AS VALUES \(1\)/u);
 });
 
-it.fails('HCK-19475: writes the check option clause only, when the view options also hold one', () => {
+it('HCK-19475: writes the check option clause only, when the view options also hold one', () => {
 	const script = createView({
 		viewOptions: { check_option: 'local', security_barrier: true },
 		withCheckOption: true,
@@ -119,13 +119,13 @@ it('writes the check_option view option when the check option clause is not set'
 	);
 });
 
-it.fails('HCK-19171: comments a materialized view with COMMENT ON MATERIALIZED VIEW', () => {
-	expect(createView({ materialized: true, comment: 'MV comment' })).toBe(
-		"CREATE MATERIALIZED VIEW s.v\nAS SELECT 1 AS n;\n\nCOMMENT ON MATERIALIZED VIEW s.v IS 'MV comment';\n",
+it('HCK-19171: comments a materialized view with COMMENT ON MATERIALIZED VIEW', () => {
+	expect(createView({ materialized: true, withDataOption: true, comment: 'MV comment' })).toBe(
+		"CREATE MATERIALIZED VIEW s.v\nAS SELECT 1 AS n\nWITH DATA;\n\nCOMMENT ON MATERIALIZED VIEW s.v IS 'MV comment';\n",
 	);
 });
 
-it.fails('HCK-10484: writes no leading dot for a table outside a schema', () => {
+it('HCK-10484: writes no leading dot for a table outside a schema', () => {
 	expect(
 		createView({
 			schemaName: '',
@@ -150,6 +150,6 @@ it('writes a recursive view as a plain view when it has no column to list', () =
 	);
 });
 
-it.fails('HCK-19339: leaves out a view without columns or select statement', () => {
+it('HCK-19339: leaves out a view without columns or select statement', () => {
 	expect(createView({ selectStatement: '' })).toBe('');
 });

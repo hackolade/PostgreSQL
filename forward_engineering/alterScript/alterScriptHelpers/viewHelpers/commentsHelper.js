@@ -1,5 +1,5 @@
 const { AlterScriptDto, SCRIPT_TYPE } = require('../../types/AlterScriptDto');
-const { getFullViewName, wrapComment, isViewActivated, getId } = require('../../../utils/general');
+const { getFullViewName, wrapComment, isViewActivated, getId, isMaterializedView } = require('../../../utils/general');
 const assignTemplates = require('../../../utils/assignTemplates');
 const templates = require('../../../ddlProvider/templates');
 
@@ -8,28 +8,15 @@ const extractDescription = view => {
 };
 
 /**
- * @param {string} viewName
+ * @param {Object} view
  * @param {string} comment
  * @return string
  * */
-const updateViewComment = (viewName, comment) => {
-	const templateConfig = {
-		viewName,
-		comment,
-	};
-	return assignTemplates(templates.updateCommentOnView, templateConfig);
-};
-
-/**
- * @param {string} viewName
- * @return string
- * */
-const dropViewComment = viewName => {
-	const templateConfig = {
-		viewName,
-		comment: 'NULL',
-	};
-	return assignTemplates(templates.updateCommentOnView, templateConfig);
+const updateViewComment = (view, comment) => {
+	const template = isMaterializedView(view)
+		? templates.updateCommentOnMaterializedView
+		: templates.updateCommentOnView;
+	return assignTemplates(template, { viewName: getFullViewName(view), comment });
 };
 
 /**
@@ -39,10 +26,7 @@ const dropViewComment = viewName => {
 const getUpsertCommentsScriptDto = view => {
 	const description = extractDescription(view);
 	if (description.new && description.new !== description.old) {
-		const wrappedComment = wrapComment(description.new);
-		const viewName = getFullViewName(view);
-
-		const script = updateViewComment(viewName, wrappedComment);
+		const script = updateViewComment(view, wrapComment(description.new));
 		return AlterScriptDto.getInstance(script, isViewActivated(view), false, SCRIPT_TYPE.alterView, getId(view));
 	}
 	return undefined;
@@ -56,8 +40,7 @@ const getDropCommentsScriptDto = view => {
 	const description = extractDescription(view);
 
 	if (description.old && !description.new) {
-		const viewName = getFullViewName(view);
-		const script = dropViewComment(viewName);
+		const script = updateViewComment(view, 'NULL');
 		return AlterScriptDto.getInstance(script, isViewActivated(view), true, SCRIPT_TYPE.alterView, getId(view));
 	}
 	return undefined;
