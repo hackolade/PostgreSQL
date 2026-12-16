@@ -68,14 +68,9 @@ const wrapIndexExpression = expression => {
 };
 
 const getIndexKeys = ({ columns = [], indexExpressions, isParentActivated, isAllColumnsDeactivated }) => {
-	const expressionKeys = indexExpressions.map(expression => ({ expression: wrapIndexExpression(expression) }));
-
-	return getColumnsList(
-		[...columns, ...expressionKeys],
-		isAllColumnsDeactivated,
-		isParentActivated,
-		key => key.expression ?? mapIndexKey(key),
-	);
+	return indexExpressions.length
+		? ' (' + indexExpressions.map(wrapIndexExpression).join(', ') + ')'
+		: getColumnsList(columns, isAllColumnsDeactivated, isParentActivated, mapIndexKey);
 };
 
 const getIndexOptions = ({ index, isParentActivated, nullsDistinct }) => {
@@ -203,9 +198,9 @@ const createIndex = (tableName, index, dbData, isParentActivated = true) => {
 	const using = index.index_method ? ` USING ${_.toUpper(index.index_method)}` : '';
 	const dbVersion = getDbVersion(_.get(dbData, 'dbVersion', ''));
 	const nullsDistinct = isUnique && index.nullsDistinct && dbVersion >= 15 ? ` ${index.nullsDistinct}` : '';
-	const indexColumns = getIndexColumns(index);
+	const indexColumns = indexExpressions.length ? [] : getIndexColumns(index);
 
-	const isAllColumnsDeactivated = !indexExpressions.length && checkAllKeysDeactivated(indexColumns);
+	const isAllColumnsDeactivated = checkAllKeysDeactivated(indexColumns);
 
 	const keys = getIndexKeys({
 		columns: indexColumns,

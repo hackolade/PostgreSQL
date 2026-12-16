@@ -105,11 +105,16 @@ it('keeps an index with deactivated columns active when it has an expression', (
 	expect(script).toContain('lower(email)');
 });
 
-it('keeps the columns next to an expression and wraps each expression', () => {
+it('ignores the columns hidden by the expressions and wraps each expression', () => {
 	expect(createIndex({ indxExpression: [{ value: 'a + b' }, { value: 'email::text' }] })).toMatch(
-		/USING BTREE \(a, \(a \+ b\), \(email::text\)\)/u,
+		/USING BTREE \(\(a \+ b\), \(email::text\)\)/u,
 	);
-	expect(createIndex({ columns: [], indxExpression: [{ value: 'a + b' }] })).toMatch(/USING BTREE \(\(a \+ b\)\)/u);
+});
+
+it('keeps columns and expressions in the order of the expressions', () => {
+	expect(createIndex({ columns: [], indxExpression: [{ value: 'id' }, { value: 'lower(email)' }] })).toMatch(
+		/USING BTREE \(id, lower\(email\)\)/u,
+	);
 });
 
 it('keeps an expression that is already a valid index element', () => {
@@ -121,7 +126,7 @@ it('keeps an expression that is already a valid index element', () => {
 				{ value: 'lower(name) text_pattern_ops' },
 			],
 		}),
-	).toMatch(/USING BTREE \(a, lower\(email\), \(a \+ b\) DESC NULLS LAST, lower\(name\) text_pattern_ops\)/u);
+	).toMatch(/USING BTREE \(lower\(email\), \(a \+ b\) DESC NULLS LAST, lower\(name\) text_pattern_ops\)/u);
 });
 
 it('keeps a reverse-engineered key with a quoted collation and a schema-qualified operator class', () => {
