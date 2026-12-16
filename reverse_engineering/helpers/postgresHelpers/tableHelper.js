@@ -209,12 +209,7 @@ const getCheckConstraint = constraint => {
 
 const prepareTableIndexes = tableIndexesResult => {
 	return _.map(tableIndexesResult, indexData => {
-		const { columns: allColumns, indxExpression } = getIndexKeys(indexData);
-		const columns = _.slice(allColumns, 0, indexData.number_of_keys);
-		const include = _.chain(allColumns)
-			.slice(indexData.number_of_keys)
-			.map(column => _.pick(column, 'name'))
-			.value();
+		const { columns, indxExpression, include } = getIndexKeys(indexData);
 
 		const nullsDistinct = indexData.index_indnullsnotdistinct ? 'NULLS NOT DISTINCT' : '';
 
@@ -282,11 +277,14 @@ const getIndexKeys = indexData => {
 		(columnName, columnIndex) => columnName !== indexData.expressions[columnIndex],
 	);
 
+	const keyCount = indexData.number_of_keys;
+	const include = _.map(_.slice(indexData.columns, keyCount), name => ({ name }));
+
 	if (hasExpressions) {
-		return { columns: [], indxExpression: mapIndexExpressions(indexData) };
+		return { columns: [], indxExpression: _.slice(mapIndexExpressions(indexData), 0, keyCount), include };
 	}
 
-	return { columns: mapIndexColumns(indexData) };
+	return { columns: _.slice(mapIndexColumns(indexData), 0, keyCount), include };
 };
 
 const mapIndexExpressions = indexData => {

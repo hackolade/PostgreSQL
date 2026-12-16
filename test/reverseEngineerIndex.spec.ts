@@ -78,3 +78,22 @@ it('leaves the order out of expressions for methods other than btree', () => {
 	expect(gin.indxExpression).toEqual([{ value: "to_tsvector('english'::regconfig, body) pg_catalog.tsvector_ops" }]);
 	expect(btree.indxExpression).toEqual([{ value: 'lower(email) pg_catalog.text_ops ASC NULLS LAST' }]);
 });
+
+it('keeps the included columns of an expression index out of its keys', () => {
+	const [index] = prepareTableIndexes([
+		indexRow({
+			index_method: 'btree',
+			index_unique: true,
+			number_of_keys: 1,
+			columns: [null, 'id'],
+			expressions: ['lower(email)', 'id'],
+			opclasses: ['pg_catalog.text_ops', null],
+			collations: [null, null],
+			ascendings: [true, true],
+			nulls_first: [false, false],
+		}),
+	]);
+
+	expect(index.indxExpression).toEqual([{ value: 'lower(email) pg_catalog.text_ops ASC NULLS LAST' }]);
+	expect(index.include).toEqual([{ name: 'id' }]);
+});
