@@ -30,13 +30,49 @@ const getEndAfter = (script, closing, from) => {
 	return index === -1 ? script.length : index + closing.length;
 };
 
-const getQuoteEnd = (script, index) => {
-	const end = getEndAfter(script, "'", index + 1);
+const IDENTIFIER_CHARACTER = /[\w$]/u;
 
-	return script[end] === "'" ? getQuoteEnd(script, end) : end;
+// A doubled quote stays in the string; in an E'...' string, a backslash also escapes the next character.
+const getQuoteEnd = (script, index) => {
+	const isEscapeString = /e/iu.test(script[index - 1] ?? '') && !IDENTIFIER_CHARACTER.test(script[index - 2] ?? '');
+	let position = index + 1;
+
+	while (position < script.length) {
+		if (isEscapeString && script[position] === '\\') {
+			position += 2;
+		} else if (script[position] === "'" && script[position + 1] !== "'") {
+			return position + 1;
+		} else {
+			position += script[position] === "'" ? 2 : 1;
+		}
+	}
+
+	return script.length;
+};
+
+// PostgreSQL block comments nest.
+const getBlockCommentEnd = (script, index) => {
+	let depth = 0;
+	let position = index;
+
+	while (position < script.length) {
+		const pair = script.slice(position, position + 2);
+		depth += { '/*': 1, '*/': -1 }[pair] ?? 0;
+		position += pair === '/*' || pair === '*/' ? 2 : 1;
+
+		if (depth === 0) {
+			return position;
+		}
+	}
+
+	return script.length;
 };
 
 const getDollarQuoteEnd = (script, index) => {
+	if (IDENTIFIER_CHARACTER.test(script[index - 1] ?? '')) {
+		return index;
+	}
+
 	DOLLAR_QUOTE_TAG.lastIndex = index;
 	const tag = DOLLAR_QUOTE_TAG.exec(script)?.[0];
 
@@ -52,7 +88,7 @@ const getSkippedEnd = (script, index) => {
 	}
 
 	if (start === '/*') {
-		return getEndAfter(script, '*/', index + 2);
+		return getBlockCommentEnd(script, index);
 	}
 
 	if (script[index] === "'") {

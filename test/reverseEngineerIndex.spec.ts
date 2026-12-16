@@ -39,3 +39,12 @@ it('HCK-19200: adds no pgvector property to other index methods', () => {
 	expect(btree).not.toHaveProperty('vectorDistance');
 	expect(btree).not.toHaveProperty('vectorIndexOptions');
 });
+
+it('HCK-19200: leaves the distance empty when the operator class is not in the list', () => {
+	const [hnsw] = prepareTableIndexes([
+		indexRow({ index_method: 'hnsw', opclasses: ['public.halfvec_cosine_ops'], storage_parameters: ['m=16'] }),
+	]);
+
+	expect(hnsw).not.toHaveProperty('vectorDistance');
+	expect(hnsw).toMatchObject({ vectorIndexOptions: { m: 16 } });
+});

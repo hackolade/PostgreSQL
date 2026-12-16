@@ -207,7 +207,7 @@ const createIndex = (tableName, index, dbData, isParentActivated = true) => {
 	const nullsDistinct = isUnique && index.nullsDistinct && dbVersion >= 15 ? ` ${index.nullsDistinct}` : '';
 	const indexColumns = getIndexColumns(index);
 
-	const isAllColumnsDeactivated = checkAllKeysDeactivated(indexColumns);
+	const isAllColumnsDeactivated = !indexExpressions.length && checkAllKeysDeactivated(indexColumns);
 
 	const keys = getIndexKeys({
 		columns: indexColumns,

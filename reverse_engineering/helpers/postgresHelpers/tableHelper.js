@@ -240,17 +240,35 @@ const prepareTableIndexes = tableIndexesResult => {
 	});
 };
 
-const VECTOR_INDEX_OPTION_NAMES = { hnsw: ['m', 'ef_construction'], ivfflat: ['lists'] };
+const VECTOR_INDEX_SETTINGS = {
+	hnsw: {
+		optionNames: ['m', 'ef_construction'],
+		distances: [
+			'vector_l2_ops',
+			'vector_ip_ops',
+			'vector_cosine_ops',
+			'vector_l1_ops',
+			'bit_hamming_ops',
+			'bit_jaccard_ops',
+		],
+	},
+	ivfflat: {
+		optionNames: ['lists'],
+		distances: ['vector_l2_ops', 'vector_ip_ops', 'vector_cosine_ops', 'bit_hamming_ops'],
+	},
+};
 
 const getVectorIndexProperties = indexData => {
-	const optionNames = VECTOR_INDEX_OPTION_NAMES[indexData.index_method];
+	const settings = VECTOR_INDEX_SETTINGS[indexData.index_method];
 
-	if (!optionNames) {
+	if (!settings) {
 		return {};
 	}
 
+	const { optionNames, distances } = settings;
 	const parameters = _.fromPairs(_.map(indexData.storage_parameters, splitByEqualitySymbol));
-	const vectorDistance = _.last(_.split(_.first(indexData.opclasses), '.')) || undefined;
+	const opclass = _.last(_.split(_.first(indexData.opclasses), '.'));
+	const vectorDistance = distances.includes(opclass) ? opclass : undefined;
 
 	return clearEmptyPropertiesInObject({
 		vectorDistance,

@@ -95,6 +95,16 @@ it('comments out a deactivated index', () => {
 	expect(createIndex({ isActivated: false })).toBe('/*\nCREATE INDEX ix\n ON s.t USING BTREE (a) ;\n */\n');
 });
 
+it('HCK-19196: keeps an index with deactivated columns active when it has an expression', () => {
+	const script = createIndex({
+		columns: [{ name: 'a', isActivated: false }],
+		indxExpression: [{ value: 'lower(email)' }],
+	});
+
+	expect(script).toMatch(/^CREATE INDEX ix/u);
+	expect(script).toContain('lower(email)');
+});
+
 it('HCK-19196: keeps the columns next to an expression and wraps each expression', () => {
 	expect(createIndex({ indxExpression: [{ value: 'a + b' }, { value: 'email::text' }] })).toMatch(
 		/USING BTREE \(a, \(a \+ b\), \(email::text\)\)/u,

@@ -64,3 +64,17 @@ it('HCK-19225: ignores semicolons and comment marks inside strings', async () =>
 		"COMMENT ON TABLE s.t IS 'end */';",
 	]);
 });
+
+it('HCK-19225: keeps a deactivated index with nested comments in one query', async () => {
+	const script =
+		'CREATE TABLE s.t (a int, b int);\n/*\nCREATE INDEX CONCURRENTLY ix\n ON s.t USING BTREE (a/* , b */) ;\n */\n';
+
+	expect(await applyScript(script)).toEqual([script.trim()]);
+});
+
+it('HCK-19225: reads escape strings and dollar signs in names', async () => {
+	const table = String.raw`CREATE TABLE s.t (a$b$c text DEFAULT E'it\'s;');`;
+	const index = 'CREATE INDEX CONCURRENTLY ix\n ON s.t USING BTREE (a$b$c) ;';
+
+	expect(await applyScript([table, index].join('\n'))).toEqual([table, index]);
+});
