@@ -32,7 +32,6 @@ const getEndAfter = (script, closing, from) => {
 
 const IDENTIFIER_CHARACTER = /[\w$]/u;
 
-// A doubled quote stays in the string; in an E'...' string, a backslash also escapes the next character.
 const getQuoteEnd = (script, index) => {
 	const isEscapeString = /e/iu.test(script[index - 1] ?? '') && !IDENTIFIER_CHARACTER.test(script[index - 2] ?? '');
 	let position = index + 1;
@@ -50,7 +49,6 @@ const getQuoteEnd = (script, index) => {
 	return script.length;
 };
 
-// PostgreSQL block comments nest.
 const getBlockCommentEnd = (script, index) => {
 	let depth = 0;
 	let position = index;
@@ -79,7 +77,6 @@ const getDollarQuoteEnd = (script, index) => {
 	return tag ? getEndAfter(script, tag, index + tag.length) : index;
 };
 
-// End of the comment or string that starts at index, or index itself when none starts there.
 const getSkippedEnd = (script, index) => {
 	const start = script.slice(index, index + 2);
 
@@ -123,8 +120,7 @@ const removeLeadingComments = statement => {
 	return isComment ? removeLeadingComments(text.slice(getSkippedEnd(text, 0))) : text;
 };
 
-// A multi-statement query runs in one transaction, which CREATE INDEX CONCURRENTLY refuses:
-// such a statement is sent alone, in script order. Statements inside comments (deactivated objects) and strings are skipped.
+// PostgreSQL refuses CREATE INDEX CONCURRENTLY inside the implicit transaction of a multi-statement query.
 const splitConcurrentIndexes = script => {
 	const queries = [''];
 

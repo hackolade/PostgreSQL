@@ -61,8 +61,6 @@ const getIndexElementEnd = expression => {
 	return getClosingParenthesisIndex(expression, name.length) + 1;
 };
 
-// An expression already written as an index element (column, function call or parenthesized expression,
-// then collation, operator class and order) is kept as is: reverse-engineering stores keys like `lower(email) DESC`.
 const wrapIndexExpression = expression => {
 	const end = getIndexElementEnd(expression);
 
