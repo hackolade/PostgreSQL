@@ -135,6 +135,33 @@ it('keeps a reverse-engineered key with a quoted collation and a schema-qualifie
 	expect(createIndex({ columns: [], indxExpression: [{ value: key }] })).toContain(`USING BTREE (${key})`);
 });
 
+it('reads parentheses inside strings and operator class parameters as part of the element', () => {
+	const replaced = "replace(phone, '('::text, ''::text) pg_catalog.text_ops ASC NULLS LAST";
+
+	expect(createIndex({ indxExpression: [{ value: replaced }] })).toContain(`USING BTREE (${replaced})`);
+	expect(
+		createIndex({ index_method: 'gist', indxExpression: [{ value: 'name gist_trgm_ops(siglen=32)' }] }),
+	).toContain('USING GIST (name gist_trgm_ops(siglen=32))');
+});
+
+it('wraps boolean expressions that look like an index element', () => {
+	expect(
+		createIndex({
+			indxExpression: [{ value: 'NOT deleted' }, { value: 'NOT(deleted)' }, { value: 'deleted ISNULL' }],
+		}),
+	).toContain('USING BTREE ((NOT deleted), (NOT(deleted)), (deleted ISNULL))');
+});
+
+it('applies the pgvector distance to expressions without an operator class', () => {
+	expect(
+		createIndex({
+			index_method: 'hnsw',
+			vectorDistance: 'bit_hamming_ops',
+			indxExpression: [{ value: '(binary_quantize(embedding)::bit(3))' }, { value: 'embedding vector_l2_ops' }],
+		}),
+	).toContain('USING HNSW ((binary_quantize(embedding)::bit(3)) bit_hamming_ops, embedding vector_l2_ops)');
+});
+
 it('writes the operator class and options of a pgvector index', () => {
 	const script = normalize(
 		createIndex({

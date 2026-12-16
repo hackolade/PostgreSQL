@@ -78,3 +78,23 @@ it('reads escape strings and dollar signs in names', async () => {
 
 	expect(await applyScript([table, index].join('\n'))).toEqual([table, index]);
 });
+
+it('reads quotes and comment marks inside double-quoted names', async () => {
+	const table = 'CREATE TABLE s."it\'s" (a int);\nCREATE TABLE s."a--b" (a int);';
+	const index = 'CREATE INDEX CONCURRENTLY ix\n ON s."a--b" USING BTREE (a) ;';
+
+	expect(await applyScript([table, index].join('\n'))).toEqual([table, index]);
+});
+
+it('says that the earlier parts were applied when a later part fails', async () => {
+	vi.spyOn(postgresService, 'connect').mockResolvedValue(undefined);
+	vi.spyOn(postgresService, 'logVersion').mockResolvedValue(undefined);
+	vi.spyOn(postgresService, 'applyScript')
+		.mockResolvedValueOnce(undefined)
+		.mockRejectedValueOnce(new Error('relation "ix" already exists'));
+	const script = 'CREATE TABLE s.t (a int);\nCREATE INDEX CONCURRENTLY ix\n ON s.t USING BTREE (a) ;';
+
+	await expect(applyToInstance({ script }, { error: () => {} }, { require: () => ({}) })).rejects.toMatchObject({
+		message: expect.stringMatching(/first 1 part\(s\) were already applied.*relation "ix" already exists/su),
+	});
+});
