@@ -95,7 +95,7 @@ it('comments out a deactivated index', () => {
 	expect(createIndex({ isActivated: false })).toBe('/*\nCREATE INDEX ix\n ON s.t USING BTREE (a) ;\n */\n');
 });
 
-it('HCK-19196: keeps an index with deactivated columns active when it has an expression', () => {
+it('keeps an index with deactivated columns active when it has an expression', () => {
 	const script = createIndex({
 		columns: [{ name: 'a', isActivated: false }],
 		indxExpression: [{ value: 'lower(email)' }],
@@ -105,14 +105,14 @@ it('HCK-19196: keeps an index with deactivated columns active when it has an exp
 	expect(script).toContain('lower(email)');
 });
 
-it('HCK-19196: keeps the columns next to an expression and wraps each expression', () => {
+it('keeps the columns next to an expression and wraps each expression', () => {
 	expect(createIndex({ indxExpression: [{ value: 'a + b' }, { value: 'email::text' }] })).toMatch(
 		/USING BTREE \(a, \(a \+ b\), \(email::text\)\)/u,
 	);
 	expect(createIndex({ columns: [], indxExpression: [{ value: 'a + b' }] })).toMatch(/USING BTREE \(\(a \+ b\)\)/u);
 });
 
-it('HCK-19196: keeps an expression that is already a valid index element', () => {
+it('keeps an expression that is already a valid index element', () => {
 	expect(
 		createIndex({
 			indxExpression: [
@@ -124,13 +124,13 @@ it('HCK-19196: keeps an expression that is already a valid index element', () =>
 	).toMatch(/USING BTREE \(a, lower\(email\), \(a \+ b\) DESC NULLS LAST, lower\(name\) text_pattern_ops\)/u);
 });
 
-it('HCK-19196: keeps a reverse-engineered key with a quoted collation and a schema-qualified operator class', () => {
+it('keeps a reverse-engineered key with a quoted collation and a schema-qualified operator class', () => {
 	const key = 'lower(email) COLLATE pg_catalog."default" pg_catalog.text_ops ASC NULLS LAST';
 
 	expect(createIndex({ columns: [], indxExpression: [{ value: key }] })).toContain(`USING BTREE (${key})`);
 });
 
-it('HCK-19200: writes the operator class and options of a pgvector index', () => {
+it('writes the operator class and options of a pgvector index', () => {
 	const script = normalize(
 		createIndex({
 			index_method: 'hnsw',
@@ -154,7 +154,7 @@ it('HCK-19200: writes the operator class and options of a pgvector index', () =>
 	).toMatch(/USING IVFFLAT \(embedding vector_l2_ops\) WITH \( ?lists=100\)/u);
 });
 
-it('HCK-19217: writes INCLUDE before NULLS NOT DISTINCT', () => {
+it('writes INCLUDE before NULLS NOT DISTINCT', () => {
 	expect(
 		normalize(
 			createIndex({

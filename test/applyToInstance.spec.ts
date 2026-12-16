@@ -20,7 +20,7 @@ const applyScript = async (script: string) => {
 	return applyScriptSpy.mock.calls.map(([query]) => query.trim());
 };
 
-it('HCK-19225: sends each CREATE INDEX CONCURRENTLY alone, in script order', async () => {
+it('sends each CREATE INDEX CONCURRENTLY alone, in script order', async () => {
 	const queries = await applyScript(
 		[
 			'CREATE TABLE s.t (a int);',
@@ -38,13 +38,13 @@ it('HCK-19225: sends each CREATE INDEX CONCURRENTLY alone, in script order', asy
 	]);
 });
 
-it('HCK-19225: keeps a script without CREATE INDEX CONCURRENTLY in one query', async () => {
+it('keeps a script without CREATE INDEX CONCURRENTLY in one query', async () => {
 	const script = 'CREATE TABLE s.t (a int);\n/*\nCREATE INDEX CONCURRENTLY ix\n ON s.t USING BTREE (a) ;\n */\n';
 
 	expect(await applyScript(script)).toEqual([script.trim()]);
 });
 
-it('HCK-19225: keeps a dollar-quoted function body in one query', async () => {
+it('keeps a dollar-quoted function body in one query', async () => {
 	const script = [
 		'CREATE FUNCTION s.f() RETURNS void AS $body$',
 		"BEGIN RAISE NOTICE 'it''s'; EXECUTE 'x'; CREATE INDEX CONCURRENTLY ix ON s.t (a); END",
@@ -54,7 +54,7 @@ it('HCK-19225: keeps a dollar-quoted function body in one query', async () => {
 	expect(await applyScript(script)).toEqual([script]);
 });
 
-it('HCK-19225: ignores semicolons and comment marks inside strings', async () => {
+it('ignores semicolons and comment marks inside strings', async () => {
 	const index = "CREATE INDEX CONCURRENTLY ix\n ON s.t USING BTREE (a) WHERE b <> ';' ;";
 	const comment = "COMMENT ON TABLE s.t IS 'see /* note';";
 
@@ -65,14 +65,14 @@ it('HCK-19225: ignores semicolons and comment marks inside strings', async () =>
 	]);
 });
 
-it('HCK-19225: keeps a deactivated index with nested comments in one query', async () => {
+it('keeps a deactivated index with nested comments in one query', async () => {
 	const script =
 		'CREATE TABLE s.t (a int, b int);\n/*\nCREATE INDEX CONCURRENTLY ix\n ON s.t USING BTREE (a/* , b */) ;\n */\n';
 
 	expect(await applyScript(script)).toEqual([script.trim()]);
 });
 
-it('HCK-19225: reads escape strings and dollar signs in names', async () => {
+it('reads escape strings and dollar signs in names', async () => {
 	const table = String.raw`CREATE TABLE s.t (a$b$c text DEFAULT E'it\'s;');`;
 	const index = 'CREATE INDEX CONCURRENTLY ix\n ON s.t USING BTREE (a$b$c) ;';
 

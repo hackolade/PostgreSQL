@@ -14,7 +14,7 @@ const indexRow = properties => ({
 	...properties,
 });
 
-it('HCK-19200: reads the distance and options of a pgvector index', () => {
+it('reads the distance and options of a pgvector index', () => {
 	const [hnsw, ivfflat] = prepareTableIndexes([
 		indexRow({
 			index_method: 'hnsw',
@@ -31,7 +31,7 @@ it('HCK-19200: reads the distance and options of a pgvector index', () => {
 	expect(ivfflat).toMatchObject({ vectorDistance: 'vector_l2_ops', vectorIndexOptions: { lists: 100 } });
 });
 
-it('HCK-19200: adds no pgvector property to other index methods', () => {
+it('adds no pgvector property to other index methods', () => {
 	const [btree] = prepareTableIndexes([
 		indexRow({ index_method: 'btree', opclasses: ['pg_catalog.int4_ops'], storage_parameters: ['fillfactor=90'] }),
 	]);
@@ -40,7 +40,7 @@ it('HCK-19200: adds no pgvector property to other index methods', () => {
 	expect(btree).not.toHaveProperty('vectorIndexOptions');
 });
 
-it('HCK-19200: leaves the distance empty when the operator class is not in the list', () => {
+it('leaves the distance empty when the operator class is not in the list', () => {
 	const [hnsw] = prepareTableIndexes([
 		indexRow({ index_method: 'hnsw', opclasses: ['public.halfvec_cosine_ops'], storage_parameters: ['m=16'] }),
 	]);

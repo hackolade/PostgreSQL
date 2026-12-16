@@ -21,7 +21,7 @@ const collectObjects = (node: unknown): ConfigNode[] => {
 	return node && typeof node === 'object' ? [node as ConfigNode, ...Object.values(node).flatMap(collectObjects)] : [];
 };
 
-it('HCK-19205: shows NULLS NOT DISTINCT for every version from 15', () => {
+it('shows NULLS NOT DISTINCT for every version from 15', () => {
 	const versionsFrom15 = packageJson.contributes.target.versions.filter(
 		version => Number.parseInt(version.slice(1), 10) >= 15,
 	);
