@@ -101,14 +101,53 @@ it.fails('HCK-19222: creates a recursive view with its column list', () => {
 	).toMatch(/^CREATE RECURSIVE VIEW s\.v_rec \(n\)\s+AS VALUES \(1\)/u);
 });
 
-it.fails('HCK-19223: writes the check option only once', () => {
+it.fails('HCK-19475: writes the check option clause only, when the view options also hold one', () => {
 	const script = createView({
-		viewOptions: { check_option: 'local' },
+		viewOptions: { check_option: 'local', security_barrier: true },
 		withCheckOption: true,
 		checkTestingScope: 'CASCADED',
 	});
 
-	expect(script.match(/check_option|CHECK OPTION/giu)).toHaveLength(1);
+	expect(script).toBe(
+		'CREATE VIEW s.v\n\tWITH (security_barrier)\nAS SELECT 1 AS n\n\tWITH CASCADED CHECK OPTION;\n',
+	);
+});
+
+it('writes the check_option view option when the check option clause is not set', () => {
+	expect(createView({ viewOptions: { check_option: 'local' } })).toBe(
+		'CREATE VIEW s.v\n\tWITH (check_option=local)\nAS SELECT 1 AS n;\n',
+	);
+});
+
+it.fails('HCK-19171: comments a materialized view with COMMENT ON MATERIALIZED VIEW', () => {
+	expect(createView({ materialized: true, comment: 'MV comment' })).toBe(
+		"CREATE MATERIALIZED VIEW s.v\nAS SELECT 1 AS n;\n\nCOMMENT ON MATERIALIZED VIEW s.v IS 'MV comment';\n",
+	);
+});
+
+it.fails('HCK-10484: writes no leading dot for a table outside a schema', () => {
+	expect(
+		createView({
+			schemaName: '',
+			selectStatement: '',
+			keys: [
+				{ name: 'a', tableName: 't', isActivated: true, dbName: '' },
+				{ name: 'b', tableName: 't', isActivated: true },
+			],
+		}),
+	).toBe('CREATE VIEW v\nAS SELECT t.a,\n\t\tt.b\n\tFROM t;\n');
+});
+
+it('writes a recursive view as a plain view when it has no column to list', () => {
+	expect(
+		createView({
+			recursive: true,
+			selectStatement:
+				'WITH RECURSIVE r(n) AS (VALUES (1) UNION ALL SELECT n + 1 FROM r WHERE n < 5) SELECT n FROM r',
+		}),
+	).toBe(
+		'CREATE VIEW s.v\nAS WITH RECURSIVE r(n) AS (VALUES (1) UNION ALL SELECT n + 1 FROM r WHERE n < 5) SELECT n FROM r;\n',
+	);
 });
 
 it.fails('HCK-19339: leaves out a view without columns or select statement', () => {

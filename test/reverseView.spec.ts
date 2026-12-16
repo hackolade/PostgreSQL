@@ -59,3 +59,22 @@ it('returns no script when the view has no select statement', () => {
 	expect(script).toBe('');
 	expect(data.selectStatement).toBe('');
 });
+
+it.fails('HCK-19475: keeps the check option out of the view options', () => {
+	const { data } = reverseView({
+		viewData: { view_definition: 'SELECT 1;', check_option: 'LOCAL' },
+		viewOptions: { view_options: ['check_option=local', 'security_barrier=true'] },
+	});
+
+	expect(data).toMatchObject({ withCheckOption: true, checkTestingScope: 'LOCAL' });
+	expect(data.viewOptions).toEqual({ security_barrier: 'true' });
+});
+
+it.fails('HCK-19475: sets no check option on a materialized view', () => {
+	const { data } = reverseView({
+		viewData: { view_definition: 'SELECT 1;', table_type: 'm' },
+	});
+
+	expect(data.withCheckOption).toBe(false);
+	expect(data).not.toHaveProperty('checkTestingScope');
+});
