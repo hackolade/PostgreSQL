@@ -39,6 +39,37 @@ it('writes the precision and time zone of time types', () => {
 	);
 });
 
+it('writes the fields and precision of an interval', () => {
+	expect(convert({ type: 'interval', timePrecision: 3 })).toBe('col interval(3)');
+	expect(convert({ type: 'interval', intervalOptions: 'SECOND', timePrecision: 3 })).toBe('col interval SECOND(3)');
+	expect(convert({ type: 'interval', intervalOptions: 'HOUR TO SECOND', timePrecision: 3 })).toBe(
+		'col interval HOUR TO SECOND(3)',
+	);
+	expect(convert({ type: 'interval', intervalOptions: 'DAY TO SECOND', timePrecision: 3 })).toBe(
+		'col interval DAY TO SECOND(3)',
+	);
+	expect(convert({ type: 'interval', intervalOptions: 'DAY TO HOUR' })).toBe('col interval DAY TO HOUR');
+	expect(convert({ type: 'interval', timePrecision: 0 })).toBe('col interval(0)');
+	expect(convert({ type: 'interval' })).toBe('col interval');
+});
+
+it('leaves out the precision of an interval whose last field is not SECOND', () => {
+	expect(convert({ type: 'interval', intervalOptions: 'DAY TO HOUR', timePrecision: 3 })).toBe(
+		'col interval DAY TO HOUR',
+	);
+	expect(convert({ type: 'interval', intervalOptions: 'YEAR', timePrecision: 3 })).toBe('col interval YEAR');
+});
+
+it('passes the precision of an interval from the model to the column', () => {
+	const hydrated = ddlProvider.hydrateColumn({
+		columnDefinition: { name: 'col', type: 'interval', nullable: true, isActivated: true },
+		jsonSchema: { mode: 'interval', intervalOptions: 'HOUR TO SECOND', timePrecision: 3 },
+		schemaData: { dbVersion: 'v17.x' },
+	});
+
+	expect(ddlProvider.convertColumnDefinition(hydrated)).toBe('col interval HOUR TO SECOND(3)');
+});
+
 it('writes array dimensions with and without a size', () => {
 	expect(convert({ name: 'tags', array_type: [{ array_size_limit: 3 }] })).toBe('tags text[3]');
 	expect(
@@ -140,37 +171,6 @@ it.fails('HCK-19185: quotes the default of an enum, range, xml or array column',
 
 it.fails('HCK-19186: writes no DEFAULT for an empty default', () => {
 	expect(convert({ type: 'integer', default: '' })).toBe('col integer');
-});
-
-it('HCK-19198: writes the fields and precision of an interval', () => {
-	expect(convert({ type: 'interval', timePrecision: 3 })).toBe('col interval(3)');
-	expect(convert({ type: 'interval', intervalOptions: 'SECOND', timePrecision: 3 })).toBe('col interval SECOND(3)');
-	expect(convert({ type: 'interval', intervalOptions: 'HOUR TO SECOND', timePrecision: 3 })).toBe(
-		'col interval HOUR TO SECOND(3)',
-	);
-	expect(convert({ type: 'interval', intervalOptions: 'DAY TO SECOND', timePrecision: 3 })).toBe(
-		'col interval DAY TO SECOND(3)',
-	);
-	expect(convert({ type: 'interval', intervalOptions: 'DAY TO HOUR' })).toBe('col interval DAY TO HOUR');
-	expect(convert({ type: 'interval', timePrecision: 0 })).toBe('col interval(0)');
-	expect(convert({ type: 'interval' })).toBe('col interval');
-});
-
-it('HCK-19198: leaves out the precision of an interval whose last field is not SECOND', () => {
-	expect(convert({ type: 'interval', intervalOptions: 'DAY TO HOUR', timePrecision: 3 })).toBe(
-		'col interval DAY TO HOUR',
-	);
-	expect(convert({ type: 'interval', intervalOptions: 'YEAR', timePrecision: 3 })).toBe('col interval YEAR');
-});
-
-it('HCK-19198: passes the precision of an interval from the model to the column', () => {
-	const hydrated = ddlProvider.hydrateColumn({
-		columnDefinition: { name: 'col', type: 'interval', nullable: true, isActivated: true },
-		jsonSchema: { mode: 'interval', intervalOptions: 'HOUR TO SECOND', timePrecision: 3 },
-		schemaData: { dbVersion: 'v17.x' },
-	});
-
-	expect(ddlProvider.convertColumnDefinition(hydrated)).toBe('col interval HOUR TO SECOND(3)');
 });
 
 it.fails('HCK-19203: keeps the SRID of a PostGIS column without type modifier', () => {
