@@ -551,7 +551,10 @@ module.exports = (baseProvider, options, app) => {
 				orReplace: viewData.orReplace ? ' OR REPLACE' : '',
 				temporary: viewData.temporary ? ' TEMPORARY' : '',
 				...getRecursiveClause({ viewData, isActivated }),
-				checkOption: getCheckOption(viewData),
+				checkOption: getCheckOption({
+					...viewData,
+					checkTestingScope: viewData.checkTestingScope || _.toUpper(viewData.viewOptions?.check_option),
+				}),
 				comment: viewData.comment ? comment : '',
 				withOptions,
 				selectStatement,

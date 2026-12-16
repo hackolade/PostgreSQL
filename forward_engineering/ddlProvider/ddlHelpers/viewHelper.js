@@ -9,8 +9,9 @@ const getRecursiveClause = ({ viewData, isActivated }) => {
 		return { recursive: '', columnList: '' };
 	}
 
+	const isSelectBuiltFromKeys = !viewData.selectStatement?.trim();
 	const columnNames = (viewData.keys ?? [])
-		.filter(key => !isActivated || key.isActivated !== false)
+		.filter(key => !isActivated || !isSelectBuiltFromKeys || key.isActivated !== false)
 		.map(key => key.alias || key.name)
 		.filter(Boolean)
 		.map(name => wrapInQuotes(name));

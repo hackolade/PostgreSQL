@@ -113,6 +113,40 @@ it('HCK-19475: writes the check option clause only, when the view options also h
 	);
 });
 
+it('takes the check option scope from the view options when the clause has none', () => {
+	expect(createView({ viewOptions: { check_option: 'local' }, withCheckOption: true })).toBe(
+		'CREATE VIEW s.v\nAS SELECT 1 AS n\n\tWITH LOCAL CHECK OPTION;\n',
+	);
+});
+
+it('lists the deactivated columns of a recursive view whose select statement is written by hand', () => {
+	expect(
+		createView({
+			name: 'v_rec',
+			recursive: true,
+			keys: [
+				{ name: 'n', isActivated: true },
+				{ name: 'm', isActivated: false },
+			],
+			selectStatement: 'VALUES (1, 10) UNION ALL SELECT n + 1, m FROM v_rec WHERE n < 5',
+		}),
+	).toMatch(/^CREATE RECURSIVE VIEW s\.v_rec \(n, m\)\n/u);
+});
+
+it('leaves the deactivated columns out of a recursive view built from its columns', () => {
+	expect(
+		createView({
+			name: 'v_rec',
+			recursive: true,
+			selectStatement: '',
+			keys: [
+				{ name: 'a', tableName: 't', isActivated: true, dbName: 's' },
+				{ name: 'b', tableName: 't', isActivated: false, dbName: 's' },
+			],
+		}),
+	).toMatch(/^CREATE RECURSIVE VIEW s\.v_rec \(a\)\n/u);
+});
+
 it('writes the check_option view option when the check option clause is not set', () => {
 	expect(createView({ viewOptions: { check_option: 'local' } })).toBe(
 		'CREATE VIEW s.v\n\tWITH (check_option=local)\nAS SELECT 1 AS n;\n',
