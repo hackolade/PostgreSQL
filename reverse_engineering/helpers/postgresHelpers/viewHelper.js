@@ -25,11 +25,13 @@ const generateCreateViewScript = (viewName, selectStatement) => {
 };
 
 const prepareViewData = ({ viewData, viewOptions, triggers, tableToastOptions, selectStatement }) => {
+	const options = _.fromPairs(_.map(viewOptions?.view_options, splitByEqualitySymbol));
+	const checkOption = viewData?.check_option ?? (options.check_option && _.toUpper(options.check_option));
 	const data = {
 		selectStatement,
-		withCheckOption: hasCheckOption(viewData?.check_option),
-		checkTestingScope: getCheckTestingScope(viewData?.check_option),
-		viewOptions: getViewOptions(viewOptions?.view_options),
+		withCheckOption: hasCheckOption(checkOption),
+		checkTestingScope: getCheckTestingScope(checkOption),
+		viewOptions: _.omit(options, 'check_option'),
 		temporary: viewOptions?.persistence === 't',
 		recursive: isViewRecursive(selectStatement),
 		description: viewOptions?.description,
@@ -59,8 +61,6 @@ const getCheckTestingScope = check_option => {
 
 	return check_option;
 };
-
-const getViewOptions = view_options => _.omit(_.fromPairs(_.map(view_options, splitByEqualitySymbol)), 'check_option');
 
 const isViewRecursive = viewDefinition => {
 	return _.startsWith(_.trim(viewDefinition), 'WITH RECURSIVE');

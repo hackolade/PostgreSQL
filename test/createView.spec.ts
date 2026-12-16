@@ -147,6 +147,10 @@ it('leaves the deactivated columns out of a recursive view built from its column
 	).toMatch(/^CREATE RECURSIVE VIEW s\.v_rec \(a\)\n/u);
 });
 
+it('HCK-19339: leaves out a view whose columns have no source table and that has no select statement', () => {
+	expect(createView({ selectStatement: '', keys: [{ name: 'a', isActivated: true }] })).toBe('');
+});
+
 it('writes the check_option view option when the check option clause is not set', () => {
 	expect(createView({ viewOptions: { check_option: 'local' } })).toBe(
 		'CREATE VIEW s.v\n\tWITH (check_option=local)\nAS SELECT 1 AS n;\n',

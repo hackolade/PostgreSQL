@@ -481,7 +481,7 @@ module.exports = (baseProvider, options, app) => {
 			const deactivatedWholeStatement = !isActivated;
 			const { columns, tables } = getViewData(viewData.keys);
 
-			if (_.isEmpty(columns) && !_.trim(viewData.selectStatement)) {
+			if (_.isEmpty(tables) && !_.trim(viewData.selectStatement)) {
 				return '';
 			}
 			let columnsAsString = columns.map(column => column.statement).join(',\n\t\t');

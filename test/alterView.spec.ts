@@ -4,14 +4,15 @@ import alterViewHelper from '../forward_engineering/alterScript/alterScriptHelpe
 
 const { getDeleteViewScriptDto, getModifyViewScriptDtos } = alterViewHelper;
 
-const materializedView = (properties = {}) => ({
-	id: 'mv-id',
+const view = (properties = {}) => ({
+	id: 'view-id',
 	name: 'mv_sales2',
 	isActivated: true,
-	materialized: true,
 	compMod: { keyspaceName: 's' },
 	...properties,
 });
+
+const materializedView = (properties = {}) => view({ materialized: true, ...properties });
 
 it('HCK-19171: drops a materialized view with DROP MATERIALIZED VIEW', () => {
 	expect(getDeleteViewScriptDto(null)(materializedView({ name: 'mv_old' }))?.script).toBe(
@@ -20,9 +21,7 @@ it('HCK-19171: drops a materialized view with DROP MATERIALIZED VIEW', () => {
 });
 
 it('drops a view with DROP VIEW', () => {
-	expect(getDeleteViewScriptDto(null)(materializedView({ name: 'v_old', materialized: false }))?.script).toBe(
-		'DROP VIEW IF EXISTS v_old;',
-	);
+	expect(getDeleteViewScriptDto(null)(view({ name: 'v_old' }))?.script).toBe('DROP VIEW IF EXISTS v_old;');
 });
 
 it('HCK-19171: renames a materialized view with ALTER MATERIALIZED VIEW', () => {
