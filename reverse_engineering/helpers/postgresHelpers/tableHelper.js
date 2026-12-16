@@ -278,13 +278,13 @@ const getIndexKeys = indexData => {
 	);
 
 	const keyCount = indexData.number_of_keys;
-	const include = _.map(_.slice(indexData.columns, keyCount), name => ({ name }));
+	const include = indexData.columns.slice(keyCount).map(name => ({ name }));
 
 	if (hasExpressions) {
-		return { columns: [], indxExpression: _.slice(mapIndexExpressions(indexData), 0, keyCount), include };
+		return { columns: [], indxExpression: mapIndexExpressions(indexData).slice(0, keyCount), include };
 	}
 
-	return { columns: _.slice(mapIndexColumns(indexData), 0, keyCount), include };
+	return { columns: mapIndexColumns(indexData).slice(0, keyCount), include };
 };
 
 const mapIndexExpressions = indexData => {
