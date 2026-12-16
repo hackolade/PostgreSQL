@@ -173,8 +173,9 @@ const ddlProvider = () => {
 				partitionOf && !keyConstraintsString
 					? '\n\t'
 					: `${addCommaPrefix('\n\t', !doKeyConstraintsHaveWarnings)}`;
-			const checkConstraintsValue =
-				checkConstraints.length === 0 ? '' : wrap(checkConstraints.join(',\n\t'), checkConstraintPrefix, '');
+			const checkConstraintsValue = checkConstraints?.length
+				? wrap(checkConstraints.join(',\n\t'), checkConstraintPrefix, '')
+				: '';
 
 			const isEmptyPartitionBody =
 				partitionOf && !keyConstraintsValue && !checkConstraintsValue && !foreignKeyConstraintsString;
