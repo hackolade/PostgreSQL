@@ -10,23 +10,28 @@ const isViewByName = name => _.endsWith(name, VIEW_SUFFIX);
 const removeViewNameSuffix = name => name.slice(0, -VIEW_SUFFIX.length);
 const setViewSuffix = name => `${name}${VIEW_SUFFIX}`;
 
-const generateCreateViewScript = (viewName, viewData, viewDefinitionFallback = {}) => {
-	const selectStatement = _.trim(viewData?.view_definition || viewDefinitionFallback.definition || '');
+const getViewSelectStatement = ({ viewData, viewDefinitionFallback }) => {
+	const definition = _.trim(viewData?.view_definition || viewDefinitionFallback?.definition);
 
+	return _.trim(_.trimEnd(definition, ';'));
+};
+
+const generateCreateViewScript = (viewName, selectStatement) => {
 	if (!selectStatement) {
 		return '';
 	}
 
-	return `CREATE VIEW ${wrapInQuotes(viewName)} AS ${selectStatement}`;
+	return `CREATE VIEW ${wrapInQuotes(viewName)} AS ${selectStatement};`;
 };
 
-const prepareViewData = ({ viewData, viewOptions, triggers, tableToastOptions, isRecursive }) => {
+const prepareViewData = ({ viewData, viewOptions, triggers, tableToastOptions, selectStatement }) => {
 	const data = {
+		selectStatement,
 		withCheckOption: viewData?.check_option !== 'NONE' || _.isNil(viewData?.check_option),
 		checkTestingScope: getCheckTestingScope(viewData?.check_option),
 		viewOptions: _.fromPairs(_.map(viewOptions?.view_options, splitByEqualitySymbol)),
 		temporary: viewOptions?.persistence === 't',
-		recursive: isRecursive,
+		recursive: isViewRecursive(selectStatement),
 		description: viewOptions?.description,
 		triggers,
 		...prepareMaterializedViewData({ viewData, viewOptions, tableToastOptions }),
@@ -63,8 +68,8 @@ module.exports = {
 	isViewByTableType,
 	isViewByName,
 	removeViewNameSuffix,
+	getViewSelectStatement,
 	generateCreateViewScript,
 	setViewSuffix,
 	prepareViewData,
-	isViewRecursive,
 };
