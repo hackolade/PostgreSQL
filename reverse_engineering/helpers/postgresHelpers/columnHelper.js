@@ -1,8 +1,6 @@
 const _ = require('lodash');
 const { isVector } = require('../../../forward_engineering/ddlProvider/ddlHelpers/typeHelper');
 
-// The typmod of an interval packs its fields in the high 16 bits and its precision in the low 16 bits,
-// where 0xFFFF means no precision.
 const INTERVAL_FIELDS_UNIT = 0x10000;
 const INTERVAL_NO_PRECISION = 0xffff;
 
@@ -49,7 +47,6 @@ const columnPropertiesMapper = {
 	},
 	interval_type: {
 		keyword: 'intervalOptions',
-		// information_schema.columns appends the precision, as in DAY TO SECOND(3); it is read from attribute_mode.
 		convert: (column, value) => value?.replace(/\(\d+\)$/u, ''),
 	},
 	collation_name: 'collationRule',

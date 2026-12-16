@@ -61,7 +61,7 @@ const getCheckOption = viewData => {
 	return '';
 };
 
-module.exports = (_baseProvider, _options, _app) => {
+const ddlProvider = () => {
 	return {
 		createDatabase(modelData) {
 			if (!modelData.databaseName) {
@@ -175,7 +175,7 @@ module.exports = (_baseProvider, _options, _app) => {
 					: `${addCommaPrefix('\n\t', !doKeyConstraintsHaveWarnings)}`;
 			const checkConstraintsValue = _.isEmpty(checkConstraints)
 				? ''
-				: wrap(_.join(checkConstraints, ',\n\t'), checkConstraintPrefix, '');
+				: wrap(checkConstraints.join(',\n\t'), checkConstraintPrefix, '');
 
 			const isEmptyPartitionBody =
 				partitionOf && !keyConstraintsValue && !checkConstraintsValue && !foreignKeyConstraintsString;
@@ -621,7 +621,7 @@ module.exports = (_baseProvider, _options, _app) => {
 				? jsonSchema.collationRule
 				: '';
 			const timeTypes = ['time', 'timestamp'];
-			const timePrecision = _.includes([...timeTypes, 'interval'], columnDefinition.type)
+			const timePrecision = [...timeTypes, 'interval'].includes(columnDefinition.type)
 				? jsonSchema.timePrecision
 				: '';
 			const timezone = _.includes(timeTypes, columnDefinition.type) ? jsonSchema.timezone : '';
@@ -984,3 +984,5 @@ module.exports = (_baseProvider, _options, _app) => {
 		},
 	};
 };
+
+module.exports = ddlProvider;

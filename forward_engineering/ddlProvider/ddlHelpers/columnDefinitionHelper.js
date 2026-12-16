@@ -53,7 +53,6 @@ const decorateVector = (type, dimension) => {
 	return `${type}(${dimension})`;
 };
 
-// PostgreSQL accepts a precision on an interval only when its last field is SECOND.
 const canHaveIntervalPrecision = intervalOptions => !intervalOptions || intervalOptions.endsWith('SECOND');
 
 const decorateInterval = (type, intervalOptions, timePrecision) => {
