@@ -475,7 +475,7 @@ const getGetIndexesQuery = postgresVersion => {
 		return queryConstants.GET_TABLE_INDEXES_V_10;
 	}
 
-	if (postgresVersion > 15) {
+	if (postgresVersion >= 15) {
 		return queryConstants.GET_TABLE_INDEXES_V_15;
 	}
 

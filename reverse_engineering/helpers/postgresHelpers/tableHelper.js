@@ -209,12 +209,7 @@ const getCheckConstraint = constraint => {
 
 const prepareTableIndexes = tableIndexesResult => {
 	return _.map(tableIndexesResult, indexData => {
-		const { columns: allColumns, indxExpression } = getIndexKeys(indexData);
-		const columns = _.slice(allColumns, 0, indexData.number_of_keys);
-		const include = _.chain(allColumns)
-			.slice(indexData.number_of_keys)
-			.map(column => _.pick(column, 'name'))
-			.value();
+		const { columns, indxExpression, include } = getIndexKeys(indexData);
 
 		const nullsDistinct = indexData.index_indnullsnotdistinct ? 'NULLS NOT DISTINCT' : '';
 
@@ -233,9 +228,46 @@ const prepareTableIndexes = tableIndexesResult => {
 					: _.map(columns, column => _.omit(column, 'sortOrder', 'nullsOrder')),
 			...(nullsDistinct && { nullsDistinct }),
 			...(indexData.index_comment && { indexComment: indexData.index_comment }),
+			...getVectorIndexProperties(indexData),
 		};
 
 		return clearEmptyPropertiesInObject(index);
+	});
+};
+
+const VECTOR_INDEX_SETTINGS = {
+	hnsw: {
+		optionNames: ['m', 'ef_construction'],
+		distances: [
+			'vector_l2_ops',
+			'vector_ip_ops',
+			'vector_cosine_ops',
+			'vector_l1_ops',
+			'bit_hamming_ops',
+			'bit_jaccard_ops',
+		],
+	},
+	ivfflat: {
+		optionNames: ['lists'],
+		distances: ['vector_l2_ops', 'vector_ip_ops', 'vector_cosine_ops', 'bit_hamming_ops'],
+	},
+};
+
+const getVectorIndexProperties = indexData => {
+	const settings = VECTOR_INDEX_SETTINGS[indexData.index_method];
+
+	if (!settings) {
+		return {};
+	}
+
+	const { optionNames, distances } = settings;
+	const parameters = _.fromPairs(_.map(indexData.storage_parameters, splitByEqualitySymbol));
+	const opclass = _.last(_.split(_.first(indexData.opclasses), '.'));
+	const vectorDistance = distances.includes(opclass) ? opclass : undefined;
+
+	return clearEmptyPropertiesInObject({
+		vectorDistance,
+		vectorIndexOptions: _.mapValues(_.pick(parameters, optionNames), Number),
 	});
 };
 
@@ -245,17 +277,21 @@ const getIndexKeys = indexData => {
 		(columnName, columnIndex) => columnName !== indexData.expressions[columnIndex],
 	);
 
+	const keyCount = indexData.number_of_keys;
+	const include = indexData.columns.slice(keyCount).map(name => ({ name }));
+
 	if (hasExpressions) {
-		return { columns: [], indxExpression: mapIndexExpressions(indexData) };
+		return { columns: [], indxExpression: mapIndexExpressions(indexData).slice(0, keyCount), include };
 	}
 
-	return { columns: mapIndexColumns(indexData) };
+	return { columns: mapIndexColumns(indexData).slice(0, keyCount), include };
 };
 
 const mapIndexExpressions = indexData => {
 	return _.map(indexData.expressions, (expression, columnIndex) => {
 		const { sortOrder, nullsOrder, opclass, collation } = getIndexKeyOptions(indexData, columnIndex);
-		const options = mapIndexKey({ name: '', sortOrder, nullsOrder, collation, opclass });
+		const order = indexData.index_method === 'btree' ? { sortOrder, nullsOrder } : {};
+		const options = mapIndexKey({ name: '', ...order, collation, opclass });
 		const value = expression + options;
 
 		return { value };
