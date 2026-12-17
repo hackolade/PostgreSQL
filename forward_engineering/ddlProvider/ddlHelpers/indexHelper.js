@@ -30,13 +30,86 @@ const mapIndexKey = ({ name, sortOrder, nullsOrder, collation, opclass }) => {
 	return `${wrapInQuotes(name)}${collationStr}${opclassStr}${sortOrderStr}${nullsOrderStr}`;
 };
 
-const getIndexKeys = ({ columns = [], indexExpressions, isParentActivated, isAllColumnsDeactivated }) => {
-	return indexExpressions.length
-		? ' (' + indexExpressions.join(', ') + ')'
-		: getColumnsList(columns, isAllColumnsDeactivated, isParentActivated, mapIndexKey);
+const INDEX_NAME_PATTERN = String.raw`(?:"[^"]*"|[\w$]+)(?:\.(?:"[^"]*"|[\w$]+))*`;
+const INDEX_ELEMENT_HEAD_REGEX = new RegExp(`^${INDEX_NAME_PATTERN}`, 'u');
+const INDEX_ELEMENT_OPTIONS_REGEX = new RegExp(
+	String.raw`^(\s+COLLATE\s+${INDEX_NAME_PATTERN})?(\s+(?!(?:ASC|DESC|NULLS|ISNULL|NOTNULL)\b)${INDEX_NAME_PATTERN}(?:\s*\([^()]*\))?)?(\s+(?:ASC|DESC))?(\s+NULLS\s+(?:FIRST|LAST))?\s*$`,
+	'iu',
+);
+const KEYWORD_HEAD_REGEX = /^NOT\b/iu;
+const QUOTE_CHARACTERS = new Set(["'", '"']);
+
+const getClosingParenthesisIndex = (text, openIndex) => {
+	let depth = 0;
+	let index = openIndex;
+
+	while (index !== -1 && index < text.length) {
+		if (QUOTE_CHARACTERS.has(text[index])) {
+			index = text.indexOf(text[index], index + 1);
+		} else {
+			depth += { '(': 1, ')': -1 }[text[index]] ?? 0;
+
+			if (depth === 0) {
+				return index;
+			}
+		}
+
+		index = index === -1 ? -1 : index + 1;
+	}
+
+	return -1;
 };
 
-const getIndexOptions = (index, isParentActivated) => {
+const getIndexElementEnd = expression => {
+	const name = expression.match(INDEX_ELEMENT_HEAD_REGEX)?.[0] ?? '';
+
+	if (expression[name.length] !== '(') {
+		return name.length;
+	}
+
+	return getClosingParenthesisIndex(expression, name.length) + 1;
+};
+
+const parseIndexElement = expression => {
+	const end = KEYWORD_HEAD_REGEX.test(expression) ? 0 : getIndexElementEnd(expression);
+	const options = end > 0 ? expression.slice(end).match(INDEX_ELEMENT_OPTIONS_REGEX) : null;
+
+	if (!options) {
+		return { head: `(${expression})`, collation: '', opclass: '', order: '' };
+	}
+
+	const [, collation = '', opclass = '', sortOrder = '', nullsOrder = ''] = options;
+
+	return { head: expression.slice(0, end), collation, opclass, order: sortOrder + nullsOrder };
+};
+
+const mapIndexExpression = ({ expression, defaultOpclass }) => {
+	const { head, collation, opclass, order } = parseIndexElement(expression);
+	const opclassStr = opclass || (defaultOpclass ? ` ${defaultOpclass}` : '');
+
+	return `${head}${collation}${opclassStr}${order}`;
+};
+
+const getIndexKeys = ({
+	columns = [],
+	indexExpressions,
+	defaultOpclass,
+	isParentActivated,
+	isAllColumnsDeactivated,
+}) => {
+	const expressionKeys = indexExpressions.map(expression => ({
+		expression: mapIndexExpression({ expression, defaultOpclass }),
+	}));
+
+	return getColumnsList(
+		[...columns, ...expressionKeys],
+		isAllColumnsDeactivated,
+		isParentActivated,
+		key => key.expression ?? mapIndexKey(key),
+	);
+};
+
+const getIndexOptions = ({ index, isParentActivated, nullsDistinct }) => {
 	const includeKeys = getColumnsList(
 		index.include || [],
 		checkAllKeysDeactivated(index.include || []),
@@ -48,7 +121,7 @@ const getIndexOptions = (index, isParentActivated) => {
 	const tableSpace = index.index_tablespace_name ? ` TABLESPACE ${index.index_tablespace_name}` : '';
 	const whereExpression = index.where ? ` WHERE ${index.where}` : '';
 
-	return _.compact([' ', include, withOptions, tableSpace, whereExpression]).join('\n');
+	return _.compact([' ', include, nullsDistinct, withOptions, tableSpace, whereExpression]).join('\n');
 };
 
 const INDEX_STORAGE_OPTIONS_BY_METHOD = {
@@ -74,15 +147,23 @@ const INDEX_STORAGE_OPTIONS_BY_METHOD = {
 		pages_per_range: 'pages_per_range',
 		autosummarize: 'autosummarize',
 	},
+	hnsw: {
+		m: 'm',
+		ef_construction: 'ef_construction',
+	},
+	ivfflat: {
+		lists: 'lists',
+	},
 };
 
 const getWithOptions = index => {
 	const config = INDEX_STORAGE_OPTIONS_BY_METHOD[index.index_method];
+	const parameters = { ...index.index_storage_parameter, ...index.vectorIndexOptions };
 
 	return _.chain(config)
 		.toPairs()
 		.map(([keyInModel, postgresKey]) => {
-			const value = index.index_storage_parameter?.[keyInModel];
+			const value = parameters[keyInModel];
 
 			if (_.isNil(value) || value === '') {
 				return;
@@ -119,6 +200,21 @@ const getCommentOnIndexStatement = ({ indexName, schemaName, comment, isRemoved 
 	});
 };
 
+const VECTOR_INDEX_METHODS = new Set(['hnsw', 'ivfflat']);
+
+const getVectorOpclass = index => (VECTOR_INDEX_METHODS.has(index.index_method) ? index.vectorDistance : undefined);
+
+const getIndexColumns = index => {
+	if (index.index_method === 'btree') {
+		return index.columns;
+	}
+
+	const columns = _.map(index.columns, column => _.omit(column, 'sortOrder', 'nullsOrder'));
+	const opclass = getVectorOpclass(index);
+
+	return opclass ? _.map(columns, column => ({ ...column, opclass })) : columns;
+};
+
 const createIndex = (tableName, index, dbData, isParentActivated = true) => {
 	const isNameEmpty = !index.indxName && index.ifNotExist;
 	const indexExpressions = getIndexExpressions({ index });
@@ -136,21 +232,19 @@ const createIndex = (tableName, index, dbData, isParentActivated = true) => {
 	const only = index.only ? ' ONLY' : '';
 	const using = index.index_method ? ` USING ${_.toUpper(index.index_method)}` : '';
 	const dbVersion = getDbVersion(_.get(dbData, 'dbVersion', ''));
-	const nullsDistinct = isUnique && index.nullsDistinct && dbVersion >= 15 ? `\n ${index.nullsDistinct}` : '';
-	const indexColumns =
-		index.index_method === 'btree'
-			? index.columns
-			: _.map(index.columns, column => _.omit(column, 'sortOrder', 'nullsOrder'));
+	const nullsDistinct = isUnique && index.nullsDistinct && dbVersion >= 15 ? ` ${index.nullsDistinct}` : '';
+	const indexColumns = getIndexColumns(index);
 
-	const isAllColumnsDeactivated = checkAllKeysDeactivated(indexColumns);
+	const isAllColumnsDeactivated = indexExpressions.length === 0 && checkAllKeysDeactivated(indexColumns);
 
 	const keys = getIndexKeys({
 		columns: indexColumns,
 		indexExpressions,
+		defaultOpclass: getVectorOpclass(index),
 		isParentActivated,
 		isAllColumnsDeactivated,
 	});
-	const options = getIndexOptions(index, isParentActivated);
+	const options = getIndexOptions({ index, isParentActivated, nullsDistinct });
 	const createIndexStatement = assignTemplates(templates.index, {
 		unique,
 		concurrently,
@@ -160,7 +254,6 @@ const createIndex = (tableName, index, dbData, isParentActivated = true) => {
 		using,
 		keys,
 		options,
-		nullsDistinct,
 		tableName: getNamePrefixedWithSchemaName(tableName, index.schemaName),
 	});
 	const commentStatement = getCommentOnIndexStatement({

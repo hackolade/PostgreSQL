@@ -98,7 +98,8 @@ const getGET_FUNCTIONS_WITH_PROCEDURES_ADDITIONAL = postgresVersion => {
 };
 
 const getGET_FUNCTIONS_WITH_PROCEDURES = ({ extensionsToExclude = [] }) => {
-	const extensionsStatement = extensionsToExclude.length ? extensionsToExclude.map(ext => `'${ext}'`).join(', ') : '';
+	const extensionsStatement =
+		extensionsToExclude.length > 0 ? extensionsToExclude.map(ext => `'${ext}'`).join(', ') : '';
 
 	return `
 		SELECT
@@ -400,7 +401,7 @@ const queryConstants = {
 	GET_ROWS_COUNT: fullTableName => `SELECT COUNT(*) AS quantity FROM ${fullTableName};`,
 	GET_SAMPLED_DATA: (fullTableName, jsonColumns) => `SELECT ${jsonColumns} FROM ${fullTableName} LIMIT $1;`,
 	GET_SAMPLED_DATA_SIZE: (fullTableName, jsonColumns) => `
-        SELECT sum(pg_column_size(_hackolade_tmp_sampling_tbl.*)) AS _hackolade_tmp_sampling_tbl_size
+        SELECT sum(pg_column_size(_hackolade_tmp_sampling_tbl.*)) AS sampling_size
         FROM (SELECT ${jsonColumns} FROM ${fullTableName} LIMIT $1) AS _hackolade_tmp_sampling_tbl;`,
 	GET_INHERITS_PARENT_TABLE_NAME: `
         SELECT pc.relname AS parent_table_name FROM pg_catalog.pg_inherits AS pi
@@ -674,8 +675,7 @@ const queryConstants = {
 };
 
 const getQueryName = query => {
-	const queryEntry =
-		Object.entries(queryConstants).find(([queryName, constantQuery]) => query === constantQuery) || [];
+	const queryEntry = Object.entries(queryConstants).find(([, constantQuery]) => query === constantQuery) || [];
 
 	return queryEntry[0] || 'Custom query';
 };

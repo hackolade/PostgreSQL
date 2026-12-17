@@ -95,14 +95,87 @@ it('comments out a deactivated index', () => {
 	expect(createIndex({ isActivated: false })).toBe('/*\nCREATE INDEX ix\n ON s.t USING BTREE (a) ;\n */\n');
 });
 
-it.fails('HCK-19196: keeps the columns next to an expression and wraps each expression', () => {
-	expect(createIndex({ indxExpression: [{ value: 'lower(email)' }] })).toMatch(
-		/USING BTREE \(a, \(lower\(email\)\)\)/u,
-	);
-	expect(createIndex({ columns: [], indxExpression: [{ value: 'a + b' }] })).toMatch(/USING BTREE \(\(a \+ b\)\)/u);
+it('keeps an index with deactivated columns active when it has an expression', () => {
+	const script = createIndex({
+		columns: [{ name: 'a', isActivated: false }],
+		indxExpression: [{ value: 'lower(email)' }],
+	});
+
+	expect(script).toMatch(/^CREATE INDEX ix/u);
+	expect(script).toContain('lower(email)');
 });
 
-it.fails('HCK-19200: writes the operator class and options of a pgvector index', () => {
+it('writes the columns before the expressions and wraps each expression', () => {
+	expect(createIndex({ indxExpression: [{ value: 'a + b' }, { value: 'email::text' }] })).toMatch(
+		/USING BTREE \(a, \(a \+ b\), \(email::text\)\)/u,
+	);
+	expect(
+		createIndex({
+			unique: true,
+			columns: [{ name: 'tenant_id', isActivated: true }],
+			indxExpression: [{ value: 'lower(email)' }],
+		}),
+	).toMatch(/USING BTREE \(tenant_id, lower\(email\)\)/u);
+});
+
+it('keeps the order of the expressions when there are no columns', () => {
+	expect(createIndex({ columns: [], indxExpression: [{ value: 'id' }, { value: 'lower(email)' }] })).toMatch(
+		/USING BTREE \(id, lower\(email\)\)/u,
+	);
+});
+
+it('keeps an expression that is already a valid index element', () => {
+	expect(
+		createIndex({
+			indxExpression: [
+				{ value: 'lower(email)' },
+				{ value: '(a + b) DESC NULLS LAST' },
+				{ value: 'lower(name) text_pattern_ops' },
+			],
+		}),
+	).toMatch(/USING BTREE \(a, lower\(email\), \(a \+ b\) DESC NULLS LAST, lower\(name\) text_pattern_ops\)/u);
+});
+
+it('keeps a reverse-engineered key with a quoted collation and a schema-qualified operator class', () => {
+	const key = 'lower(email) COLLATE pg_catalog."default" pg_catalog.text_ops ASC NULLS LAST';
+
+	expect(createIndex({ columns: [], indxExpression: [{ value: key }] })).toContain(`USING BTREE (${key})`);
+});
+
+it('reads parentheses inside strings and operator class parameters as part of the element', () => {
+	const replaced = "replace(phone, '('::text, ''::text) pg_catalog.text_ops ASC NULLS LAST";
+
+	expect(createIndex({ columns: [], indxExpression: [{ value: replaced }] })).toContain(`USING BTREE (${replaced})`);
+	expect(
+		createIndex({
+			index_method: 'gist',
+			columns: [],
+			indxExpression: [{ value: 'name gist_trgm_ops(siglen=32)' }],
+		}),
+	).toContain('USING GIST (name gist_trgm_ops(siglen=32))');
+});
+
+it('wraps boolean expressions that look like an index element', () => {
+	expect(
+		createIndex({
+			columns: [],
+			indxExpression: [{ value: 'NOT deleted' }, { value: 'NOT(deleted)' }, { value: 'deleted ISNULL' }],
+		}),
+	).toContain('USING BTREE ((NOT deleted), (NOT(deleted)), (deleted ISNULL))');
+});
+
+it('applies the pgvector distance to expressions without an operator class', () => {
+	expect(
+		createIndex({
+			index_method: 'hnsw',
+			vectorDistance: 'bit_hamming_ops',
+			columns: [],
+			indxExpression: [{ value: '(binary_quantize(embedding)::bit(3))' }, { value: 'embedding vector_l2_ops' }],
+		}),
+	).toContain('USING HNSW ((binary_quantize(embedding)::bit(3)) bit_hamming_ops, embedding vector_l2_ops)');
+});
+
+it('writes the operator class and options of a pgvector index', () => {
 	const script = normalize(
 		createIndex({
 			index_method: 'hnsw',
@@ -113,10 +186,20 @@ it.fails('HCK-19200: writes the operator class and options of a pgvector index',
 	);
 
 	expect(script).toMatch(/\(embedding vector_cosine_ops\)/u);
-	expect(script).toMatch(/WITH \(m ?= ?16, ef_construction ?= ?64\)/u);
+	expect(script).toMatch(/WITH \( ?m ?= ?16, ef_construction ?= ?64\)/u);
+	expect(
+		normalize(
+			createIndex({
+				index_method: 'ivfflat',
+				columns: [{ name: 'embedding', isActivated: true }],
+				vectorDistance: 'vector_l2_ops',
+				vectorIndexOptions: { lists: 100 },
+			}),
+		),
+	).toMatch(/USING IVFFLAT \(embedding vector_l2_ops\) WITH \( ?lists=100\)/u);
 });
 
-it.fails('HCK-19217: writes INCLUDE before NULLS NOT DISTINCT', () => {
+it('writes INCLUDE before NULLS NOT DISTINCT', () => {
 	expect(
 		normalize(
 			createIndex({

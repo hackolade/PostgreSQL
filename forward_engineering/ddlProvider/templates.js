@@ -86,7 +86,7 @@ module.exports = {
 
 	index:
 		'CREATE${unique} INDEX${concurrently}${ifNotExist} ${name}\n' +
-		' ON${only} ${tableName}${using}${keys}${nullsDistinct}${options};\n',
+		' ON${only} ${tableName}${using}${keys}${options};\n',
 
 	dropIndex: 'DROP INDEX IF EXISTS ${indexName};\n',
 
