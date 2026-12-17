@@ -1,13 +1,13 @@
 const _ = require('lodash');
-const { isVector } = require('../../../forward_engineering/ddlProvider/ddlHelpers/typeHelper');
+const { isVector, isInterval } = require('../../../forward_engineering/ddlProvider/ddlHelpers/typeHelper');
 
-const INTERVAL_FIELDS_UNIT = 0x10000;
-const INTERVAL_NO_PRECISION = 0xffff;
+const INTERVAL_PRECISION_MODULO = 65536;
+const UNSPECIFIED_INTERVAL_PRECISION = 65535;
 
 const decodeIntervalPrecision = typmod => {
-	const precision = typmod % INTERVAL_FIELDS_UNIT;
+	const precision = typmod % INTERVAL_PRECISION_MODULO;
 
-	return precision === INTERVAL_NO_PRECISION ? '' : precision;
+	return precision === UNSPECIFIED_INTERVAL_PRECISION ? '' : precision;
 };
 
 const columnPropertiesMapper = {
@@ -38,9 +38,9 @@ const columnPropertiesMapper = {
 			if (isVector(column.udt_name)) {
 				return true;
 			}
-			return column.data_type === 'interval' || canHaveTimePrecision(column.data_type);
+			return isInterval(column.data_type) || canHaveTimePrecision(column.data_type);
 		},
-		convert: (column, value) => (column.data_type === 'interval' ? decodeIntervalPrecision(value) : value),
+		convert: (column, value) => (isInterval(column.data_type) ? decodeIntervalPrecision(value) : value),
 	},
 	interval_type: {
 		keyword: 'intervalOptions',

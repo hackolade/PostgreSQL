@@ -2,7 +2,7 @@ const _ = require('lodash');
 const { commentIfDeactivated, wrapInQuotes, wrapComment } = require('../../utils/general');
 const assignTemplates = require('../../utils/assignTemplates');
 const templates = require('../templates');
-const { isVector, isString, isDateTime, isUUID, isInet } = require('./typeHelper');
+const { isVector, isInterval, isString, isDateTime, isUUID, isInet } = require('./typeHelper');
 
 const addLength = (type, length) => {
 	return `${type}(${length})`;
@@ -97,7 +97,7 @@ const decorateType = (type, columnDefinition) => {
 		type = addTypeModifier({ type: safeType, typeModifier, srid });
 	} else if (canHaveTimePrecision(type) && (_.isNumber(timePrecision) || timezone)) {
 		type = addWithTimezone(addPrecision(safeType, timePrecision), timezone);
-	} else if (type === 'interval') {
+	} else if (isInterval(type)) {
 		type = decorateInterval(safeType, intervalOptions, timePrecision);
 	} else if (isVector(type)) {
 		type = dimension ? decorateVector(subtype, dimension) : subtype;

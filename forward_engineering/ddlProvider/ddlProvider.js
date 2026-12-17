@@ -48,6 +48,7 @@ const {
 	replaceTypeByVersion,
 } = require('./ddlHelpers/columnDefinitionHelper');
 const { getTriggersScript, hydrateTriggers } = require('./ddlHelpers/triggerHelper');
+const { isInterval } = require('./ddlHelpers/typeHelper');
 const { getLocaleProperties } = require('./ddlHelpers/databaseHelper');
 const materializedViewHelper = require('./ddlHelpers/materializedViewHelper');
 
@@ -623,11 +624,11 @@ const ddlProvider = () => {
 				: '';
 			const timeTypes = ['time', 'timestamp'];
 			const timePrecision =
-				columnDefinition.type === 'interval' || timeTypes.includes(columnDefinition.type)
+				isInterval(columnDefinition.type) || timeTypes.includes(columnDefinition.type)
 					? jsonSchema.timePrecision
 					: '';
 			const timezone = _.includes(timeTypes, columnDefinition.type) ? jsonSchema.timezone : '';
-			const intervalOptions = columnDefinition.type === 'interval' ? jsonSchema.intervalOptions : '';
+			const intervalOptions = isInterval(columnDefinition.type) ? jsonSchema.intervalOptions : '';
 			const dbVersion = getDbVersion(schemaData.dbVersion);
 			const primaryKeyOptions = _.omit(
 				keyHelper.hydratePrimaryKeyOptions(
