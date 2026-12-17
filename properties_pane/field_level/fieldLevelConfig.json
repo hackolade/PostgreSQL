@@ -2072,35 +2072,11 @@ making sure that you maintain a proper JSON format.
 				"valueType": "string"
 			},
 			{
-				"propertyName": "Precision",
-				"propertyKeyword": "timePrecision",
-				"propertyType": "numeric",
-				"valueType": "number",
-				"propertyTooltip": "Setting for precision must be between 0 and 6",
-				"minValue": 0,
-				"maxValue": 6,
-				"step": 1,
-				"typeDecorator": true,
-				"dependency": {
-					"key": "mode",
-					"value": ["time", "timestamp", "interval"]
-				}
-			},
-			{
-				"propertyName": "Timezone",
-				"propertyKeyword": "timezone",
-				"propertyType": "select",
-				"options": ["", "WITH TIME ZONE", "WITHOUT TIME ZONE"],
-				"dependency": {
-					"key": "mode",
-					"value": ["time", "timestamp"]
-				}
-			},
-			{
 				"propertyName": "Interval options",
 				"propertyKeyword": "intervalOptions",
 				"propertyType": "select",
 				"options": [
+					"",
 					"YEAR",
 					"MONTH",
 					"DAY",
@@ -2120,6 +2096,62 @@ making sure that you maintain a proper JSON format.
 				"dependency": {
 					"key": "mode",
 					"value": "interval"
+				}
+			},
+			{
+				"propertyName": "Precision",
+				"propertyKeyword": "timePrecision",
+				"propertyType": "numeric",
+				"valueType": "number",
+				"propertyTooltip": "Setting for precision must be between 0 and 6",
+				"minValue": 0,
+				"maxValue": 6,
+				"step": 1,
+				"typeDecorator": true,
+				"dependency": {
+					"type": "and",
+					"values": [
+						{
+							"key": "mode",
+							"value": ["time", "timestamp", "interval"]
+						},
+						{
+							"type": "not",
+							"values": {
+								"type": "and",
+								"values": [
+									{
+										"key": "mode",
+										"value": "interval"
+									},
+									{
+										"key": "intervalOptions",
+										"value": [
+											"YEAR",
+											"MONTH",
+											"DAY",
+											"HOUR",
+											"MINUTE",
+											"YEAR TO MONTH",
+											"DAY TO HOUR",
+											"DAY TO MINUTE",
+											"HOUR TO MINUTE"
+										]
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"propertyName": "Timezone",
+				"propertyKeyword": "timezone",
+				"propertyType": "select",
+				"options": ["", "WITH TIME ZONE", "WITHOUT TIME ZONE"],
+				"dependency": {
+					"key": "mode",
+					"value": ["time", "timestamp"]
 				}
 			},
 			{

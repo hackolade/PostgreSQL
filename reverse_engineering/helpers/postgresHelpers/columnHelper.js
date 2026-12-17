@@ -1,5 +1,14 @@
 const _ = require('lodash');
-const { isVector } = require('../../../forward_engineering/ddlProvider/ddlHelpers/typeHelper');
+const { isVector, isInterval } = require('../../../forward_engineering/ddlProvider/ddlHelpers/typeHelper');
+
+const INTERVAL_PRECISION_MODULO = 65536;
+const UNSPECIFIED_INTERVAL_PRECISION = 65535;
+
+const decodeIntervalPrecision = typmod => {
+	const precision = typmod % INTERVAL_PRECISION_MODULO;
+
+	return precision === UNSPECIFIED_INTERVAL_PRECISION ? '' : precision;
+};
 
 const columnPropertiesMapper = {
 	column_default: 'default',
@@ -29,10 +38,14 @@ const columnPropertiesMapper = {
 			if (isVector(column.udt_name)) {
 				return true;
 			}
-			return canHaveTimePrecision(column.data_type);
+			return isInterval(column.data_type) || canHaveTimePrecision(column.data_type);
 		},
+		convert: (column, value) => (isInterval(column.data_type) ? decodeIntervalPrecision(value) : value),
 	},
-	interval_type: 'intervalOptions',
+	interval_type: {
+		keyword: 'intervalOptions',
+		convert: (column, value) => value?.replace(/\(\d+\)$/u, ''),
+	},
 	collation_name: 'collationRule',
 	column_name: 'name',
 	number_of_array_dimensions: 'numberOfArrayDimensions',
@@ -45,8 +58,12 @@ const columnPropertiesMapper = {
 const keysToExclude = ['numberOfArrayDimensions', 'udt_name'];
 
 const getColumnValue = (column, key, value) => {
-	if (columnPropertiesMapper[key]?.check) {
-		return columnPropertiesMapper[key].check(column, value) ? value : '';
+	const mapper = columnPropertiesMapper[key];
+	if (mapper?.check && !mapper.check(column, value)) {
+		return '';
+	}
+	if (mapper?.convert) {
+		return mapper.convert(column, value);
 	}
 
 	return _.get(columnPropertiesMapper, `${key}.values.${value}`, value);
@@ -103,7 +120,7 @@ const getArrayType = (userDefinedTypes, column) => {
 
 	return {
 		...typeData,
-		array_type: _.fill(Array(column.numberOfArrayDimensions), ''),
+		array_type: Array.from({ length: column.numberOfArrayDimensions }, () => ''),
 	};
 };
 
@@ -254,7 +271,7 @@ const setSubtypeFromSampledJsonValues = (columns, documents) => {
 const safeParse = json => {
 	try {
 		return JSON.parse(json);
-	} catch (error) {
+	} catch {
 		return {};
 	}
 };
