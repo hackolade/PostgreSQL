@@ -345,6 +345,14 @@
 	"postConvert": {
 		"modify": {
 			"field": [
+				[
+					"removeProperties",
+					{
+						"key": "mode",
+						"value": ["smallint", "integer", "bigint", "smallserial", "serial", "bigserial"]
+					},
+					["precision"]
+				],
 				{
 					"from": {
 						"type": "jsonObject"
