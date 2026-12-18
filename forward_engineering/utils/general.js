@@ -244,7 +244,7 @@ const getViewData = keys => {
 				return result;
 			}
 
-			const tableName = `${wrapInQuotes(key.dbName)}.${wrapInQuotes(key.tableName)}`;
+			const tableName = getNamePrefixedWithSchemaName(key.tableName, key.dbName);
 
 			if (!result.tables.includes(tableName)) {
 				result.tables.push(tableName);
@@ -400,7 +400,10 @@ const isViewActivated = (
 
 const getId = entity => entity.id || entity.role.id;
 
+const isMaterializedView = view => Boolean(view?.materialized);
+
 module.exports = {
+	isMaterializedView,
 	getDbName,
 	getDbData,
 	getEntityName,
