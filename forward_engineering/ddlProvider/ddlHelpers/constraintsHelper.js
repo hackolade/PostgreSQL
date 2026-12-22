@@ -1,5 +1,11 @@
 const _ = require('lodash');
-const { commentIfDeactivated, checkAllKeysDeactivated, getColumnsList, wrapInQuotes } = require('../../utils/general');
+const {
+	commentIfDeactivated,
+	checkAllKeysDeactivated,
+	getColumnsList,
+	getMultilineColumnsList,
+	wrapInQuotes,
+} = require('../../utils/general');
 const assignTemplates = require('../../utils/assignTemplates');
 const templates = require('../templates');
 
@@ -45,9 +51,19 @@ const foreignActiveKeysToString = keys => {
 	return keys.map(key => _.trim(key.name)).join(', ');
 };
 
+const getMultilineForeignKeys = ({ keys, areKeysActivated }) => {
+	return getMultilineColumnsList({
+		columns: keys,
+		isAllColumnsDeactivated: !areKeysActivated,
+		isParentActivated: true,
+		mapColumn: ({ name }) => wrapInQuotes(_.trim(name)),
+	});
+};
+
 /**
  * @param templates {Object}
  * @param isParentActivated {boolean}
+ * @param options {{ isMultiline?: boolean }}
  * @return {(
  *     keyData: {
  *         name: string,
@@ -68,37 +84,42 @@ const foreignActiveKeysToString = keys => {
  *     isActivated: boolean,
  * }}
  * */
-const createKeyConstraint = (templates, isParentActivated) => keyData => {
-	const constraintName = wrapInQuotes(_.trim(keyData.name));
-	const isAllColumnsDeactivated = checkAllKeysDeactivated(keyData.columns || []);
-	const columns = !_.isEmpty(keyData.columns)
-		? getColumnsList(keyData.columns, isAllColumnsDeactivated, isParentActivated)
-		: '';
-	const includeNonKey = keyData.include.length
-		? ` INCLUDE${getColumnsList(keyData.include, isAllColumnsDeactivated, isParentActivated)}`
-		: '';
-	const storageParameters = keyData.storageParameters ? ` WITH (${keyData.storageParameters})` : '';
-	const tablespace = keyData.tablespace ? ` USING INDEX TABLESPACE ${wrapInQuotes(keyData.tablespace)}` : '';
-	const deferrable = keyData?.deferrable ? ` ${keyData.deferrable}` : '';
-	const deferrableConstraintCheckTime =
-		keyData?.deferrable === 'DEFERRABLE' && keyData?.deferrableConstraintCheckTime
-			? ` ${keyData?.deferrableConstraintCheckTime}`
+const createKeyConstraint =
+	(templates, isParentActivated, { isMultiline = false } = {}) =>
+	keyData => {
+		const separator = isMultiline ? '\n\t' : ' ';
+		const constraintName = wrapInQuotes(_.trim(keyData.name));
+		const isAllColumnsDeactivated = checkAllKeysDeactivated(keyData.columns || []);
+		const getColumns = columns =>
+			isMultiline
+				? getMultilineColumnsList({ columns, isAllColumnsDeactivated, isParentActivated })
+				: getColumnsList(columns, isAllColumnsDeactivated, isParentActivated);
+		const columns = !_.isEmpty(keyData.columns) ? getColumns(keyData.columns) : '';
+		const includeNonKey = keyData.include.length ? `${separator}INCLUDE${getColumns(keyData.include)}` : '';
+		const storageParameters = keyData.storageParameters ? `${separator}WITH (${keyData.storageParameters})` : '';
+		const tablespace = keyData.tablespace
+			? `${separator}USING INDEX TABLESPACE ${wrapInQuotes(keyData.tablespace)}`
 			: '';
+		const deferrable = keyData?.deferrable ? `${separator}${keyData.deferrable}` : '';
+		const deferrableConstraintCheckTime =
+			keyData?.deferrable === 'DEFERRABLE' && keyData?.deferrableConstraintCheckTime
+				? ` ${keyData?.deferrableConstraintCheckTime}`
+				: '';
 
-	return {
-		statement: assignTemplates(templates.createKeyConstraint, {
-			constraintName: keyData.name ? `CONSTRAINT ${constraintName} ` : '',
-			keyType: keyData.keyType,
-			columns,
-			includeNonKey,
-			storageParameters,
-			tablespace,
-			deferrable,
-			deferrableConstraintCheckTime,
-		}),
-		isActivated: !isAllColumnsDeactivated && isParentActivated,
+		return {
+			statement: assignTemplates(templates.createKeyConstraint, {
+				constraintName: keyData.name ? `CONSTRAINT ${constraintName}${separator}` : '',
+				keyType: keyData.keyType,
+				columns,
+				includeNonKey,
+				storageParameters,
+				tablespace,
+				deferrable,
+				deferrableConstraintCheckTime,
+			}),
+			isActivated: !isAllColumnsDeactivated && isParentActivated,
+		};
 	};
-};
 
 /**
  * Cleans the check constraint expression by removing surrounding parentheses and trimming whitespace.
@@ -147,7 +168,7 @@ const createInlineCheckConstraint = checkConstraint => {
  * }}
  * */
 const alterKeyConstraint = (tableName, isParentActivated, keyData) => {
-	const constraintStatementDto = createKeyConstraint(templates, isParentActivated)(keyData);
+	const constraintStatementDto = createKeyConstraint(templates, isParentActivated, { isMultiline: true })(keyData);
 	return {
 		statement: assignTemplates(templates.addPkConstraint, {
 			constraintStatement: constraintStatementDto.statement.trim(),
@@ -215,6 +236,7 @@ module.exports = {
 	generateConstraintsString,
 	foreignKeysToString,
 	foreignActiveKeysToString,
+	getMultilineForeignKeys,
 	createKeyConstraint,
 	alterKeyConstraint,
 	dropKeyConstraint,
