@@ -39,11 +39,9 @@ const getCheckOption = ({ viewData, isRecursive }) => {
 
 	if (viewData.withCheckOption) {
 		const scope = viewData.checkTestingScope || viewOption?.toUpperCase();
+		const checkOptionClause = scope ? `\n\tWITH ${scope} CHECK OPTION` : '\n\tWITH CHECK OPTION';
 
-		return {
-			checkOptionParameter: '',
-			checkOptionClause: `\n\tWITH ${scope ? `${scope} ` : ''}CHECK OPTION`,
-		};
+		return { checkOptionParameter: '', checkOptionClause };
 	}
 
 	return { checkOptionParameter: viewOption ? `check_option=${viewOption}` : '', checkOptionClause: '' };
