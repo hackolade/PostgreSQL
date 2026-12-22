@@ -2,7 +2,6 @@ const _ = require('lodash');
 const defaultTypes = require('../configs/defaultTypes');
 const descriptors = require('../configs/descriptors');
 const templates = require('./templates');
-const { Sequence } = require('../types/schemaSequenceTypes');
 const { joinActivatedAndDeactivatedStatements } = require('../utils/joinActivatedAndDeactivatedStatements');
 const {
 	tab,
@@ -29,7 +28,6 @@ const {
 	getConstraintsWarnings,
 	additionalPropertiesForForeignKey,
 	cleanCheckConstraint,
-	createInlineCheckConstraint,
 } = require('./ddlHelpers/constraintsHelper');
 const keyHelper = require('./ddlHelpers/keyHelper');
 const { getFunctionsScript } = require('./ddlHelpers/functionHelper');
@@ -50,11 +48,22 @@ const {
 	replaceTypeByVersion,
 } = require('./ddlHelpers/columnDefinitionHelper');
 const { getTriggersScript, hydrateTriggers } = require('./ddlHelpers/triggerHelper');
+const { isInterval } = require('./ddlHelpers/typeHelper');
 const { getLocaleProperties } = require('./ddlHelpers/databaseHelper');
 const materializedViewHelper = require('./ddlHelpers/materializedViewHelper');
 const { getRecursiveClause } = require('./ddlHelpers/viewHelper');
 
-module.exports = (baseProvider, options, app) => {
+const getCheckOption = viewData => {
+	if (viewData.withCheckOption && viewData.checkTestingScope) {
+		return `\n\tWITH ${viewData.checkTestingScope} CHECK OPTION`;
+	}
+	if (viewData.withCheckOption) {
+		return '\n\tWITH CHECK OPTION';
+	}
+	return '';
+};
+
+const ddlProvider = () => {
 	return {
 		createDatabase(modelData) {
 			if (!modelData.databaseName) {
@@ -74,7 +83,7 @@ module.exports = (baseProvider, options, app) => {
 			});
 		},
 
-		createSchema({ schemaName, ifNotExist, comments, udfs, procedures, sequences, isActivated = true }) {
+		createSchema({ schemaName, ifNotExist, comments, udfs, procedures, isActivated = true }) {
 			const comment = assignTemplates(templates.comment, {
 				object: 'SCHEMA',
 				objectName: wrapInQuotes(schemaName),
@@ -92,7 +101,7 @@ module.exports = (baseProvider, options, app) => {
 
 			const statement = _.chain([schemaStatement, createFunctionStatement, createProceduresStatement])
 				.compact()
-				.map(_.trim)
+				.map(script => script.trim())
 				.join('\n\n')
 				.trim()
 				.value();
@@ -152,7 +161,7 @@ module.exports = (baseProvider, options, app) => {
 
 			const dividedForeignKeys = divideIntoActivatedAndDeactivated(foreignKeyConstraints, key => key.statement);
 			const shouldAddCommaPrefixToForeignKeysConstraints =
-				!doKeyConstraintsHaveWarnings || checkConstraints.length !== 0;
+				!doKeyConstraintsHaveWarnings || checkConstraints.length > 0;
 			const foreignKeyConstraintsString = generateConstraintsString({
 				dividedConstraints: dividedForeignKeys,
 				isParentActivated: isActivated,
@@ -166,8 +175,8 @@ module.exports = (baseProvider, options, app) => {
 				partitionOf && !keyConstraintsString
 					? '\n\t'
 					: `${addCommaPrefix('\n\t', !doKeyConstraintsHaveWarnings)}`;
-			const checkConstraintsValue = !_.isEmpty(checkConstraints)
-				? wrap(_.join(checkConstraints, ',\n\t'), checkConstraintPrefix, '')
+			const checkConstraintsValue = checkConstraints?.length
+				? wrap(checkConstraints.join(',\n\t'), checkConstraintPrefix, '')
 				: '';
 
 			const isEmptyPartitionBody =
@@ -180,7 +189,7 @@ module.exports = (baseProvider, options, app) => {
 				temporary: getTableTemporaryValue(temporary, unlogged),
 				ifNotExist: ifNotExistStr,
 				name: tableName,
-				columnDefinitions: !partitionOf ? '\t' + columnStatements : '',
+				columnDefinitions: partitionOf ? '' : '\t' + columnStatements,
 				keyConstraints: keyConstraintsValue,
 				checkConstraints: checkConstraintsValue,
 				foreignKeyConstraints: foreignKeyConstraintsString,
@@ -208,7 +217,10 @@ module.exports = (baseProvider, options, app) => {
 			});
 
 			return commentIfDeactivated(
-				[tableStatement, createTriggerStatements].map(_.trim).join('\n\n').trim() + '\n',
+				[tableStatement, createTriggerStatements]
+					.map(statement => statement.trim())
+					.join('\n\n')
+					.trim() + '\n',
 				{
 					isActivated,
 				},
@@ -226,9 +238,10 @@ module.exports = (baseProvider, options, app) => {
 				: '';
 			const collation = columnDefinition.collationRule ? ` COLLATE "${columnDefinition.collationRule}"` : '';
 			const isArrayType = Array.isArray(columnDefinition.array_type) && columnDefinition.array_type.length > 0;
-			const defaultValue = !_.isUndefined(columnDefinition.default)
-				? ' DEFAULT ' + decorateDefault(type, columnDefinition.default, isArrayType)
-				: '';
+			const defaultValue =
+				columnDefinition.default === undefined
+					? ''
+					: ' DEFAULT ' + decorateDefault(type, columnDefinition.default, isArrayType);
 
 			const checkConstraintData = _.first(columnDefinition.checkConstraint);
 			const checkConstraint = checkConstraintData?.expression
@@ -347,7 +360,6 @@ module.exports = (baseProvider, options, app) => {
 				primaryKey,
 				primaryTableActivated,
 				foreignTableActivated,
-				foreignSchemaName,
 				primarySchemaName,
 				customProperties,
 				isActivated,
@@ -488,12 +500,13 @@ module.exports = (baseProvider, options, app) => {
 
 			if (!deactivatedWholeStatement) {
 				const dividedColumns = divideIntoActivatedAndDeactivated(columns, column => column.statement);
-				const deactivatedColumnsString = dividedColumns.deactivatedItems.length
-					? commentIfDeactivated(dividedColumns.deactivatedItems.join(',\n\t\t'), {
-							isActivated: false,
-							isPartOfLine: true,
-						})
-					: '';
+				const deactivatedColumnsString =
+					dividedColumns.deactivatedItems.length > 0
+						? commentIfDeactivated(dividedColumns.deactivatedItems.join(',\n\t\t'), {
+								isActivated: false,
+								isPartOfLine: true,
+							})
+						: '';
 				columnsAsString = dividedColumns.activatedItems.join(',\n\t\t') + deactivatedColumnsString;
 			}
 
@@ -519,16 +532,6 @@ module.exports = (baseProvider, options, app) => {
 				check_option || security_barrier || security_invoker
 					? `\n\tWITH (${_.compact([check_option, security_barrier, security_invoker]).join(',')})`
 					: '';
-
-			const getCheckOption = viewData => {
-				if (viewData.withCheckOption && viewData.checkTestingScope) {
-					return `\n\tWITH ${viewData.checkTestingScope} CHECK OPTION`;
-				} else if (viewData.withCheckOption) {
-					return '\n\tWITH CHECK OPTION';
-				} else {
-					return '';
-				}
-			};
 
 			if (viewData.materialized) {
 				const createViewScript = commentIfDeactivated(
@@ -567,7 +570,10 @@ module.exports = (baseProvider, options, app) => {
 			});
 
 			return commentIfDeactivated(
-				[createViewScript, createTriggersStatements].map(_.trim).join('\n\n').trim() + '\n',
+				[createViewScript, createTriggersStatements]
+					.map(statement => statement.trim())
+					.join('\n\n')
+					.trim() + '\n',
 				{
 					isActivated: !deactivatedWholeStatement,
 				},
@@ -635,9 +641,12 @@ module.exports = (baseProvider, options, app) => {
 				? jsonSchema.collationRule
 				: '';
 			const timeTypes = ['time', 'timestamp'];
-			const timePrecision = _.includes(timeTypes, columnDefinition.type) ? jsonSchema.timePrecision : '';
+			const timePrecision =
+				isInterval(columnDefinition.type) || timeTypes.includes(columnDefinition.type)
+					? jsonSchema.timePrecision
+					: '';
 			const timezone = _.includes(timeTypes, columnDefinition.type) ? jsonSchema.timezone : '';
-			const intervalOptions = columnDefinition.type === 'interval' ? jsonSchema.intervalOptions : '';
+			const intervalOptions = isInterval(columnDefinition.type) ? jsonSchema.intervalOptions : '';
 			const dbVersion = getDbVersion(schemaData.dbVersion);
 			const primaryKeyOptions = _.omit(
 				keyHelper.hydratePrimaryKeyOptions(
@@ -713,7 +722,7 @@ module.exports = (baseProvider, options, app) => {
 			return { ...indexData, schemaName: schemaData.schemaName };
 		},
 
-		hydrateViewIndex(indexData) {
+		hydrateViewIndex(_indexData) {
 			return {};
 		},
 
@@ -818,7 +827,7 @@ module.exports = (baseProvider, options, app) => {
 			};
 		},
 
-		commentIfDeactivated(statement, data, isPartOfLine) {
+		commentIfDeactivated(statement, _data, _isPartOfLine) {
 			return statement;
 		},
 
@@ -996,3 +1005,5 @@ module.exports = (baseProvider, options, app) => {
 		},
 	};
 };
+
+module.exports = ddlProvider;
