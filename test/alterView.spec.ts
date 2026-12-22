@@ -53,3 +53,27 @@ it('HCK-19171: drops the comment of a materialized view with COMMENT ON MATERIAL
 
 	expect(restViewScripts.map(dto => dto.script)).toEqual(['COMMENT ON MATERIALIZED VIEW s.mv_sales2 IS NULL;']);
 });
+
+it('renames a view with ALTER VIEW', () => {
+	const { renameViewScripts } = getModifyViewScriptDtos(
+		view({ name: 'v_new', compMod: { keyspaceName: 's', name: { old: 'v_old', new: 'v_new' } } }),
+	);
+
+	expect(renameViewScripts.map(dto => dto.script)).toEqual(['ALTER VIEW IF EXISTS s.v_old RENAME TO v_new;']);
+});
+
+it('comments a view with COMMENT ON VIEW', () => {
+	const { restViewScripts } = getModifyViewScriptDtos(
+		view({ name: 'v', role: { compMod: { keyspaceName: 's', description: { old: 'a', new: 'Sales' } } } }),
+	);
+
+	expect(restViewScripts.map(dto => dto.script)).toEqual(["COMMENT ON VIEW s.v IS 'Sales';"]);
+});
+
+it('drops the comment of a view with COMMENT ON VIEW', () => {
+	const { restViewScripts } = getModifyViewScriptDtos(
+		view({ name: 'v', role: { compMod: { keyspaceName: 's', description: { old: 'Sales', new: '' } } } }),
+	);
+
+	expect(restViewScripts.map(dto => dto.script)).toEqual(['COMMENT ON VIEW s.v IS NULL;']);
+});
