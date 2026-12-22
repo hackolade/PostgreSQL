@@ -400,7 +400,11 @@ const isViewActivated = (
 
 const getId = entity => entity.id || entity.role.id;
 
-const isMaterializedView = view => Boolean(view?.materialized);
+const isMaterializedView = view => {
+	const change = view.compMod?.materialized;
+
+	return Boolean(change ? change.old : view.materialized);
+};
 
 module.exports = {
 	isMaterializedView,

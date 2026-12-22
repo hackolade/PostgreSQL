@@ -51,17 +51,7 @@ const { getTriggersScript, hydrateTriggers } = require('./ddlHelpers/triggerHelp
 const { isInterval } = require('./ddlHelpers/typeHelper');
 const { getLocaleProperties } = require('./ddlHelpers/databaseHelper');
 const materializedViewHelper = require('./ddlHelpers/materializedViewHelper');
-const { getRecursiveClause } = require('./ddlHelpers/viewHelper');
-
-const getCheckOption = viewData => {
-	if (viewData.withCheckOption && viewData.checkTestingScope) {
-		return `\n\tWITH ${viewData.checkTestingScope} CHECK OPTION`;
-	}
-	if (viewData.withCheckOption) {
-		return '\n\tWITH CHECK OPTION';
-	}
-	return '';
-};
+const { getCheckOption, getRecursiveClause } = require('./ddlHelpers/viewHelper');
 
 const ddlProvider = () => {
 	return {
@@ -518,10 +508,10 @@ const ddlProvider = () => {
 					});
 
 			const recursiveClause = getRecursiveClause({ viewData, isActivated });
-			const check_option =
-				viewData.viewOptions?.check_option && !viewData.withCheckOption && !recursiveClause.recursive
-					? `check_option=${viewData.viewOptions?.check_option}`
-					: '';
+			const { checkOptionParameter, checkOptionClause } = getCheckOption({
+				viewData,
+				isRecursive: Boolean(recursiveClause.recursive),
+			});
 			const security_barrier = viewData.viewOptions?.security_barrier ? `security_barrier` : '';
 			const dbVersionWhereSecurityInvokerAppeared = 15;
 			const security_invoker =
@@ -530,8 +520,8 @@ const ddlProvider = () => {
 					? 'security_invoker'
 					: '';
 			const withOptions =
-				check_option || security_barrier || security_invoker
-					? `\n\tWITH (${_.compact([check_option, security_barrier, security_invoker]).join(',')})`
+				checkOptionParameter || security_barrier || security_invoker
+					? `\n\tWITH (${_.compact([checkOptionParameter, security_barrier, security_invoker]).join(',')})`
 					: '';
 
 			if (viewData.materialized) {
@@ -555,11 +545,7 @@ const ddlProvider = () => {
 				orReplace: viewData.orReplace ? ' OR REPLACE' : '',
 				temporary: viewData.temporary ? ' TEMPORARY' : '',
 				...recursiveClause,
-				checkOption: getCheckOption({
-					...viewData,
-					withCheckOption: viewData.withCheckOption && !recursiveClause.recursive,
-					checkTestingScope: viewData.checkTestingScope || _.toUpper(viewData.viewOptions?.check_option),
-				}),
+				checkOption: checkOptionClause,
 				comment: viewData.comment ? comment : '',
 				withOptions,
 				selectStatement,

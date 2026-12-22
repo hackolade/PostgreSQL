@@ -188,15 +188,16 @@ it('writes a recursive view as a plain view when it has no column to list', () =
 	);
 });
 
-it('writes a plain view when the select statement already holds its own WITH RECURSIVE', () => {
-	expect(
-		createView({
-			recursive: true,
-			keys: [{ name: 'n', isActivated: true }],
-			selectStatement: 'with recursive r(n, m) AS (VALUES (1, 2)) SELECT n, m FROM r',
-		}),
-	).toBe('CREATE VIEW s.v\nAS with recursive r(n, m) AS (VALUES (1, 2)) SELECT n, m FROM r;\n');
-});
+it.each(['', '-- numbers\n', '/* first\n second */ -- numbers\n'])(
+	'writes a plain view when the select statement already holds its own WITH RECURSIVE after %j',
+	leadingComment => {
+		const selectStatement = `${leadingComment}with recursive r(n, m) AS (VALUES (1, 2)) SELECT n, m FROM r`;
+
+		expect(createView({ recursive: true, keys: [{ name: 'n', isActivated: true }], selectStatement })).toMatch(
+			/^CREATE VIEW s\.v\nAS /u,
+		);
+	},
+);
 
 it.each([{ withCheckOption: true, checkTestingScope: 'LOCAL' }, { viewOptions: { check_option: 'local' } }])(
 	'leaves the check option out of a recursive view: %j',

@@ -5,7 +5,8 @@ const { wrapInQuotes } = require('../../utils/general');
  * @returns {{ recursive: string, columnList: string }}
  */
 const getRecursiveClause = ({ viewData, isActivated }) => {
-	const hasOwnRecursiveQuery = /^\s*WITH\s+RECURSIVE\b/iu.test(viewData.selectStatement ?? '');
+	const selectWithoutComments = (viewData.selectStatement ?? '').replace(/\/\*[\s\S]*?\*\/|--.*/gu, '');
+	const hasOwnRecursiveQuery = /^\s*WITH\s+RECURSIVE\b/iu.test(selectWithoutComments);
 
 	if (!viewData.recursive || hasOwnRecursiveQuery) {
 		return { recursive: '', columnList: '' };
@@ -25,6 +26,30 @@ const getRecursiveClause = ({ viewData, isActivated }) => {
 	return { recursive: ' RECURSIVE', columnList: ` (${columnNames.join(', ')})` };
 };
 
+/**
+ * @param {{ viewData: Record<string, any>, isRecursive: boolean }}
+ * @returns {{ checkOptionParameter: string, checkOptionClause: string }}
+ */
+const getCheckOption = ({ viewData, isRecursive }) => {
+	const viewOption = viewData.viewOptions?.check_option;
+
+	if (isRecursive) {
+		return { checkOptionParameter: '', checkOptionClause: '' };
+	}
+
+	if (viewData.withCheckOption) {
+		const scope = viewData.checkTestingScope || viewOption?.toUpperCase();
+
+		return {
+			checkOptionParameter: '',
+			checkOptionClause: `\n\tWITH ${scope ? `${scope} ` : ''}CHECK OPTION`,
+		};
+	}
+
+	return { checkOptionParameter: viewOption ? `check_option=${viewOption}` : '', checkOptionClause: '' };
+};
+
 module.exports = {
+	getCheckOption,
 	getRecursiveClause,
 };

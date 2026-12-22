@@ -77,3 +77,23 @@ it('drops the comment of a view with COMMENT ON VIEW', () => {
 
 	expect(restViewScripts.map(dto => dto.script)).toEqual(['COMMENT ON VIEW s.v IS NULL;']);
 });
+
+it.each([
+	{ materialized: true, change: { old: undefined, new: true }, kind: 'VIEW' },
+	{ materialized: false, change: { old: true, new: false }, kind: 'MATERIALIZED VIEW' },
+])('alters the kind of view that the database still holds: $kind', ({ materialized, change, kind }) => {
+	const compMod = {
+		keyspaceName: 's',
+		materialized: change,
+		name: { old: 'v_old', new: 'v' },
+		description: { old: 'a', new: 'Sales' },
+	};
+	const { renameViewScripts, restViewScripts } = getModifyViewScriptDtos(
+		view({ name: 'v', materialized, compMod, role: { compMod } }),
+	);
+
+	expect([...renameViewScripts, ...restViewScripts].map(dto => dto.script)).toEqual([
+		`ALTER ${kind} IF EXISTS s.v_old RENAME TO v;`,
+		`COMMENT ON ${kind} s.v IS 'Sales';`,
+	]);
+});
