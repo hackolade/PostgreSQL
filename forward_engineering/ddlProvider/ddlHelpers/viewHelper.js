@@ -5,7 +5,9 @@ const { wrapInQuotes } = require('../../utils/general');
  * @returns {{ recursive: string, columnList: string }}
  */
 const getRecursiveClause = ({ viewData, isActivated }) => {
-	if (!viewData.recursive) {
+	const hasOwnRecursiveQuery = /^\s*WITH\s+RECURSIVE\b/iu.test(viewData.selectStatement ?? '');
+
+	if (!viewData.recursive || hasOwnRecursiveQuery) {
 		return { recursive: '', columnList: '' };
 	}
 

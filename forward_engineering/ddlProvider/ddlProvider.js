@@ -517,8 +517,9 @@ const ddlProvider = () => {
 						keys: columnsAsString,
 					});
 
+			const recursiveClause = getRecursiveClause({ viewData, isActivated });
 			const check_option =
-				viewData.viewOptions?.check_option && !viewData.withCheckOption
+				viewData.viewOptions?.check_option && !viewData.withCheckOption && !recursiveClause.recursive
 					? `check_option=${viewData.viewOptions?.check_option}`
 					: '';
 			const security_barrier = viewData.viewOptions?.security_barrier ? `security_barrier` : '';
@@ -553,9 +554,10 @@ const ddlProvider = () => {
 				name: viewName,
 				orReplace: viewData.orReplace ? ' OR REPLACE' : '',
 				temporary: viewData.temporary ? ' TEMPORARY' : '',
-				...getRecursiveClause({ viewData, isActivated }),
+				...recursiveClause,
 				checkOption: getCheckOption({
 					...viewData,
+					withCheckOption: viewData.withCheckOption && !recursiveClause.recursive,
 					checkTestingScope: viewData.checkTestingScope || _.toUpper(viewData.viewOptions?.check_option),
 				}),
 				comment: viewData.comment ? comment : '',

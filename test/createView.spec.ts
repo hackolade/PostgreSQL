@@ -188,6 +188,30 @@ it('writes a recursive view as a plain view when it has no column to list', () =
 	);
 });
 
+it('writes a plain view when the select statement already holds its own WITH RECURSIVE', () => {
+	expect(
+		createView({
+			recursive: true,
+			keys: [{ name: 'n', isActivated: true }],
+			selectStatement: 'with recursive r(n, m) AS (VALUES (1, 2)) SELECT n, m FROM r',
+		}),
+	).toBe('CREATE VIEW s.v\nAS with recursive r(n, m) AS (VALUES (1, 2)) SELECT n, m FROM r;\n');
+});
+
+it.each([{ withCheckOption: true, checkTestingScope: 'LOCAL' }, { viewOptions: { check_option: 'local' } }])(
+	'leaves the check option out of a recursive view: %j',
+	properties => {
+		expect(
+			createView({
+				recursive: true,
+				keys: [{ name: 'n', isActivated: true }],
+				selectStatement: 'VALUES (1)',
+				...properties,
+			}),
+		).toBe('CREATE RECURSIVE VIEW s.v (n)\nAS VALUES (1);\n');
+	},
+);
+
 it('HCK-19339: leaves out a view without columns or select statement', () => {
 	expect(createView({ selectStatement: '' })).toBe('');
 });
