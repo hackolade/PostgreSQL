@@ -1,7 +1,7 @@
 const _ = require('lodash');
 const { AlterCollectionColumnKeyOptionDto } = require('../../types/AlterCollectionDto');
 
-const DEFAULT_VALUES = ['NULLS DISTINCT', 'INITIALLY IMMEDIATE'];
+const DEFAULT_VALUES = new Set(['NULLS DISTINCT', 'INITIALLY IMMEDIATE']);
 
 /**
  * @param {Object} options
@@ -10,10 +10,7 @@ const DEFAULT_VALUES = ['NULLS DISTINCT', 'INITIALLY IMMEDIATE'];
 const getComparableOptions = options => {
 	const deferrableOptions = ['deferrable', 'deferrableConstraintCheckTime'];
 	const usedOptions = options.deferrable === 'DEFERRABLE' ? options : _.omit(options, deferrableOptions);
-	const definedOptions = _.omitBy(
-		usedOptions,
-		value => !value || DEFAULT_VALUES.includes(value) || _.isEqual(value, []),
-	);
+	const definedOptions = _.omitBy(usedOptions, value => !value || DEFAULT_VALUES.has(value) || _.isEqual(value, []));
 
 	return _.mapValues(definedOptions, value => (Array.isArray(value) ? _.map(value, 'keyId') : value));
 };
