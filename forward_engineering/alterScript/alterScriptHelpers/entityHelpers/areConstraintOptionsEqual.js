@@ -6,7 +6,9 @@ const { AlterCollectionColumnKeyOptionDto } = require('../../types/AlterCollecti
  * @returns {Object}
  */
 const getComparableOptions = options => {
-	const definedOptions = _.omitBy(options, value => !value || _.isEqual(value, []));
+	const deferrableOptions = ['deferrable', 'deferrableConstraintCheckTime'];
+	const usedOptions = options.deferrable === 'DEFERRABLE' ? options : _.omit(options, deferrableOptions);
+	const definedOptions = _.omitBy(usedOptions, value => !value || _.isEqual(value, []));
 
 	return _.mapValues(definedOptions, value => (Array.isArray(value) ? _.map(value, 'keyId') : value));
 };

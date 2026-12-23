@@ -35,13 +35,13 @@ const getComparedColumns = collection => {
  * @return {Map<string, string>}
  * */
 const getNewIdsByOldIds = collection => {
-	const { oldColumns, newColumns } = getComparedColumns(collection);
-	const newIds = new Set(Object.values(newColumns).map(({ GUID }) => GUID));
-	const areIdsComparable = Object.values(oldColumns).some(({ GUID }) => newIds.has(GUID));
+	const { oldIdToNameHashTable, newIdToNameHashTable } = collection.role?.compMod || {};
+	const areModelsComparedByName = Boolean(oldIdToNameHashTable || newIdToNameHashTable);
 
-	if (areIdsComparable) {
+	if (!areModelsComparedByName) {
 		return new Map();
 	}
+	const { oldColumns, newColumns } = getComparedColumns(collection);
 	const newNamesByOldNames = Object.fromEntries(
 		_.map(collection.properties, ({ compMod }) => [compMod?.oldField?.name, compMod?.newField?.name]),
 	);
@@ -56,8 +56,8 @@ const getNewIdsByOldIds = collection => {
 };
 
 /**
- * The two compared models can have different ids for the same column. The returned collection only has the new ones.
- * When the models share ids, a column can have the name of a deleted one, so only the ids tell them apart.
+ * Models that are compared by name can have different ids for the same column. The returned collection only has the
+ * new ones. Studio only adds the id tables in this case.
  *
  * @param {AlterCollectionDto} collection
  * @return {AlterCollectionDto}

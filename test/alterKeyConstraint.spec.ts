@@ -41,6 +41,7 @@ describe('ALTER script of the keys of columns with a technical name', () => {
 					newColumns: {},
 					compMod: {
 						newProperties,
+						newIdToNameHashTable: { 11: 'customer_id', 12: 'region_code' },
 						primaryKey: { old: getKeys(['1', '2']), new: getKeys(['11', '12'], newOptions) },
 					},
 				}),
@@ -236,6 +237,13 @@ describe('ALTER script of the unique constraints of a column', () => {
 		]);
 	});
 
+	it.each([
+		{ deferrable: 'NOT DEFERRABLE' },
+		{ deferrable: '', deferrableConstraintCheckTime: 'INITIALLY DEFERRED' },
+	])('keeps the one that is not deferrable: %o', options => {
+		expect(getColumnStatements(getColumn({ ...first, ...options }), getColumn(first))).toEqual([]);
+	});
+
 	it('keeps the one without a name when its options are missing', () => {
 		expect(getColumnStatements({ GUID: '1', unique: true }, getColumn({}))).toEqual([]);
 	});
@@ -302,6 +310,43 @@ describe('ALTER script when a renamed column takes the name of a deleted column'
 	});
 });
 
+describe('ALTER script of a key on a column that has another id', () => {
+	const getCommentStatements = compMod =>
+		getStatements(
+			getModifyUniqueKeyConstraintsScriptDtos({
+				collection: getCollection({
+					oldColumns: { a: { GUID: '1' }, b: { GUID: '2' } },
+					newColumns: {},
+					compMod: {
+						newProperties: [
+							{ id: '11', name: 'a' },
+							{ id: '2', name: 'b' },
+						],
+						uniqueKey: {
+							old: [{ constraintName: 'k', compositeUniqueKey: [{ keyId: '1' }] }],
+							new: [{ constraintName: 'k', compositeUniqueKey: [{ keyId: '11' }], indexComment: 'New' }],
+						},
+						...compMod,
+					},
+				}),
+				dbVersion: 'v17.x',
+			}),
+		);
+
+	it('only changes the comment when the models are compared by name', () => {
+		expect(getCommentStatements({ newIdToNameHashTable: { 11: 'a', 2: 'b' } })).toEqual([
+			"COMMENT ON CONSTRAINT k ON s.t IS 'New';",
+		]);
+	});
+
+	it('recreates the key when the models are compared by id', () => {
+		const statements = getCommentStatements({ newProperties: [{ id: '11', name: 'a' }] });
+
+		expect(statements[0]).toBe('ALTER TABLE IF EXISTS s.t DROP CONSTRAINT IF EXISTS k;');
+		expect(statements[1]).toContain('ADD CONSTRAINT k UNIQUE ( a )');
+	});
+});
+
 describe('ALTER script of a model that still has the index of a key', () => {
 	const oldIndexes = ['pk', 'uq', 'ix'].map(indxName => ({ id: indxName, indxName, isActivated: true }));
 
@@ -336,6 +381,7 @@ describe('ALTER script of a model that still has the index of a key', () => {
 					newColumns: {},
 					compMod: {
 						newProperties: [{ id: '11', name: 'Business A', code: 'a' }],
+						newIdToNameHashTable: { 11: 'a' },
 						Indxs: { old: [...oldIndexes.slice(0, 1), getIndex('1')], new: [newIndex] },
 						primaryKey: { old: [{ constraintName: 'pk' }] },
 					},

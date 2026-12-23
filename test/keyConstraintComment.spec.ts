@@ -202,6 +202,7 @@ describe.each(KEY_TYPES)('comment of a $type', ({ flag, entityKeyword, optionsKe
 							{ id: '11', name: 'a' },
 							{ id: '12', name: newName },
 						],
+						newIdToNameHashTable: { 11: 'a', 12: newName },
 					},
 				},
 			};
