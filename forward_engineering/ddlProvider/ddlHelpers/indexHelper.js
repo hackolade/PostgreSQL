@@ -2,7 +2,7 @@ const _ = require('lodash');
 const {
 	wrapInQuotes,
 	checkAllKeysDeactivated,
-	getColumnsList,
+	getMultilineColumnsList,
 	getNamePrefixedWithSchemaName,
 	getDbVersion,
 	commentIfDeactivated,
@@ -101,27 +101,29 @@ const getIndexKeys = ({
 		expression: mapIndexExpression({ expression, defaultOpclass }),
 	}));
 
-	return getColumnsList(
-		[...columns, ...expressionKeys],
+	return getMultilineColumnsList({
+		columns: [...columns, ...expressionKeys],
 		isAllColumnsDeactivated,
 		isParentActivated,
-		key => key.expression ?? mapIndexKey(key),
-	);
+		mapColumn: key => key.expression ?? mapIndexKey(key),
+	});
 };
 
 const getIndexOptions = ({ index, isParentActivated, nullsDistinct }) => {
-	const includeKeys = getColumnsList(
-		index.include || [],
-		checkAllKeysDeactivated(index.include || []),
+	const includeKeys = getMultilineColumnsList({
+		columns: index.include || [],
+		isAllColumnsDeactivated: checkAllKeysDeactivated(index.include || []),
 		isParentActivated,
-	);
-	const include = index.include?.length ? ` INCLUDE ${_.trim(includeKeys)}` : '';
-	const withOptionsString = getWithOptions(index);
-	const withOptions = withOptionsString ? ` WITH (\n\t${withOptionsString})` : '';
-	const tableSpace = index.index_tablespace_name ? ` TABLESPACE ${index.index_tablespace_name}` : '';
-	const whereExpression = index.where ? ` WHERE ${index.where}` : '';
+	});
+	const include = index.include?.length ? `INCLUDE${includeKeys}` : '';
+	const withOptionsString = getWithOptions(index, ',\n\t\t');
+	const withOptions = withOptionsString ? `WITH (\n\t\t${withOptionsString}\n\t)` : '';
+	const tableSpace = index.index_tablespace_name ? `TABLESPACE ${index.index_tablespace_name}` : '';
+	const whereExpression = index.where ? `WHERE ${index.where}` : '';
 
-	return _.compact([' ', include, nullsDistinct, withOptions, tableSpace, whereExpression]).join('\n');
+	return _.compact([include, nullsDistinct, withOptions, tableSpace, whereExpression])
+		.map(option => `\n\t${option}`)
+		.join('');
 };
 
 const INDEX_STORAGE_OPTIONS_BY_METHOD = {
@@ -156,7 +158,7 @@ const INDEX_STORAGE_OPTIONS_BY_METHOD = {
 	},
 };
 
-const getWithOptions = index => {
+const getWithOptions = (index, delimiter = ',\n\t') => {
 	const config = INDEX_STORAGE_OPTIONS_BY_METHOD[index.index_method];
 	const parameters = { ...index.index_storage_parameter, ...index.vectorIndexOptions };
 
@@ -172,7 +174,7 @@ const getWithOptions = index => {
 			return `${postgresKey}=${getValue(value)}`;
 		})
 		.compact()
-		.join(',\n\t')
+		.join(delimiter)
 		.value();
 };
 
@@ -232,7 +234,7 @@ const createIndex = (tableName, index, dbData, isParentActivated = true) => {
 	const only = index.only ? ' ONLY' : '';
 	const using = index.index_method ? ` USING ${_.toUpper(index.index_method)}` : '';
 	const dbVersion = getDbVersion(_.get(dbData, 'dbVersion', ''));
-	const nullsDistinct = isUnique && index.nullsDistinct && dbVersion >= 15 ? ` ${index.nullsDistinct}` : '';
+	const nullsDistinct = isUnique && index.nullsDistinct && dbVersion >= 15 ? index.nullsDistinct : '';
 	const indexColumns = getIndexColumns(index);
 
 	const isAllColumnsDeactivated = indexExpressions.length === 0 && checkAllKeysDeactivated(indexColumns);

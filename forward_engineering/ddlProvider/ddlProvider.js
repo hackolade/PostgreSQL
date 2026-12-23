@@ -24,6 +24,7 @@ const {
 	generateConstraintsString,
 	foreignKeysToString,
 	foreignActiveKeysToString,
+	getMultilineForeignKeys,
 	createKeyConstraint,
 	getConstraintsWarnings,
 	additionalPropertiesForForeignKey,
@@ -461,12 +462,12 @@ const ddlProvider = () => {
 				primaryTable: getNamePrefixedWithSchemaName(primaryTable, primarySchemaName || schemaData?.schemaName),
 				foreignTable: getNamePrefixedWithSchemaName(foreignTable, foreignSchemaName || schemaData?.schemaName),
 				name: name ? wrapInQuotes(name) : '',
-				foreignKey: areKeysActivated ? foreignKeysToString(foreignKey) : foreignActiveKeysToString(foreignKey),
-				primaryKey: areKeysActivated ? foreignKeysToString(primaryKey) : foreignActiveKeysToString(primaryKey),
-				onDelete: foreignOnDelete ? ` ON DELETE ${foreignOnDelete}` : '',
-				onUpdate: foreignOnUpdate ? ` ON UPDATE ${foreignOnUpdate}` : '',
-				match: foreignMatch ? ` MATCH ${foreignMatch}` : '',
-				deferrable: deferrable ? ` ${deferrable}` : '',
+				foreignKey: getMultilineForeignKeys({ keys: foreignKey, areKeysActivated }),
+				primaryKey: getMultilineForeignKeys({ keys: primaryKey, areKeysActivated }),
+				onDelete: foreignOnDelete ? `\n\tON DELETE ${foreignOnDelete}` : '',
+				onUpdate: foreignOnUpdate ? `\n\tON UPDATE ${foreignOnUpdate}` : '',
+				match: foreignMatch ? `\n\tMATCH ${foreignMatch}` : '',
+				deferrable: deferrable ? `\n\t${deferrable}` : '',
 				deferrableConstraintCheckTime:
 					deferrable === 'DEFERRABLE' && deferrableConstraintCheckTime
 						? ` ${deferrableConstraintCheckTime}`
@@ -809,8 +810,11 @@ const ddlProvider = () => {
 			};
 		},
 
-		commentIfDeactivated(statement, _data, _isPartOfLine) {
-			return statement;
+		commentIfDeactivated(statement, data) {
+			// Tables, views and indexes are already commented out when they are created, separate foreign keys are not.
+			const isForeignKey = data?.statement === statement;
+
+			return isForeignKey ? commentIfDeactivated(statement, { isActivated: data.isActivated }) : statement;
 		},
 
 		commentStatement(statement) {
