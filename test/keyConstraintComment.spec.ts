@@ -172,4 +172,118 @@ describe.each(KEY_TYPES)('comment of a $type', ({ flag, entityKeyword, optionsKe
 
 		expect(getDtos(collection)).toEqual([]);
 	});
+
+	describe('when the column ids differ between the two compared models', () => {
+		const newIds = { 1: '11', 2: '12' };
+		const withNewIds = value =>
+			JSON.parse(JSON.stringify(value).replace(/"keyId":"(\d)"/g, (_, id) => `"keyId":"${newIds[id]}"`));
+		const include = [{ keyId: '2' }];
+		const getComparedCollection = ({
+			oldColumn = {},
+			newColumn = {},
+			oldKeys = undefined,
+			newKeys = undefined,
+			newName = 'b',
+		}) => {
+			const changedColumn = column('11', withNewIds(newColumn));
+			const collection = getCollection({ oldColumn, oldKeys, newKeys: newKeys && withNewIds(newKeys) });
+
+			return {
+				...collection,
+				properties: {
+					a: { ...changedColumn, compMod: { oldField: { name: 'a' }, newField: { name: 'a' } } },
+					[newName]: column('12', { compMod: { oldField: { name: 'b' }, newField: { name: newName } } }),
+				},
+				role: {
+					...collection.role,
+					compMod: {
+						...collection.role.compMod,
+						newProperties: [
+							{ id: '11', name: 'a' },
+							{ id: '12', name: newName },
+						],
+					},
+				},
+			};
+		};
+
+		it.each(COMMENT_CHANGES)('is $change on one column with INCLUDE', ({ before, after, expected }) => {
+			const collection = getComparedCollection({
+				oldColumn: onColumn({ indexInclude: include, indexComment: before }),
+				newColumn: onColumn({ indexInclude: include, indexComment: after }),
+			});
+
+			expect(getScripts(getDtos(collection))).toEqual([expected]);
+		});
+
+		it.each(COMMENT_CHANGES)('is $change on several columns', ({ before, after, expected }) => {
+			const collection = getComparedCollection({
+				oldKeys: onTable({ GUID: 'x', indexComment: before }),
+				newKeys: onTable({ GUID: 'y', indexComment: after }),
+			});
+
+			expect(getScripts(getDtos(collection))).toEqual([expected]);
+		});
+
+		it('is changed without recreating the constraint of a renamed column', () => {
+			const collection = getComparedCollection({
+				oldKeys: onTable({ indexComment: 'Old' }),
+				newKeys: onTable({ indexComment: 'New' }),
+				newName: 'c',
+			});
+
+			expect(getScripts(getDtos(collection))).toEqual([COMMENT]);
+		});
+
+		it('is changed when only the new columns are in the table', () => {
+			const collection = getComparedCollection({
+				oldKeys: onTable({ indexComment: 'Old' }),
+				newKeys: onTable({ indexComment: 'New' }),
+			});
+			const { newProperties, ...compMod } = collection.role.compMod;
+
+			expect(
+				getScripts(
+					getDtos({
+						...collection,
+						properties: {},
+						role: {
+							...collection.role,
+							properties: { a: column('11'), b: column('12') },
+							compMod: {
+								...compMod,
+								oldProperties: [
+									{ id: '1', name: 'a' },
+									{ id: '2', name: 'b' },
+								],
+							},
+						},
+					}),
+				),
+			).toEqual([COMMENT]);
+		});
+
+		it('keeps INCLUDE when the constraint of one column is recreated', () => {
+			const collection = getComparedCollection({
+				oldColumn: onColumn({ indexInclude: include }),
+				newColumn: onColumn({ indexInclude: include, indexStorageParameters: 'fillfactor=70' }),
+			});
+			const [drop, add] = getScripts(getDtos(collection));
+
+			expect(drop).toContain('DROP CONSTRAINT');
+			expect(add.replaceAll(/\s+/g, ' ')).toContain('( a ) INCLUDE ( b ) WITH (fillfactor=70);');
+		});
+
+		it('adds back a recreated constraint on several columns, with their new names', () => {
+			const collection = getComparedCollection({
+				oldKeys: onTable({}),
+				newKeys: onTable({ indexStorageParameters: 'fillfactor=70' }),
+				newName: 'c',
+			});
+			const [drop, add] = getScripts(getDtos(collection));
+
+			expect(drop).toContain('DROP CONSTRAINT');
+			expect(add.replaceAll(/\s+/g, ' ')).toContain('( a, c ) WITH (fillfactor=70);');
+		});
+	});
 });

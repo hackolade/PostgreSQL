@@ -8,7 +8,7 @@ const {
 	isObjectInDeltaModelActivated,
 } = require('../../../utils/general');
 const { getCommentOnConstraintStatement } = require('../../../ddlProvider/ddlHelpers/constraintsHelper');
-const keyHelper = require('../../../ddlProvider/ddlHelpers/keyHelper');
+const { getKeyColumns } = require('./keyColumnsHelper');
 
 /**
  * @typedef {import('../../types/AlterCollectionDto').AlterCollectionDto} AlterCollectionDto
@@ -16,13 +16,15 @@ const keyHelper = require('../../../ddlProvider/ddlHelpers/keyHelper');
  * @typedef {{ name: string, comment: string, isActivated: boolean }} KeyComment
  */
 
+const ignoredProperties = ['GUID', 'id', 'indexComment'];
+
 /**
  * @param {Object} key
  * @param {Object} otherKey
  * @return {boolean}
  * */
 const areKeysEqualExceptComment = (key, otherKey) => {
-	return _.isEqual(_.omit(key, 'indexComment'), _.omit(otherKey, 'indexComment'));
+	return _.isEqual(_.omit(key, ignoredProperties), _.omit(otherKey, ignoredProperties));
 };
 
 /**
@@ -49,7 +51,7 @@ const getEntityKeyComments = ({ keys, collection, keywords }) => {
 	return _.map(keys, key => ({
 		name: key.constraintName,
 		comment: key.indexComment || '',
-		isActivated: !checkAllKeysDeactivated(keyHelper.getExistingKeys(key[keywords.compositeKey], collection.role)),
+		isActivated: !checkAllKeysDeactivated(getKeyColumns({ keys: key[keywords.compositeKey], collection })),
 	}));
 };
 

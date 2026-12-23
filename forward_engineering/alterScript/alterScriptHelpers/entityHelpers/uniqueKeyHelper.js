@@ -21,6 +21,7 @@ const {
 	getId,
 } = require('../../../utils/general');
 const { areConstraintOptionsEqual } = require('./areConstraintOptionsEqual');
+const { alignColumnIds, getKeyColumns } = require('./keyColumnsHelper');
 const { areKeysEqualExceptComment, getModifyKeyCommentScriptDtos } = require('./keyCommentsHelper');
 
 const amountOfColumnsInRegularUniqueKey = 1;
@@ -193,7 +194,7 @@ const getConstraintNameForCompositeUniqueKey = (uniqueKey, entityName) => {
  * */
 const getCreateCompositeUniqueKeyDDLProviderConfig = (uniqueKey, entityName, entity, dbVersion) => {
 	const constraintName = getConstraintNameForCompositeUniqueKey(uniqueKey, entityName);
-	const uniqueColumns = keyHelper.getExistingKeys(uniqueKey.compositeUniqueKey, entity.role);
+	const uniqueColumns = getKeyColumns({ keys: uniqueKey.compositeUniqueKey, collection: entity });
 
 	let storageParameters = '';
 	let indexTablespace = '';
@@ -208,7 +209,7 @@ const getCreateCompositeUniqueKeyDDLProviderConfig = (uniqueKey, entityName, ent
 		indexTablespace = uniqueKey.indexTablespace;
 	}
 	if (uniqueKey.indexInclude) {
-		includeColumns = keyHelper.getExistingKeys(uniqueKey.indexInclude, entity.role);
+		includeColumns = getKeyColumns({ keys: uniqueKey.indexInclude, collection: entity });
 	}
 
 	const keyType = keyHelper.getUniqueKeyType(uniqueKey, getDbVersion(dbVersion));
@@ -406,7 +407,7 @@ const getCreateRegularUniqueKeyDDLProviderConfig = (columnName, columnJsonSchema
 			indexTablespace = constraintOption.indexTablespace;
 		}
 		if (constraintOption.indexInclude) {
-			includeColumns = keyHelper.getExistingKeys(constraintOption.indexInclude, entity.role);
+			includeColumns = getKeyColumns({ keys: constraintOption.indexInclude, collection: entity });
 		}
 
 		deferrable = constraintOption.deferrable;
@@ -711,7 +712,8 @@ const sortModifyUniqueKeyConstraints = constraintDtos => {
  * @param {string} dbVersion
  * @return {Array<AlterScriptDto>}
  * */
-const getModifyUniqueKeyConstraintsScriptDtos = ({ collection, dbVersion }) => {
+const getModifyUniqueKeyConstraintsScriptDtos = ({ collection: comparedCollection, dbVersion }) => {
+	const collection = alignColumnIds(comparedCollection);
 	const modifyCompositeUniqueKeyScriptDtos = getModifyCompositeUniqueKeyScriptDtos(collection, dbVersion);
 	const modifyUniqueKeyScriptDtos = getModifyUniqueKeyScriptDtos(collection, dbVersion);
 

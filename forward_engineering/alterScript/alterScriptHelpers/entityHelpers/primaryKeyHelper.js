@@ -18,8 +18,8 @@ const {
 	getId,
 } = require('../../../utils/general');
 const { alterKeyConstraint, dropKeyConstraint } = require('../../../ddlProvider/ddlHelpers/constraintsHelper');
-const keyHelper = require('../../../ddlProvider/ddlHelpers/keyHelper');
 const { areConstraintOptionsEqual } = require('./areConstraintOptionsEqual');
+const { alignColumnIds, getKeyColumns } = require('./keyColumnsHelper');
 const { areKeysEqualExceptComment, getModifyKeyCommentScriptDtos } = require('./keyCommentsHelper');
 
 const amountOfColumnsInRegularPk = 1;
@@ -189,7 +189,7 @@ const getConstraintNameForCompositePk = (primaryKey, entityName) => {
  * */
 const getCreateCompositePKDDLProviderConfig = (primaryKey, entityName, entity) => {
 	const constraintName = getConstraintNameForCompositePk(primaryKey, entityName);
-	const pkColumns = keyHelper.getExistingKeys(primaryKey.compositePrimaryKey, entity.role);
+	const pkColumns = getKeyColumns({ keys: primaryKey.compositePrimaryKey, collection: entity });
 
 	let storageParameters = '';
 	let indexTablespace = '';
@@ -201,7 +201,7 @@ const getCreateCompositePKDDLProviderConfig = (primaryKey, entityName, entity) =
 		indexTablespace = primaryKey.indexTablespace;
 	}
 	if (primaryKey.indexInclude) {
-		includeColumns = keyHelper.getExistingKeys(primaryKey.indexInclude, entity.role);
+		includeColumns = getKeyColumns({ keys: primaryKey.indexInclude, collection: entity });
 	}
 
 	return {
@@ -383,7 +383,7 @@ const getCreateRegularPKDDLProviderConfig = (columnName, columnJsonSchema, entit
 			indexTablespace = constraintOption.indexTablespace;
 		}
 		if (constraintOption.indexInclude) {
-			includeColumns = keyHelper.getExistingKeys(constraintOption.indexInclude, entity.role);
+			includeColumns = getKeyColumns({ keys: constraintOption.indexInclude, collection: entity });
 		}
 	}
 
@@ -663,10 +663,11 @@ const sortModifyPkConstraints = constraintDtos => {
 };
 
 /**
- * @param {AlterCollectionDto} collection
+ * @param {AlterCollectionDto} comparedCollection
  * @return {Array<AlterScriptDto>}
  * */
-const getModifyPkConstraintsScriptDtos = collection => {
+const getModifyPkConstraintsScriptDtos = comparedCollection => {
+	const collection = alignColumnIds(comparedCollection);
 	const modifyCompositePkScriptDtos = getModifyCompositePkScriptDtos(collection);
 	const modifyPkScriptDtos = getModifyPkScriptDtos(collection);
 
