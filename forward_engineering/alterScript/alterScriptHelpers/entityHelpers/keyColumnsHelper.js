@@ -42,17 +42,8 @@ const getNewIdsByOldIds = collection => {
 		return new Map();
 	}
 	const { oldColumns, newColumns } = getComparedColumns(collection);
-	const newNamesByOldNames = Object.fromEntries(
-		_.map(collection.properties, ({ compMod }) => [compMod?.oldField?.name, compMod?.newField?.name]),
-	);
 
-	return new Map(
-		Object.entries(oldColumns).map(([oldName, { GUID }]) => {
-			const newName = newNamesByOldNames[oldName] || oldName;
-
-			return [GUID, newColumns[newName]?.GUID || GUID];
-		}),
-	);
+	return new Map(Object.entries(oldColumns).map(([name, { GUID }]) => [GUID, newColumns[name]?.GUID || GUID]));
 };
 
 /**
@@ -65,18 +56,20 @@ const getNewIdsByOldIds = collection => {
 const alignColumnIds = collection => {
 	const newIdsByOldIds = getNewIdsByOldIds(collection);
 	const align = value => _.cloneDeepWith(value, item => newIdsByOldIds.get(item));
+	const alignOld = keys => keys && { ...keys, old: align(keys.old) };
 	const { role } = collection;
+	const { compMod } = role || {};
 
 	return {
 		...collection,
 		role: {
 			...role,
-			properties: align(role?.properties),
+			properties: compMod?.newProperties ? align(role.properties) : role?.properties,
 			compMod: {
-				...role?.compMod,
-				primaryKey: align(role?.compMod?.primaryKey),
-				uniqueKey: align(role?.compMod?.uniqueKey),
-				Indxs: align(role?.compMod?.Indxs),
+				...compMod,
+				primaryKey: alignOld(compMod?.primaryKey),
+				uniqueKey: alignOld(compMod?.uniqueKey),
+				Indxs: alignOld(compMod?.Indxs),
 			},
 		},
 	};

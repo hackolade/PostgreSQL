@@ -244,6 +244,15 @@ describe('ALTER script of the unique constraints of a column', () => {
 		expect(getColumnStatements(getColumn({ ...first, ...options }), getColumn(first))).toEqual([]);
 	});
 
+	it.each([{ deferrableConstraintCheckTime: 'INITIALLY IMMEDIATE' }, { nullsDistinct: 'NULLS DISTINCT' }])(
+		'keeps the one that has a default value: %o',
+		options => {
+			const deferrable = { ...first, deferrable: 'DEFERRABLE' };
+
+			expect(getColumnStatements(getColumn(deferrable), getColumn({ ...deferrable, ...options }))).toEqual([]);
+		},
+	);
+
 	it('keeps the one without a name when its options are missing', () => {
 		expect(getColumnStatements({ GUID: '1', unique: true }, getColumn({}))).toEqual([]);
 	});
@@ -311,7 +320,7 @@ describe('ALTER script when a renamed column takes the name of a deleted column'
 });
 
 describe('ALTER script of a key on a column that has another id', () => {
-	const getCommentStatements = compMod =>
+	const getKeyStatements = compMod =>
 		getStatements(
 			getModifyUniqueKeyConstraintsScriptDtos({
 				collection: getCollection({
@@ -334,13 +343,36 @@ describe('ALTER script of a key on a column that has another id', () => {
 		);
 
 	it('only changes the comment when the models are compared by name', () => {
-		expect(getCommentStatements({ newIdToNameHashTable: { 11: 'a', 2: 'b' } })).toEqual([
+		expect(getKeyStatements({ newIdToNameHashTable: { 11: 'a', 2: 'b' } })).toEqual([
 			"COMMENT ON CONSTRAINT k ON s.t IS 'New';",
 		]);
 	});
 
+	it('uses the right column when an old column had the id of a new one', () => {
+		const uniqueKey = {
+			old: [{ constraintName: 'k', compositeUniqueKey: [{ keyId: '1' }] }],
+			new: [
+				{
+					constraintName: 'k',
+					compositeUniqueKey: [{ keyId: '2' }],
+					indexStorageParameters: 'fillfactor=70',
+				},
+			],
+		};
+		const statements = getKeyStatements({
+			newProperties: [
+				{ id: '2', name: 'a' },
+				{ id: '3', name: 'b' },
+			],
+			newIdToNameHashTable: { 2: 'a', 3: 'b' },
+			uniqueKey,
+		});
+
+		expect(statements[1]).toContain('UNIQUE ( a )');
+	});
+
 	it('recreates the key when the models are compared by id', () => {
-		const statements = getCommentStatements({ newProperties: [{ id: '11', name: 'a' }] });
+		const statements = getKeyStatements({ newProperties: [{ id: '11', name: 'a' }] });
 
 		expect(statements[0]).toBe('ALTER TABLE IF EXISTS s.t DROP CONSTRAINT IF EXISTS k;');
 		expect(statements[1]).toContain('ADD CONSTRAINT k UNIQUE ( a )');

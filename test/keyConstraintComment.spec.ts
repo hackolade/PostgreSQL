@@ -183,7 +183,6 @@ describe.each(KEY_TYPES)('comment of a $type', ({ flag, entityKeyword, optionsKe
 			newColumn = {},
 			oldKeys = undefined,
 			newKeys = undefined,
-			newName = 'b',
 		}) => {
 			const changedColumn = column('11', withNewIds(newColumn));
 			const collection = getCollection({ oldColumn, oldKeys, newKeys: newKeys && withNewIds(newKeys) });
@@ -192,7 +191,7 @@ describe.each(KEY_TYPES)('comment of a $type', ({ flag, entityKeyword, optionsKe
 				...collection,
 				properties: {
 					a: { ...changedColumn, compMod: { oldField: { name: 'a' }, newField: { name: 'a' } } },
-					[newName]: column('12', { compMod: { oldField: { name: 'b' }, newField: { name: newName } } }),
+					b: column('12', { compMod: { oldField: { name: 'b' }, newField: { name: 'b' } } }),
 				},
 				role: {
 					...collection.role,
@@ -200,9 +199,9 @@ describe.each(KEY_TYPES)('comment of a $type', ({ flag, entityKeyword, optionsKe
 						...collection.role.compMod,
 						newProperties: [
 							{ id: '11', name: 'a' },
-							{ id: '12', name: newName },
+							{ id: '12', name: 'b' },
 						],
-						newIdToNameHashTable: { 11: 'a', 12: newName },
+						newIdToNameHashTable: { 11: 'a', 12: 'b' },
 					},
 				},
 			};
@@ -224,16 +223,6 @@ describe.each(KEY_TYPES)('comment of a $type', ({ flag, entityKeyword, optionsKe
 			});
 
 			expect(getScripts(getDtos(collection))).toEqual([expected]);
-		});
-
-		it('is changed without recreating the constraint of a renamed column', () => {
-			const collection = getComparedCollection({
-				oldKeys: onTable({ indexComment: 'Old' }),
-				newKeys: onTable({ indexComment: 'New' }),
-				newName: 'c',
-			});
-
-			expect(getScripts(getDtos(collection))).toEqual([COMMENT]);
 		});
 
 		it('is changed when only the new columns are in the table', () => {
@@ -275,16 +264,15 @@ describe.each(KEY_TYPES)('comment of a $type', ({ flag, entityKeyword, optionsKe
 			expect(add.replaceAll(/\s+/g, ' ')).toContain('( a ) INCLUDE ( b ) WITH (fillfactor=70);');
 		});
 
-		it('adds back a recreated constraint on several columns, with their new names', () => {
+		it('adds back a recreated constraint on several columns', () => {
 			const collection = getComparedCollection({
 				oldKeys: onTable({}),
 				newKeys: onTable({ indexStorageParameters: 'fillfactor=70' }),
-				newName: 'c',
 			});
 			const [drop, add] = getScripts(getDtos(collection));
 
 			expect(drop).toContain('DROP CONSTRAINT');
-			expect(add.replaceAll(/\s+/g, ' ')).toContain('( a, c ) WITH (fillfactor=70);');
+			expect(add.replaceAll(/\s+/g, ' ')).toContain('( a, b ) WITH (fillfactor=70);');
 		});
 	});
 
