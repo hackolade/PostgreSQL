@@ -5,15 +5,20 @@ const reorganizeConstraints = (attributes, entityLevel) => {
 	);
 };
 
-const reorganizePrimaryKeys = (attributes, entityLevel) => {
-	const isSinglePrimaryKey = entityLevel.primaryKey?.[0]?.compositePrimaryKey?.length !== 1;
+const isInTableLevelUniqueKey = (uniqueKeys, attributeName) => {
+	const attributeUniqueKeys = (uniqueKeys || []).filter(key => key.compositeUniqueKey.includes(attributeName));
 
-	if (isSinglePrimaryKey) {
+	return attributeUniqueKeys.length > 1 || attributeUniqueKeys.some(key => key.compositeUniqueKey.length > 1);
+};
+
+const reorganizePrimaryKeys = (attributes, entityLevel) => {
+	const primaryKey = entityLevel.primaryKey?.[0];
+	const attributeName = primaryKey?.compositePrimaryKey?.[0];
+	const hasSinglePrimaryKey = primaryKey?.compositePrimaryKey?.length === 1;
+
+	if (!hasSinglePrimaryKey || isInTableLevelUniqueKey(entityLevel.uniqueKey, attributeName)) {
 		return { attributes, entityLevel };
 	}
-
-	const primaryKey = entityLevel.primaryKey[0];
-	const attributeName = primaryKey.compositePrimaryKey[0];
 
 	return {
 		attributes: setAttributesPrimaryKeyData(attributes, attributeName, primaryKey),
@@ -22,14 +27,14 @@ const reorganizePrimaryKeys = (attributes, entityLevel) => {
 };
 
 const reorganizeUniqueKeys = (attributes, entityLevel) => {
-	return (entityLevel.uniqueKey || []).reduce(
+	const uniqueKeys = entityLevel.uniqueKey || [];
+
+	return uniqueKeys.reduce(
 		({ attributes, entityLevel }, uniqueKey) => {
-			const hasSingleUniqueKey = uniqueKey.compositeUniqueKey.length === 1;
-			if (!hasSingleUniqueKey) {
+			const attributeName = uniqueKey.compositeUniqueKey[0];
+			if (isInTableLevelUniqueKey(uniqueKeys, attributeName)) {
 				return { attributes, entityLevel };
 			}
-
-			const attributeName = uniqueKey.compositeUniqueKey[0];
 
 			return {
 				attributes: setAttributesUniqueKeyData(attributes, attributeName, uniqueKey),

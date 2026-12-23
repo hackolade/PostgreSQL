@@ -203,7 +203,7 @@ const getKeyConstraintOptions = (constraint, constraintIndex) => {
 		...(indexInclude.length > 0 && { indexInclude }),
 		indexStorageParameters: _.join(constraint.storage_parameters, ','),
 		indexTablespace: constraint.tablespace,
-		indexComment: constraint.description,
+		indexComment: constraint.description ?? constraintIndex?.index_comment,
 	};
 };
 
@@ -214,6 +214,14 @@ const getCheckConstraint = constraint => {
 		noInherit: constraint.no_inherit,
 		constrDescription: constraint.description,
 	};
+};
+
+const excludeConstraintIndexes = (tableIndexes, tableConstraints) => {
+	const constraintIndexNames = _.filter(tableConstraints, ({ constraint_type }) =>
+		['p', 'u'].includes(constraint_type),
+	).map(({ index_name }) => index_name);
+
+	return _.reject(tableIndexes, ({ indexname }) => constraintIndexNames.includes(indexname));
 };
 
 const prepareTableIndexes = tableIndexesResult => {
@@ -433,6 +441,7 @@ module.exports = {
 	checkHaveJsonTypes,
 	prepareTableConstraints,
 	prepareTableLevelData,
+	excludeConstraintIndexes,
 	prepareTableIndexes,
 	getSampleDocSize,
 	prepareTableInheritance,
