@@ -35,7 +35,7 @@ const getColumnNameById = ({ columnId, collection }) => {
 	const columns = newProperties
 		? getComparedColumns(collection).newColumns
 		: collection?.role?.properties || collection?.properties || {};
-	const rolePropertiesEntries = _.toPairs(columns).map(([name, value]) => ({ ...value, name }));
+	const rolePropertiesEntries = Object.entries(columns).map(([name, value]) => ({ ...value, name }));
 	const oldProperties = (collection?.role?.compMod?.oldProperties || []).map(property => ({
 		...property,
 		GUID: property.id,

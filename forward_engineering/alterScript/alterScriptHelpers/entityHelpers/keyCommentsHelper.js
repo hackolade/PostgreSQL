@@ -41,7 +41,7 @@ const getColumnKeyComments = ({ columnJsonSchema, keywords }) => {
 		return [];
 	}
 
-	return _.map(columnJsonSchema[keywords.options], ({ constraintName, indexComment }) => ({
+	return (columnJsonSchema[keywords.options] || []).map(({ constraintName, indexComment }) => ({
 		name: constraintName,
 		comment: indexComment || '',
 		isActivated: columnJsonSchema.isActivated !== false,
@@ -53,7 +53,7 @@ const getColumnKeyComments = ({ columnJsonSchema, keywords }) => {
  * @return {KeyComment[]}
  * */
 const getEntityKeyComments = ({ keys, collection, keywords }) => {
-	return _.map(keys, key => ({
+	return (keys || []).map(key => ({
 		name: key.constraintName,
 		comment: key.indexComment || '',
 		isActivated: !checkAllKeysDeactivated(getKeyColumns({ keys: key[keywords.compositeKey], collection })),

@@ -498,7 +498,7 @@ const withoutColumnKey = column => ({ ...column, unique: false, compositeUniqueK
  * */
 const moveUniqueKeysToTable = collection => {
 	const { role } = collection;
-	const movedColumns = _.toPairs(collection.properties)
+	const movedColumns = Object.entries(collection.properties || {})
 		.map(([name, newColumn]) => {
 			const oldName = newColumn.compMod?.oldField?.name;
 
