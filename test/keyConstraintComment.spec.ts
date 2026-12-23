@@ -286,4 +286,10 @@ describe.each(KEY_TYPES)('comment of a $type', ({ flag, entityKeyword, optionsKe
 			expect(add.replaceAll(/\s+/g, ' ')).toContain('( a, c ) WITH (fillfactor=70);');
 		});
 	});
+
+	it('is not written for an added constraint without a name', () => {
+		const newKeys = onTable({ constraintName: '', indexComment: 'New' });
+
+		expect(getScripts(getDtos(getCollection({ newKeys }))).join('')).not.toContain('COMMENT');
+	});
 });

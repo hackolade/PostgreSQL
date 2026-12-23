@@ -6,11 +6,13 @@ const keyHelper = require('../../../ddlProvider/ddlHelpers/keyHelper');
  */
 
 /**
- * @param {Array<{ id: string, name: string, isActivated: boolean }>} properties
+ * @param {Array<{ id: string, code: string, name: string, isActivated: boolean }>} properties
  * @return {Object}
  * */
 const getColumnsByName = properties => {
-	return Object.fromEntries(properties.map(({ id, name, isActivated }) => [name, { GUID: id, isActivated }]));
+	return Object.fromEntries(
+		properties.map(({ id, code, name, isActivated }) => [code || name, { GUID: id, isActivated }]),
+	);
 };
 
 /**
@@ -67,6 +69,7 @@ const alignColumnIds = collection => {
 				...role?.compMod,
 				primaryKey: align(role?.compMod?.primaryKey),
 				uniqueKey: align(role?.compMod?.uniqueKey),
+				Indxs: align(role?.compMod?.Indxs),
 			},
 		},
 	};
@@ -80,7 +83,26 @@ const getKeyColumns = ({ keys, collection }) => {
 	return keyHelper.getExistingKeys(keys, { properties: getComparedColumns(collection).newColumns });
 };
 
+/**
+ * @param {AlterCollectionDto} collection
+ * @return {string[]}
+ * */
+const getOldKeyConstraintNames = collection => {
+	const { compMod, ...role } = collection.role || {};
+	const columns = Object.values(compMod?.oldProperties || role.properties || {});
+	const columnKeys = columns.flatMap(({ primaryKeyOptions, uniqueKeyOptions }) =>
+		_.concat(primaryKeyOptions || [], uniqueKeyOptions || []),
+	);
+	const tableKeys = ['primaryKey', 'uniqueKey'].flatMap(
+		keyword => (compMod?.[keyword] ? compMod[keyword].old : role[keyword]) || [],
+	);
+
+	return _.compact([...columnKeys, ...tableKeys].map(({ constraintName }) => constraintName));
+};
+
 module.exports = {
+	getComparedColumns,
+	getOldKeyConstraintNames,
 	alignColumnIds,
 	getKeyColumns,
 };

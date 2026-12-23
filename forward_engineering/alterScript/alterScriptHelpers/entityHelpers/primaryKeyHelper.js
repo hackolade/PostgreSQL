@@ -211,7 +211,7 @@ const getCreateCompositePKDDLProviderConfig = (primaryKey, entityName, entity) =
 		include: includeColumns,
 		storageParameters,
 		tablespace: indexTablespace,
-		comment: primaryKey.indexComment,
+		comment: primaryKey.constraintName && primaryKey.indexComment,
 	};
 };
 
@@ -394,7 +394,7 @@ const getCreateRegularPKDDLProviderConfig = (columnName, columnJsonSchema, entit
 		include: includeColumns,
 		storageParameters,
 		tablespace: indexTablespace,
-		comment: constraintOptions?.[0]?.indexComment,
+		comment: constraintOptions?.[0]?.constraintName && constraintOptions[0].indexComment,
 	};
 };
 

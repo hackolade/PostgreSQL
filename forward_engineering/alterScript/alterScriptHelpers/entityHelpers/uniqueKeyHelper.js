@@ -7,7 +7,7 @@ const {
 	AlterCollectionColumnKeyOptionDto,
 	AlterCollectionRoleCompModUniqueKey,
 } = require('../../types/AlterCollectionDto');
-const { UniqueKeyTransitionDto, KeyScriptModificationDto } = require('../../types/AlterKeyDto');
+const { KeyScriptModificationDto } = require('../../types/AlterKeyDto');
 const { dropKeyConstraint, alterKeyConstraint } = require('../../../ddlProvider/ddlHelpers/constraintsHelper');
 const keyHelper = require('../../../ddlProvider/ddlHelpers/keyHelper');
 const {
@@ -24,7 +24,11 @@ const { areConstraintOptionsEqual } = require('./areConstraintOptionsEqual');
 const { alignColumnIds, getKeyColumns } = require('./keyColumnsHelper');
 const { areKeysEqualExceptComment, getModifyKeyCommentScriptDtos } = require('./keyCommentsHelper');
 
-const amountOfColumnsInRegularUniqueKey = 1;
+/**
+ * @param {AlterCollectionColumnDto | undefined} column
+ * @return {boolean}
+ * */
+const isRegularUniqueKey = column => Boolean(column?.unique && !column.compositeUniqueKey);
 
 /**
  * @param {string} entityName
@@ -58,105 +62,6 @@ const getCustomPropertiesOfRegularUniqueKeyForComparisonWithRegularUniqueKeyOpti
 	 * */
 	const constraintOptions = columnJsonSchema.uniqueKeyOptions || [];
 	return constraintOptions.map(option => extractOptionsForComparisonWithRegularUniqueKeyOptions(option));
-};
-
-/**
- * @param {AlterCollectionRoleCompModUniqueKeyDto} compositeUniqueKey
- * @return {Array<Partial<AlterCollectionColumnKeyOptionDto>>}
- * */
-const getCustomPropertiesOfCompositeUniqueKeyForComparisonWithRegularUniqueKeyOptions = compositeUniqueKey => {
-	const optionsForComparison = extractOptionsForComparisonWithRegularUniqueKeyOptions(compositeUniqueKey);
-	return [optionsForComparison].filter(o => Object.values(o).some(Boolean));
-};
-
-/**
- * @param {AlterCollectionDto} collection
- * @return {UniqueKeyTransitionDto}
- * */
-const wasCompositeUniqueKeyChangedInTransitionFromCompositeToRegular = collection => {
-	/**
-	 * @type {AlterCollectionRoleCompModUniqueKey}
-	 * */
-	const uniqueDto = collection?.role?.compMod?.uniqueKey || {};
-	/**
-	 * @type {AlterCollectionRoleCompModUniqueKeyDto[]}
-	 * */
-	const oldUniqueKeys = uniqueDto.old || [];
-	const idsOfColumns = oldUniqueKeys.flatMap(unique => unique.compositeUniqueKey?.map(dto => dto.keyId) || []);
-	if (idsOfColumns.length !== amountOfColumnsInRegularUniqueKey) {
-		// We return false, because it wouldn't count as transition between regular UniqueKey and composite UniqueKey
-		// if composite UniqueKey did not constraint exactly 1 column
-		return UniqueKeyTransitionDto.noTransition();
-	}
-	const idOfUniqueKeyColumn = idsOfColumns[0];
-	const newColumnJsonSchema = Object.values(collection.properties || {}).find(
-		columnJsonSchema => columnJsonSchema.GUID === idOfUniqueKeyColumn,
-	);
-	if (!newColumnJsonSchema) {
-		return UniqueKeyTransitionDto.noTransition();
-	}
-	const isNewColumnARegularUniqueKey = newColumnJsonSchema?.unique && !newColumnJsonSchema?.compositeUniqueKey;
-	if (!isNewColumnARegularUniqueKey) {
-		return UniqueKeyTransitionDto.noTransition();
-	}
-	const constraintOptions =
-		getCustomPropertiesOfRegularUniqueKeyForComparisonWithRegularUniqueKeyOptions(newColumnJsonSchema);
-	const areOptionsEqual = oldUniqueKeys.some(compositeUniqueKey => {
-		if (compositeUniqueKey.compositeUniqueKey?.length !== amountOfColumnsInRegularUniqueKey) {
-			return false;
-		}
-		const oldCompositeUniqueKeyAsRegularUniqueKeyOptions =
-			getCustomPropertiesOfCompositeUniqueKeyForComparisonWithRegularUniqueKeyOptions(compositeUniqueKey);
-
-		return areConstraintOptionsEqual(oldCompositeUniqueKeyAsRegularUniqueKeyOptions, constraintOptions);
-	});
-
-	return UniqueKeyTransitionDto.transition(!areOptionsEqual);
-};
-
-/**
- * @param {AlterCollectionDto} collection
- * @return {UniqueKeyTransitionDto}
- * */
-const wasCompositeUniqueKeyChangedInTransitionFromRegularToComposite = collection => {
-	/**
-	 * @type {AlterCollectionRoleCompModUniqueKey}
-	 * */
-	const uniqueDto = collection?.role?.compMod?.uniqueKey || {};
-	/**
-	 * @type {AlterCollectionRoleCompModUniqueKeyDto[]}
-	 * */
-	const newUniqueKeys = uniqueDto.new || [];
-	const idsOfColumns = newUniqueKeys.flatMap(unique => unique.compositeUniqueKey?.map(dto => dto.keyId) || []);
-	if (idsOfColumns.length !== amountOfColumnsInRegularUniqueKey) {
-		// We return false, because it wouldn't count as transition between regular UniqueKey and composite UniqueKey
-		// if composite UniqueKey does not constraint exactly 1 column
-		return UniqueKeyTransitionDto.noTransition();
-	}
-	const idOfUniqueKeyColumn = idsOfColumns[0];
-	const oldColumnJsonSchema = Object.values(collection.role.properties).find(
-		columnJsonSchema => columnJsonSchema.GUID === idOfUniqueKeyColumn,
-	);
-	if (!oldColumnJsonSchema) {
-		return UniqueKeyTransitionDto.noTransition();
-	}
-	const isOldColumnARegularUniqueKey = oldColumnJsonSchema?.unique && !oldColumnJsonSchema?.compositeUniqueKey;
-	if (!isOldColumnARegularUniqueKey) {
-		return UniqueKeyTransitionDto.noTransition();
-	}
-	const constraintOptions =
-		getCustomPropertiesOfRegularUniqueKeyForComparisonWithRegularUniqueKeyOptions(oldColumnJsonSchema);
-	const areOptionsEqual = newUniqueKeys.some(compositeUniqueKey => {
-		if (compositeUniqueKey.compositeUniqueKey?.length !== amountOfColumnsInRegularUniqueKey) {
-			return false;
-		}
-		const oldCompositeUniqueKeyAsRegularUniqueKeyOptions =
-			getCustomPropertiesOfCompositeUniqueKeyForComparisonWithRegularUniqueKeyOptions(compositeUniqueKey);
-
-		return areConstraintOptionsEqual(oldCompositeUniqueKeyAsRegularUniqueKeyOptions, constraintOptions);
-	});
-
-	return UniqueKeyTransitionDto.transition(!areOptionsEqual);
 };
 
 /**
@@ -221,7 +126,7 @@ const getCreateCompositeUniqueKeyDDLProviderConfig = (uniqueKey, entityName, ent
 		include: includeColumns,
 		storageParameters,
 		tablespace: indexTablespace,
-		comment: uniqueKey.indexComment,
+		comment: uniqueKey.constraintName && uniqueKey.indexComment,
 		deferrable,
 		deferrableConstraintCheckTime,
 	};
@@ -239,19 +144,7 @@ const getAddCompositeUniqueKeyScriptDtos = (collection, dbVersion) => {
 	const uniqueDto = collection?.role?.compMod?.uniqueKey || {};
 	const newUniqueKeys = uniqueDto.new || [];
 	const oldUniqueKeys = uniqueDto.old || [];
-	if (newUniqueKeys.length === 0 && oldUniqueKeys.length === 0) {
-		return [];
-	}
-	const transitionToCompositeDto = wasCompositeUniqueKeyChangedInTransitionFromRegularToComposite(collection);
-	if (transitionToCompositeDto.didTransitionHappen && !transitionToCompositeDto.wasUniqueKeyChangedInTransition) {
-		return [];
-	}
-	if (newUniqueKeys.length === oldUniqueKeys.length) {
-		const areKeyArraysEqual = _(oldUniqueKeys).differenceWith(newUniqueKeys, areKeysEqualExceptComment).isEmpty();
-		if (areKeyArraysEqual) {
-			return [];
-		}
-	}
+	const addedUniqueKeys = _.differenceWith(newUniqueKeys, oldUniqueKeys, areKeysEqualExceptComment);
 
 	const collectionSchema = getSchemaOfAlterCollection(collection);
 	const fullTableName = getFullCollectionName(collectionSchema);
@@ -260,7 +153,7 @@ const getAddCompositeUniqueKeyScriptDtos = (collection, dbVersion) => {
 	const isContainerActivated = isParentContainerActivated(collection);
 	const isCollectionActivated = isContainerActivated && isObjectInDeltaModelActivated(collection);
 
-	return newUniqueKeys
+	return addedUniqueKeys
 		.map(newUniqueKey => {
 			const ddlConfig = getCreateCompositeUniqueKeyDDLProviderConfig(
 				newUniqueKey,
@@ -291,19 +184,7 @@ const getDropCompositeUniqueKeyScriptDtos = collection => {
 	const uniqueDto = collection?.role?.compMod?.uniqueKey || {};
 	const newUniqueKeys = uniqueDto.new || [];
 	const oldUniqueKeys = uniqueDto.old || [];
-	if (newUniqueKeys.length === 0 && oldUniqueKeys.length === 0) {
-		return [];
-	}
-	const transitionToCompositeDto = wasCompositeUniqueKeyChangedInTransitionFromCompositeToRegular(collection);
-	if (transitionToCompositeDto.didTransitionHappen && !transitionToCompositeDto.wasUniqueKeyChangedInTransition) {
-		return [];
-	}
-	if (newUniqueKeys.length === oldUniqueKeys.length) {
-		const areKeyArraysEqual = _(oldUniqueKeys).differenceWith(newUniqueKeys, areKeysEqualExceptComment).isEmpty();
-		if (areKeyArraysEqual) {
-			return [];
-		}
-	}
+	const droppedUniqueKeys = _.differenceWith(oldUniqueKeys, newUniqueKeys, areKeysEqualExceptComment);
 
 	const collectionSchema = getSchemaOfAlterCollection(collection);
 	const fullTableName = getFullCollectionName(collectionSchema);
@@ -312,7 +193,7 @@ const getDropCompositeUniqueKeyScriptDtos = collection => {
 	const isContainerActivated = isParentContainerActivated(collection);
 	const isCollectionActivated = isContainerActivated && isObjectInDeltaModelActivated(collection);
 
-	return oldUniqueKeys
+	return droppedUniqueKeys
 		.map(oldUniqueKey => {
 			let constraintName = getDefaultConstraintName(entityName);
 			if (oldUniqueKey.constraintName) {
@@ -424,7 +305,7 @@ const getCreateRegularUniqueKeyDDLProviderConfig = (columnName, columnJsonSchema
 		include: includeColumns,
 		storageParameters,
 		tablespace: indexTablespace,
-		comment: constraintOptions?.[0]?.indexComment,
+		comment: constraintOptions?.[0]?.constraintName && constraintOptions[0].indexComment,
 		deferrable,
 		deferrableConstraintCheckTime,
 	};
@@ -439,121 +320,9 @@ const wasFieldChangedToBeARegularUniqueKey = (columnJsonSchema, collection) => {
 	const oldName = columnJsonSchema.compMod.oldField.name;
 	const oldColumnJsonSchema = collection.role.properties[oldName];
 
-	const isRegularUniqueKey = columnJsonSchema.unique && !columnJsonSchema.compositeUniqueKey;
 	const wasTheFieldAnyUniqueKey = oldColumnJsonSchema?.unique || oldColumnJsonSchema.compositeUniqueKey;
 
-	return isRegularUniqueKey && !wasTheFieldAnyUniqueKey;
-};
-
-/**
- * @param {AlterCollectionColumnDto} columnJsonSchema
- * @param {AlterCollectionDto} collection
- * @return {UniqueKeyTransitionDto}
- * */
-const wasRegularUniqueKeyChangedInTransitionFromCompositeToRegular = (columnJsonSchema, collection) => {
-	const oldName = columnJsonSchema.compMod.oldField.name;
-	const oldColumnJsonSchema = collection.role.properties[oldName];
-
-	const isRegularUniqueKey = columnJsonSchema.unique && !columnJsonSchema.compositeUniqueKey;
-	const wasTheFieldAnyUniqueKey = oldColumnJsonSchema?.unique || oldColumnJsonSchema.compositeUniqueKey;
-
-	if (!(isRegularUniqueKey && wasTheFieldAnyUniqueKey)) {
-		return UniqueKeyTransitionDto.noTransition();
-	}
-
-	/**
-	 * @type {AlterCollectionRoleCompModUniqueKey}
-	 * */
-	const uniqueDto = collection?.role?.compMod?.uniqueKey || {};
-	const newUniqueKeys = uniqueDto.new || [];
-	/**
-	 * @type {AlterCollectionRoleCompModUniqueKeyDto[]}
-	 * */
-	const oldUniqueKeys = uniqueDto.old || [];
-	const wasTheFieldACompositeUniqueKey = oldUniqueKeys.some(compUniqueKey =>
-		compUniqueKey.compositeUniqueKey?.some(unique => unique.keyId === oldColumnJsonSchema.GUID),
-	);
-	const isTheFieldACompositeUniqueKey = newUniqueKeys.some(compUniqueKey =>
-		compUniqueKey.compositeUniqueKey?.some(unique => unique.keyId === columnJsonSchema.GUID),
-	);
-
-	const wasCompositeUniqueKeyRemoved = wasTheFieldACompositeUniqueKey && !isTheFieldACompositeUniqueKey;
-
-	if (isRegularUniqueKey && wasCompositeUniqueKeyRemoved) {
-		// return compare custom properties and amount of columns.
-		// If there was a transition and amount of composite UniqueKey columns is not equal
-		// to amount of regular unique columns, we must recreate UniqueKey
-		const constraintOptions =
-			getCustomPropertiesOfRegularUniqueKeyForComparisonWithRegularUniqueKeyOptions(columnJsonSchema);
-		const areOptionsEqual = oldUniqueKeys.some(oldCompositeUniqueKey => {
-			if (oldCompositeUniqueKey.compositeUniqueKey?.length !== amountOfColumnsInRegularUniqueKey) {
-				return false;
-			}
-			const oldCompositeUniqueKeyAsRegularUniqueKeyOptions =
-				getCustomPropertiesOfCompositeUniqueKeyForComparisonWithRegularUniqueKeyOptions(oldCompositeUniqueKey);
-
-			return areConstraintOptionsEqual(oldCompositeUniqueKeyAsRegularUniqueKeyOptions, constraintOptions);
-		});
-		return UniqueKeyTransitionDto.transition(!areOptionsEqual);
-	}
-
-	return UniqueKeyTransitionDto.noTransition();
-};
-
-/**
- * @param {AlterCollectionColumnDto} columnJsonSchema
- * @param {AlterCollectionDto} collection
- * @return {UniqueKeyTransitionDto}
- * */
-const wasRegularUniqueKeyChangedInTransitionFromRegularToComposite = (columnJsonSchema, collection) => {
-	const oldName = columnJsonSchema.compMod.oldField.name;
-	const oldColumnJsonSchema = collection.role.properties[oldName];
-
-	const wasRegularUniqueKey = oldColumnJsonSchema.unique && !oldColumnJsonSchema.compositeUniqueKey;
-	const isTheFieldAnyUniqueKey = Boolean(columnJsonSchema?.unique);
-
-	if (!(wasRegularUniqueKey && isTheFieldAnyUniqueKey)) {
-		return UniqueKeyTransitionDto.noTransition();
-	}
-
-	/**
-	 * @type {AlterCollectionRoleCompModUniqueKey}
-	 * */
-	const uniqueDto = collection?.role?.compMod?.uniqueKey || {};
-	const newUniqueKeys = uniqueDto.new || [];
-	/**
-	 * @type {AlterCollectionRoleCompModUniqueKeyDto[]}
-	 * */
-	const oldUniqueKeys = uniqueDto.old || [];
-	const wasTheFieldACompositeUniqueKey = oldUniqueKeys.some(compUniqueKey =>
-		compUniqueKey.compositeUniqueKey?.some(unique => unique.keyId === oldColumnJsonSchema.GUID),
-	);
-	const isTheFieldACompositeUniqueKey = newUniqueKeys.some(compUniqueKey =>
-		compUniqueKey.compositeUniqueKey?.some(unique => unique.keyId === columnJsonSchema.GUID),
-	);
-
-	const wasCompositeUniqueKeyAdded = isTheFieldACompositeUniqueKey && !wasTheFieldACompositeUniqueKey;
-
-	if (wasRegularUniqueKey && wasCompositeUniqueKeyAdded) {
-		// return compare custom properties and amount of columns.
-		// If there was a transition and amount of composite UniqueKey columns is not equal
-		// to amount of regular unique columns, we must recreate UniqueKey
-		const constraintOptions =
-			getCustomPropertiesOfRegularUniqueKeyForComparisonWithRegularUniqueKeyOptions(oldColumnJsonSchema);
-		const areOptionsEqual = newUniqueKeys.some(oldCompositeUniqueKey => {
-			if (oldCompositeUniqueKey.compositeUniqueKey?.length !== amountOfColumnsInRegularUniqueKey) {
-				return false;
-			}
-			const oldCompositeUniqueKeyAsRegularUniqueKeyOptions =
-				getCustomPropertiesOfCompositeUniqueKeyForComparisonWithRegularUniqueKeyOptions(oldCompositeUniqueKey);
-
-			return areConstraintOptionsEqual(oldCompositeUniqueKeyAsRegularUniqueKeyOptions, constraintOptions);
-		});
-
-		return UniqueKeyTransitionDto.transition(!areOptionsEqual);
-	}
-
-	return UniqueKeyTransitionDto.noTransition();
+	return isRegularUniqueKey(columnJsonSchema) && !wasTheFieldAnyUniqueKey;
 };
 
 /**
@@ -565,10 +334,9 @@ const isFieldNoLongerARegularUniqueKey = (columnJsonSchema, collection) => {
 	const oldName = columnJsonSchema.compMod.oldField.name;
 
 	const oldJsonSchema = collection.role.properties[oldName];
-	const wasTheFieldARegularUniqueKey = oldJsonSchema?.unique && !oldJsonSchema?.compositeUniqueKey;
 
 	const isNotAnyUniqueKey = !columnJsonSchema.unique && !columnJsonSchema.compositeUniqueKey;
-	return wasTheFieldARegularUniqueKey && isNotAnyUniqueKey;
+	return isRegularUniqueKey(oldJsonSchema) && isNotAnyUniqueKey;
 };
 
 /**
@@ -580,10 +348,7 @@ const wasRegularUniqueKeyModified = (columnJsonSchema, collection) => {
 	const oldName = columnJsonSchema.compMod.oldField.name;
 	const oldJsonSchema = collection.role.properties[oldName] || {};
 
-	const isRegularUniqueKey = columnJsonSchema.unique && !columnJsonSchema.compositeUniqueKey;
-	const wasTheFieldARegularUniqueKey = oldJsonSchema?.unique && !oldJsonSchema?.compositeUniqueKey;
-
-	if (!(isRegularUniqueKey && wasTheFieldARegularUniqueKey)) {
+	if (!(isRegularUniqueKey(columnJsonSchema) && isRegularUniqueKey(oldJsonSchema))) {
 		return false;
 	}
 	const constraintOptions =
@@ -611,13 +376,6 @@ const getAddUniqueKeyScriptDtos = (collection, dbVersion) => {
 		.filter(([name, jsonSchema]) => {
 			if (wasFieldChangedToBeARegularUniqueKey(jsonSchema, collection)) {
 				return true;
-			}
-			const transitionToRegularDto = wasRegularUniqueKeyChangedInTransitionFromCompositeToRegular(
-				jsonSchema,
-				collection,
-			);
-			if (transitionToRegularDto.didTransitionHappen) {
-				return transitionToRegularDto.wasUniqueKeyChangedInTransition;
 			}
 			return wasRegularUniqueKeyModified(jsonSchema, collection);
 		})
@@ -657,13 +415,6 @@ const getDropUniqueKeyScriptDto = collection => {
 		.filter(([name, jsonSchema]) => {
 			if (isFieldNoLongerARegularUniqueKey(jsonSchema, collection)) {
 				return true;
-			}
-			const transitionToRegularDto = wasRegularUniqueKeyChangedInTransitionFromRegularToComposite(
-				jsonSchema,
-				collection,
-			);
-			if (transitionToRegularDto.didTransitionHappen) {
-				return transitionToRegularDto.wasUniqueKeyChangedInTransition;
 			}
 			return wasRegularUniqueKeyModified(jsonSchema, collection);
 		})
@@ -708,12 +459,84 @@ const sortModifyUniqueKeyConstraints = constraintDtos => {
 };
 
 /**
+ * @param {AlterCollectionColumnDto} column
+ * @return {AlterCollectionRoleCompModUniqueKeyDto[]}
+ * */
+const getTableKeysFromColumn = column => {
+	if (!isRegularUniqueKey(column)) {
+		return [];
+	}
+	const options = _.isEmpty(column.uniqueKeyOptions) ? [{}] : column.uniqueKeyOptions;
+
+	return options.map(option => ({ ...option, compositeUniqueKey: [{ keyId: column.GUID }] }));
+};
+
+/**
+ * @param {AlterCollectionColumnDto} column
+ * @return {AlterCollectionColumnDto}
+ * */
+const withoutColumnKey = column => ({ ...column, unique: false, compositeUniqueKey: true });
+
+/**
+ * A key on one column can be on the column in one model and on the table in the other one.
+ * Both are then compared on the table.
+ *
+ * @param {AlterCollectionDto} collection
+ * @return {AlterCollectionDto}
+ * */
+const moveUniqueKeysToTable = collection => {
+	const { role } = collection;
+	const movedColumns = _.toPairs(collection.properties)
+		.map(([name, newColumn]) => {
+			const oldName = newColumn.compMod?.oldField?.name;
+
+			return { name, newColumn, oldName, oldColumn: role.properties?.[oldName] };
+		})
+		.filter(
+			({ newColumn, oldColumn }) =>
+				(isRegularUniqueKey(newColumn) && oldColumn?.compositeUniqueKey) ||
+				(isRegularUniqueKey(oldColumn) && newColumn.compositeUniqueKey),
+		);
+	const uniqueKey = role.compMod?.uniqueKey;
+
+	return {
+		...collection,
+		properties: {
+			...collection.properties,
+			...Object.fromEntries(movedColumns.map(({ name, newColumn }) => [name, withoutColumnKey(newColumn)])),
+		},
+		role: {
+			...role,
+			properties: {
+				...role.properties,
+				...Object.fromEntries(
+					movedColumns.map(({ oldName, oldColumn }) => [oldName, withoutColumnKey(oldColumn)]),
+				),
+			},
+			compMod: {
+				...role.compMod,
+				uniqueKey: {
+					old: [
+						...movedColumns.flatMap(({ oldColumn }) => getTableKeysFromColumn(oldColumn)),
+						...(uniqueKey?.old || []),
+					],
+					new: [
+						...movedColumns.flatMap(({ newColumn }) => getTableKeysFromColumn(newColumn)),
+						...(uniqueKey?.new || []),
+					],
+				},
+			},
+		},
+	};
+};
+
+/**
  * @param {AlterCollectionDto} collection
  * @param {string} dbVersion
  * @return {Array<AlterScriptDto>}
  * */
 const getModifyUniqueKeyConstraintsScriptDtos = ({ collection: comparedCollection, dbVersion }) => {
-	const collection = alignColumnIds(comparedCollection);
+	const collection = moveUniqueKeysToTable(alignColumnIds(comparedCollection));
 	const modifyCompositeUniqueKeyScriptDtos = getModifyCompositeUniqueKeyScriptDtos(collection, dbVersion);
 	const modifyUniqueKeyScriptDtos = getModifyUniqueKeyScriptDtos(collection, dbVersion);
 

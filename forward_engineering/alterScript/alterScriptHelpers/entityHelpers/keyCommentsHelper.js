@@ -24,7 +24,11 @@ const ignoredProperties = ['GUID', 'id', 'indexComment'];
  * @return {boolean}
  * */
 const areKeysEqualExceptComment = (key, otherKey) => {
-	return _.isEqual(_.omit(key, ignoredProperties), _.omit(otherKey, ignoredProperties));
+	const [comparableKey, otherComparableKey] = [key, otherKey].map(item =>
+		_.omitBy(_.omit(item, ignoredProperties), value => !value || _.isEqual(value, [])),
+	);
+
+	return _.isEqual(comparableKey, otherComparableKey);
 };
 
 /**

@@ -217,11 +217,9 @@ const getCheckConstraint = constraint => {
 };
 
 const excludeConstraintIndexes = (tableIndexes, tableConstraints) => {
-	const constraintIndexNames = _.filter(tableConstraints, ({ constraint_type }) =>
-		['p', 'u'].includes(constraint_type),
-	).map(({ index_name }) => index_name);
+	const keyConstraints = _.filter(tableConstraints, ({ constraint_type }) => ['p', 'u'].includes(constraint_type));
 
-	return _.reject(tableIndexes, ({ indexname }) => constraintIndexNames.includes(indexname));
+	return _.differenceWith(tableIndexes, keyConstraints, ({ indexname }, { index_name }) => indexname === index_name);
 };
 
 const prepareTableIndexes = tableIndexesResult => {

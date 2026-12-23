@@ -41,24 +41,6 @@ class PrimaryKeyTransitionDto extends KeyTransitionDto {
 	}
 }
 
-class UniqueKeyTransitionDto extends KeyTransitionDto {
-	/**
-	 * @type {boolean | undefined}
-	 * */
-	wasUniqueKeyChangedInTransition;
-
-	/**
-	 * @param {boolean} wasUniqueKeyChangedInTransition
-	 * @return {UniqueKeyTransitionDto}
-	 * */
-	static transition(wasUniqueKeyChangedInTransition) {
-		return {
-			didTransitionHappen: true,
-			wasUniqueKeyChangedInTransition,
-		};
-	}
-}
-
 class KeyScriptModificationDto {
 	/**
 	 * @type {string}
@@ -104,5 +86,4 @@ class KeyScriptModificationDto {
 module.exports = {
 	KeyScriptModificationDto,
 	PrimaryKeyTransitionDto,
-	UniqueKeyTransitionDto,
 };
