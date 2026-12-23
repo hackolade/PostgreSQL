@@ -122,6 +122,45 @@ describe('ALTER script of a unique constraint that moves between the column and 
 		).toEqual([`${DROP} uq_ab;`, "COMMENT ON CONSTRAINT uq_a ON s.t IS 'New';"]);
 	});
 
+	const hiddenOnColumn = { ...onColumn, compositeUniqueKey: true };
+	const tableKeys = [getKey('uq_a', ['a']), getKey('uq_ab', ['a', 'b'])];
+
+	it('keeps a key that an older model has on a column of another key', () => {
+		expect(
+			getUniqueStatements({
+				oldColumn: hiddenOnColumn,
+				newColumn: onTable,
+				oldKeys: tableKeys.slice(1),
+				newKeys: tableKeys,
+			}),
+		).toEqual([]);
+		expect(
+			getUniqueStatements({
+				oldColumn: onTable,
+				newColumn: hiddenOnColumn,
+				oldKeys: tableKeys,
+				newKeys: tableKeys.slice(1),
+			}),
+		).toEqual([]);
+	});
+
+	it('only drops the other key of an older model', () => {
+		expect(
+			getUniqueStatements({ oldColumn: hiddenOnColumn, newColumn: onColumn, oldKeys: tableKeys.slice(1) }),
+		).toEqual([`${DROP} uq_ab;`]);
+	});
+
+	it('keeps the key when an empty option is missing in one model', () => {
+		const emptyOptions = { indexStorageParameters: '', indexTablespace: null, indexInclude: [] };
+
+		expect(
+			getUniqueStatements({
+				oldColumn: onColumn,
+				newColumn: { ...onColumn, uniqueKeyOptions: [{ constraintName: 'uq_a', ...emptyOptions }] },
+			}),
+		).toEqual([]);
+	});
+
 	it('recreates the key when its options changed', () => {
 		expect(
 			getUniqueStatements({
@@ -184,5 +223,17 @@ describe('ALTER script of a model that still has the index of a key', () => {
 
 		expect(drop).toBe('DROP INDEX IF EXISTS s.ix;');
 		expect(create).toMatch(/^CREATE INDEX ix ON s\.t USING HASH \( a/);
+	});
+
+	it('drops a separate index named in the leftover options of a column', () => {
+		const collection = getCollection({
+			oldColumns: { a: { GUID: '1', unique: false, uniqueKeyOptions: [{ constraintName: 'ix' }] } },
+			newColumns: {},
+			compMod: { Indxs: { old: [getIndex('1')], new: [] } },
+		});
+
+		expect(getStatements(getModifyIndexesScriptDtos({ collection, dbVersion: 'v17.x' }))).toEqual([
+			'DROP INDEX IF EXISTS s.ix;',
+		]);
 	});
 });

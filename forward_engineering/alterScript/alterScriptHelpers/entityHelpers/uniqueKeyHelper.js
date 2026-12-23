@@ -459,14 +459,26 @@ const sortModifyUniqueKeyConstraints = constraintDtos => {
 };
 
 /**
- * @param {AlterCollectionColumnDto} column
+ * Older models can have a key on a column that is also in a key of the table. It is not in their scripts,
+ * so it only counts when the other model has it too.
+ *
+ * @param {{
+ *     column: AlterCollectionColumnDto,
+ *     otherColumn: AlterCollectionColumnDto,
+ *     otherTableKeys?: AlterCollectionRoleCompModUniqueKeyDto[],
+ * }} params
  * @return {AlterCollectionRoleCompModUniqueKeyDto[]}
  * */
-const getTableKeysFromColumn = column => {
-	if (!isRegularUniqueKey(column)) {
+const getTableKeysFromColumn = ({ column, otherColumn, otherTableKeys = [] }) => {
+	if (!column.unique) {
 		return [];
 	}
-	const options = _.isEmpty(column.uniqueKeyOptions) ? [{}] : column.uniqueKeyOptions;
+	const otherColumnKeys = (isRegularUniqueKey(otherColumn) && otherColumn.uniqueKeyOptions) || [];
+	const otherNames = _.compact(_.map([...otherColumnKeys, ...otherTableKeys], 'constraintName'));
+	const columnOptions = _.isEmpty(column.uniqueKeyOptions) ? [{}] : column.uniqueKeyOptions;
+	const options = isRegularUniqueKey(column)
+		? columnOptions
+		: columnOptions.filter(({ constraintName }) => otherNames.includes(constraintName));
 
 	return options.map(option => ({ ...option, compositeUniqueKey: [{ keyId: column.GUID }] }));
 };
@@ -494,8 +506,9 @@ const moveUniqueKeysToTable = collection => {
 		})
 		.filter(
 			({ newColumn, oldColumn }) =>
-				(isRegularUniqueKey(newColumn) && oldColumn?.compositeUniqueKey) ||
-				(isRegularUniqueKey(oldColumn) && newColumn.compositeUniqueKey),
+				oldColumn &&
+				(newColumn.unique || oldColumn.unique) &&
+				(newColumn.compositeUniqueKey || oldColumn.compositeUniqueKey),
 		);
 	const uniqueKey = role.compMod?.uniqueKey;
 
@@ -517,11 +530,23 @@ const moveUniqueKeysToTable = collection => {
 				...role.compMod,
 				uniqueKey: {
 					old: [
-						...movedColumns.flatMap(({ oldColumn }) => getTableKeysFromColumn(oldColumn)),
+						...movedColumns.flatMap(({ oldColumn, newColumn }) =>
+							getTableKeysFromColumn({
+								column: oldColumn,
+								otherColumn: newColumn,
+								otherTableKeys: uniqueKey?.new,
+							}),
+						),
 						...(uniqueKey?.old || []),
 					],
 					new: [
-						...movedColumns.flatMap(({ newColumn }) => getTableKeysFromColumn(newColumn)),
+						...movedColumns.flatMap(({ oldColumn, newColumn }) =>
+							getTableKeysFromColumn({
+								column: newColumn,
+								otherColumn: oldColumn,
+								otherTableKeys: uniqueKey?.old,
+							}),
+						),
 						...(uniqueKey?.new || []),
 					],
 				},

@@ -90,8 +90,8 @@ const getKeyColumns = ({ keys, collection }) => {
 const getOldKeyConstraintNames = collection => {
 	const { compMod, ...role } = collection.role || {};
 	const columns = Object.values(compMod?.oldProperties || role.properties || {});
-	const columnKeys = columns.flatMap(({ primaryKeyOptions, uniqueKeyOptions }) =>
-		_.concat(primaryKeyOptions || [], uniqueKeyOptions || []),
+	const columnKeys = columns.flatMap(({ primaryKey, primaryKeyOptions, unique, uniqueKeyOptions }) =>
+		_.concat((primaryKey && primaryKeyOptions) || [], (unique && uniqueKeyOptions) || []),
 	);
 	const tableKeys = ['primaryKey', 'uniqueKey'].flatMap(
 		keyword => (compMod?.[keyword] ? compMod[keyword].old : role[keyword]) || [],
