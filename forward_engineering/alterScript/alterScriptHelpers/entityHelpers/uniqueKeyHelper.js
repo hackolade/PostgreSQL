@@ -21,6 +21,7 @@ const {
 	getId,
 } = require('../../../utils/general');
 const { areConstraintOptionsEqual } = require('./areConstraintOptionsEqual');
+const { areKeysEqualExceptComment, getModifyKeyCommentScriptDtos } = require('./keyCommentsHelper');
 
 const amountOfColumnsInRegularUniqueKey = 1;
 
@@ -187,6 +188,7 @@ const getConstraintNameForCompositeUniqueKey = (uniqueKey, entityName) => {
  *   }>,
  *   storageParameters: string,
  *   tablespace: string,
+ *   comment?: string,
  * }}
  * */
 const getCreateCompositeUniqueKeyDDLProviderConfig = (uniqueKey, entityName, entity, dbVersion) => {
@@ -218,6 +220,7 @@ const getCreateCompositeUniqueKeyDDLProviderConfig = (uniqueKey, entityName, ent
 		include: includeColumns,
 		storageParameters,
 		tablespace: indexTablespace,
+		comment: uniqueKey.indexComment,
 		deferrable,
 		deferrableConstraintCheckTime,
 	};
@@ -243,7 +246,7 @@ const getAddCompositeUniqueKeyScriptDtos = (collection, dbVersion) => {
 		return [];
 	}
 	if (newUniqueKeys.length === oldUniqueKeys.length) {
-		const areKeyArraysEqual = _(oldUniqueKeys).differenceWith(newUniqueKeys, _.isEqual).isEmpty();
+		const areKeyArraysEqual = _(oldUniqueKeys).differenceWith(newUniqueKeys, areKeysEqualExceptComment).isEmpty();
 		if (areKeyArraysEqual) {
 			return [];
 		}
@@ -268,7 +271,13 @@ const getAddCompositeUniqueKeyScriptDtos = (collection, dbVersion) => {
 				return null;
 			}
 			const statementDto = alterKeyConstraint(fullTableName, isCollectionActivated, ddlConfig);
-			return new KeyScriptModificationDto(statementDto.statement, fullTableName, false, statementDto.isActivated);
+			return new KeyScriptModificationDto(
+				statementDto.statement,
+				fullTableName,
+				false,
+				statementDto.isActivated,
+				ddlConfig.name,
+			);
 		})
 		.filter(scriptDto => Boolean(scriptDto?.script));
 };
@@ -289,7 +298,7 @@ const getDropCompositeUniqueKeyScriptDtos = collection => {
 		return [];
 	}
 	if (newUniqueKeys.length === oldUniqueKeys.length) {
-		const areKeyArraysEqual = _(oldUniqueKeys).differenceWith(newUniqueKeys, _.isEqual).isEmpty();
+		const areKeyArraysEqual = _(oldUniqueKeys).differenceWith(newUniqueKeys, areKeysEqualExceptComment).isEmpty();
 		if (areKeyArraysEqual) {
 			return [];
 		}
@@ -365,6 +374,7 @@ const getConstraintNameForRegularUniqueKey = (columnJsonSchema, entityName) => {
  *   }>,
  *   storageParameters: string,
  *   tablespace: string,
+ *   comment?: string,
  * }}
  * */
 const getCreateRegularUniqueKeyDDLProviderConfig = (columnName, columnJsonSchema, entityName, entity, dbVersion) => {
@@ -413,6 +423,7 @@ const getCreateRegularUniqueKeyDDLProviderConfig = (columnName, columnJsonSchema
 		include: includeColumns,
 		storageParameters,
 		tablespace: indexTablespace,
+		comment: constraintOptions?.[0]?.indexComment,
 		deferrable,
 		deferrableConstraintCheckTime,
 	};
@@ -618,7 +629,13 @@ const getAddUniqueKeyScriptDtos = (collection, dbVersion) => {
 				dbVersion,
 			);
 			const statementDto = alterKeyConstraint(fullTableName, isCollectionActivated, ddlConfig);
-			return new KeyScriptModificationDto(statementDto.statement, fullTableName, false, statementDto.isActivated);
+			return new KeyScriptModificationDto(
+				statementDto.statement,
+				fullTableName,
+				false,
+				statementDto.isActivated,
+				ddlConfig.name,
+			);
 		})
 		.filter(scriptDto => Boolean(scriptDto.script));
 };
@@ -701,7 +718,18 @@ const getModifyUniqueKeyConstraintsScriptDtos = ({ collection, dbVersion }) => {
 	const allDtos = [...modifyCompositeUniqueKeyScriptDtos, ...modifyUniqueKeyScriptDtos];
 	const sortedAllDtos = sortModifyUniqueKeyConstraints(allDtos);
 
-	return sortedAllDtos
+	const commentDtos = getModifyKeyCommentScriptDtos({
+		collection,
+		addedConstraintNames: _.compact(allDtos.map(dto => dto.addedConstraintName)),
+		keywords: {
+			flag: 'unique',
+			options: 'uniqueKeyOptions',
+			entityKeys: 'uniqueKey',
+			compositeKey: 'compositeUniqueKey',
+		},
+	});
+
+	return [...sortedAllDtos, ...commentDtos]
 		.map(dto => {
 			return AlterScriptDto.getInstance(
 				dto.script,

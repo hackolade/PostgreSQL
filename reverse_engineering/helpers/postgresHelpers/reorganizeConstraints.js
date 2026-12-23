@@ -84,6 +84,7 @@ const getOptions = key => {
 			indexStorageParameters: key.indexStorageParameters,
 			indexTablespace: key.indexTablespace,
 			indexComment: key.indexComment,
+			nullsDistinct: key.nullsDistinct,
 		},
 	];
 };

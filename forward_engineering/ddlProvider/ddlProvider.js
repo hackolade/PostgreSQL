@@ -26,6 +26,7 @@ const {
 	foreignActiveKeysToString,
 	getMultilineForeignKeys,
 	createKeyConstraint,
+	getKeyConstraintComments,
 	getConstraintsWarnings,
 	additionalPropertiesForForeignKey,
 	cleanCheckConstraint,
@@ -168,7 +169,11 @@ const ddlProvider = () => {
 				activatedConstraintsPrefix: addCommaPrefix('\n\t', shouldAddCommaPrefixToForeignKeysConstraints),
 			});
 
-			const columnDescriptions = '\n' + getColumnComments(tableName, columnDefinitions);
+			const columnAndKeyComments = [
+				getColumnComments(tableName, columnDefinitions),
+				getKeyConstraintComments({ keyConstraints, tableName, isParentActivated: isActivated }),
+			];
+			const columnDescriptions = '\n' + _.compact(columnAndKeyComments).join('\n');
 			const template = partitionOf ? templates.createTablePartitionOf : templates.createTable;
 
 			const checkConstraintPrefix =

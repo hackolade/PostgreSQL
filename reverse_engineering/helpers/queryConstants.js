@@ -415,6 +415,7 @@ const queryConstants = {
 	            pcon.conkey AS constraint_keys,
 	            pg_catalog.pg_get_expr(pcon.conbin, pcon.conrelid) AS expression,
 	            obj_description(pcon.oid, 'pg_constraint') AS description,
+	            pc.relname AS index_name,
 	            pc.reloptions AS storage_parameters,
 	            pt.spcname AS tablespace
 	        FROM pg_catalog.pg_constraint AS pcon

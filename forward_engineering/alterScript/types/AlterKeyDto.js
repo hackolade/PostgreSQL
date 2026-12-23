@@ -81,16 +81,23 @@ class KeyScriptModificationDto {
 	isActivated;
 
 	/**
+	 * @type {string | undefined}
+	 * */
+	addedConstraintName;
+
+	/**
 	 * @param {string} fullTableName
 	 * @param {string} script
 	 * @param {boolean} isDropScript
 	 * @param {boolean} isActivated
+	 * @param {string} [addedConstraintName]
 	 * */
-	constructor(script, fullTableName, isDropScript, isActivated) {
+	constructor(script, fullTableName, isDropScript, isActivated, addedConstraintName) {
 		this.script = script;
 		this.isDropScript = isDropScript;
 		this.fullTableName = fullTableName;
 		this.isActivated = isActivated;
+		this.addedConstraintName = addedConstraintName;
 	}
 }
 

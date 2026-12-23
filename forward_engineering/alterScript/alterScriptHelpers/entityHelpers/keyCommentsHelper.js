@@ -1,0 +1,103 @@
+const _ = require('lodash');
+const { KeyScriptModificationDto } = require('../../types/AlterKeyDto');
+const {
+	getFullCollectionName,
+	getSchemaOfAlterCollection,
+	checkAllKeysDeactivated,
+	isParentContainerActivated,
+	isObjectInDeltaModelActivated,
+} = require('../../../utils/general');
+const { getCommentOnConstraintStatement } = require('../../../ddlProvider/ddlHelpers/constraintsHelper');
+const keyHelper = require('../../../ddlProvider/ddlHelpers/keyHelper');
+
+/**
+ * @typedef {import('../../types/AlterCollectionDto').AlterCollectionDto} AlterCollectionDto
+ * @typedef {{ flag: string, options: string, entityKeys: string, compositeKey: string }} KeyKeywords
+ * @typedef {{ name: string, comment: string, isActivated: boolean }} KeyComment
+ */
+
+/**
+ * @param {Object} key
+ * @param {Object} otherKey
+ * @return {boolean}
+ * */
+const areKeysEqualExceptComment = (key, otherKey) => {
+	return _.isEqual(_.omit(key, 'indexComment'), _.omit(otherKey, 'indexComment'));
+};
+
+/**
+ * @param {{ columnJsonSchema?: Object, keywords: KeyKeywords }} params
+ * @return {KeyComment[]}
+ * */
+const getColumnKeyComments = ({ columnJsonSchema, keywords }) => {
+	if (!columnJsonSchema?.[keywords.flag] || columnJsonSchema[keywords.compositeKey]) {
+		return [];
+	}
+
+	return _.map(columnJsonSchema[keywords.options], ({ constraintName, indexComment }) => ({
+		name: constraintName,
+		comment: indexComment || '',
+		isActivated: columnJsonSchema.isActivated !== false,
+	}));
+};
+
+/**
+ * @param {{ keys?: Object[], collection: AlterCollectionDto, keywords: KeyKeywords }} params
+ * @return {KeyComment[]}
+ * */
+const getEntityKeyComments = ({ keys, collection, keywords }) => {
+	return _.map(keys, key => ({
+		name: key.constraintName,
+		comment: key.indexComment || '',
+		isActivated: !checkAllKeysDeactivated(keyHelper.getExistingKeys(key[keywords.compositeKey], collection.role)),
+	}));
+};
+
+/**
+ * Comments of the constraints that stay in place. A constraint that is added or recreated already has its comment.
+ *
+ * @param {{ collection: AlterCollectionDto, addedConstraintNames: string[], keywords: KeyKeywords }} params
+ * @return {KeyScriptModificationDto[]}
+ * */
+const getModifyKeyCommentScriptDtos = ({ collection, addedConstraintNames, keywords }) => {
+	const columns = Object.values(collection.properties || {});
+	const entityKeys = collection.role?.compMod?.[keywords.entityKeys];
+
+	const newKeyComments = [
+		...columns.flatMap(columnJsonSchema => getColumnKeyComments({ columnJsonSchema, keywords })),
+		...getEntityKeyComments({ keys: entityKeys?.new, collection, keywords }),
+	];
+	const oldKeyComments = [
+		...columns.flatMap(({ compMod }) =>
+			getColumnKeyComments({
+				columnJsonSchema: collection.role?.properties?.[compMod?.oldField?.name],
+				keywords,
+			}),
+		),
+		...getEntityKeyComments({ keys: entityKeys?.old, collection, keywords }),
+	];
+
+	const tableName = getFullCollectionName(getSchemaOfAlterCollection(collection));
+	const isCollectionActivated = isParentContainerActivated(collection) && isObjectInDeltaModelActivated(collection);
+
+	return newKeyComments
+		.filter(({ name }) => name && !addedConstraintNames.includes(name))
+		.map(({ name, comment, isActivated }) => {
+			const oldKeyComment = oldKeyComments.find(oldKey => oldKey.name === name);
+
+			if (!oldKeyComment || oldKeyComment.comment === comment) {
+				return null;
+			}
+
+			const isRemoved = !comment;
+			const script = getCommentOnConstraintStatement({ constraintName: name, tableName, comment, isRemoved });
+
+			return new KeyScriptModificationDto(script, tableName, isRemoved, isCollectionActivated && isActivated);
+		})
+		.filter(Boolean);
+};
+
+module.exports = {
+	areKeysEqualExceptComment,
+	getModifyKeyCommentScriptDtos,
+};

@@ -194,7 +194,7 @@ it.fails('HCK-19202: writes ON COMMIT of a temporary table', () => {
 	expect(createTable({ temporary: true, on_commit: 'DROP' })).toMatch(/\) ON COMMIT DROP;\n$/u);
 });
 
-it.fails('HCK-19206: writes the comment of a key constraint', () => {
+it('writes the comment of a key constraint', () => {
 	expect(
 		createTable({
 			keyConstraints: [

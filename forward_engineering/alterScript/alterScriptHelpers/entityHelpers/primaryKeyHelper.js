@@ -20,6 +20,7 @@ const {
 const { alterKeyConstraint, dropKeyConstraint } = require('../../../ddlProvider/ddlHelpers/constraintsHelper');
 const keyHelper = require('../../../ddlProvider/ddlHelpers/keyHelper');
 const { areConstraintOptionsEqual } = require('./areConstraintOptionsEqual');
+const { areKeysEqualExceptComment, getModifyKeyCommentScriptDtos } = require('./keyCommentsHelper');
 
 const amountOfColumnsInRegularPk = 1;
 
@@ -183,6 +184,7 @@ const getConstraintNameForCompositePk = (primaryKey, entityName) => {
  *   }>,
  *   storageParameters: string,
  *   tablespace: string,
+ *   comment?: string,
  * }}
  * */
 const getCreateCompositePKDDLProviderConfig = (primaryKey, entityName, entity) => {
@@ -209,6 +211,7 @@ const getCreateCompositePKDDLProviderConfig = (primaryKey, entityName, entity) =
 		include: includeColumns,
 		storageParameters,
 		tablespace: indexTablespace,
+		comment: primaryKey.indexComment,
 	};
 };
 
@@ -231,7 +234,7 @@ const getAddCompositePkScriptDtos = collection => {
 		return [];
 	}
 	if (newPrimaryKeys.length === oldPrimaryKeys.length) {
-		const areKeyArraysEqual = _(oldPrimaryKeys).differenceWith(newPrimaryKeys, _.isEqual).isEmpty();
+		const areKeyArraysEqual = _(oldPrimaryKeys).differenceWith(newPrimaryKeys, areKeysEqualExceptComment).isEmpty();
 		if (areKeyArraysEqual) {
 			return [];
 		}
@@ -251,7 +254,13 @@ const getAddCompositePkScriptDtos = collection => {
 				return null;
 			}
 			const statementDto = alterKeyConstraint(fullTableName, isCollectionActivated, ddlConfig);
-			return new KeyScriptModificationDto(statementDto.statement, fullTableName, false, statementDto.isActivated);
+			return new KeyScriptModificationDto(
+				statementDto.statement,
+				fullTableName,
+				false,
+				statementDto.isActivated,
+				ddlConfig.name,
+			);
 		})
 		.filter(scriptDto => Boolean(scriptDto?.script));
 };
@@ -272,7 +281,7 @@ const getDropCompositePkScriptDtos = collection => {
 		return [];
 	}
 	if (newPrimaryKeys.length === oldPrimaryKeys.length) {
-		const areKeyArraysEqual = _(oldPrimaryKeys).differenceWith(newPrimaryKeys, _.isEqual).isEmpty();
+		const areKeyArraysEqual = _(oldPrimaryKeys).differenceWith(newPrimaryKeys, areKeysEqualExceptComment).isEmpty();
 		if (areKeyArraysEqual) {
 			return [];
 		}
@@ -346,6 +355,7 @@ const getConstraintNameForRegularPk = (columnJsonSchema, entityName) => {
  *   }>,
  *   storageParameters: string,
  *   tablespace: string,
+ *   comment?: string,
  * }}
  * */
 const getCreateRegularPKDDLProviderConfig = (columnName, columnJsonSchema, entityName, entity) => {
@@ -384,6 +394,7 @@ const getCreateRegularPKDDLProviderConfig = (columnName, columnJsonSchema, entit
 		include: includeColumns,
 		storageParameters,
 		tablespace: indexTablespace,
+		comment: constraintOptions?.[0]?.indexComment,
 	};
 };
 
@@ -575,7 +586,13 @@ const getAddPkScriptDtos = collection => {
 		.map(([name, jsonSchema]) => {
 			const ddlConfig = getCreateRegularPKDDLProviderConfig(name, jsonSchema, entityName, collection);
 			const statementDto = alterKeyConstraint(fullTableName, isCollectionActivated, ddlConfig);
-			return new KeyScriptModificationDto(statementDto.statement, fullTableName, false, statementDto.isActivated);
+			return new KeyScriptModificationDto(
+				statementDto.statement,
+				fullTableName,
+				false,
+				statementDto.isActivated,
+				ddlConfig.name,
+			);
 		})
 		.filter(scriptDto => Boolean(scriptDto.script));
 };
@@ -656,7 +673,18 @@ const getModifyPkConstraintsScriptDtos = collection => {
 	const allDtos = [...modifyCompositePkScriptDtos, ...modifyPkScriptDtos];
 	const sortedAllDtos = sortModifyPkConstraints(allDtos);
 
-	return sortedAllDtos
+	const commentDtos = getModifyKeyCommentScriptDtos({
+		collection,
+		addedConstraintNames: _.compact(allDtos.map(dto => dto.addedConstraintName)),
+		keywords: {
+			flag: 'primaryKey',
+			options: 'primaryKeyOptions',
+			entityKeys: 'primaryKey',
+			compositeKey: 'compositePrimaryKey',
+		},
+	});
+
+	return [...sortedAllDtos, ...commentDtos]
 		.map(dto => {
 			return AlterScriptDto.getInstance(
 				dto.script,
