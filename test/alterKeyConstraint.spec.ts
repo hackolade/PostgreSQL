@@ -161,6 +161,33 @@ describe('ALTER script of a unique constraint that moves between the column and 
 		).toEqual([]);
 	});
 
+	it.each([
+		{ difference: 'the alternate key flag', options: { alternateKey: true } },
+		{ difference: 'an empty column type', options: { compositeUniqueKey: [{ keyId: '1', type: '' }] } },
+	])('keeps the key when only $difference differs', ({ options }) => {
+		const newKeys = [getKey('uq_a', ['a'], options)];
+
+		expect(getUniqueStatements({ oldColumn: onColumn, newColumn: onTable, newKeys })).toEqual([]);
+		expect(
+			getUniqueStatements({
+				oldColumn: onTable,
+				newColumn: onTable,
+				oldKeys: [getKey('uq_a', ['a'])],
+				newKeys,
+			}),
+		).toEqual([]);
+	});
+
+	it('uses the key of the table when an older model also has it on the column', () => {
+		expect(
+			getUniqueStatements({
+				oldColumn: onColumn,
+				newColumn: hiddenOnColumn,
+				newKeys: [getKey('uq_a', ['a', 'b'])],
+			}),
+		).toEqual([`${DROP} uq_a;`, `${ADD} uq_a UNIQUE ( a, b );`]);
+	});
+
 	it('recreates the key when its options changed', () => {
 		expect(
 			getUniqueStatements({
@@ -169,6 +196,109 @@ describe('ALTER script of a unique constraint that moves between the column and 
 				newKeys: [getKey('uq_a', ['a'], { indexStorageParameters: 'fillfactor=70' })],
 			}),
 		).toEqual([`${DROP} uq_a;`, `${ADD} uq_a UNIQUE ( a ) WITH (fillfactor=70);`]);
+	});
+});
+
+describe('ALTER script of the unique constraints of a column', () => {
+	const getColumn = (...uniqueKeyOptions) => ({ GUID: '1', unique: true, uniqueKeyOptions });
+	const getColumnStatements = (oldColumn, newColumn) =>
+		getStatements(
+			getModifyUniqueKeyConstraintsScriptDtos({
+				collection: getCollection({ oldColumns: { a: oldColumn }, newColumns: { a: newColumn } }),
+				dbVersion: 'v17.x',
+			}),
+		);
+	const ADD = 'ALTER TABLE IF EXISTS s.t ADD CONSTRAINT';
+	const DROP = 'ALTER TABLE IF EXISTS s.t DROP CONSTRAINT IF EXISTS';
+	const first = { constraintName: 'uq_1' };
+	const second = { constraintName: 'uq_2' };
+
+	it('only changes the second one', () => {
+		expect(
+			getColumnStatements(
+				getColumn(first, second),
+				getColumn(first, { ...second, indexStorageParameters: 'fillfactor=70' }),
+			),
+		).toEqual([`${DROP} uq_2;`, `${ADD} uq_2 UNIQUE ( a ) WITH (fillfactor=70);`]);
+	});
+
+	it('drops all of them', () => {
+		expect(getColumnStatements(getColumn(first, second), { GUID: '1', unique: false })).toEqual([
+			`${DROP} uq_1;`,
+			`${DROP} uq_2;`,
+		]);
+	});
+
+	it('recreates the one that becomes deferrable', () => {
+		expect(getColumnStatements(getColumn(first), getColumn({ ...first, deferrable: 'DEFERRABLE' }))).toEqual([
+			`${DROP} uq_1;`,
+			`${ADD} uq_1 UNIQUE ( a ) DEFERRABLE;`,
+		]);
+	});
+
+	it('keeps the one without a name when its options are missing', () => {
+		expect(getColumnStatements({ GUID: '1', unique: true }, getColumn({}))).toEqual([]);
+	});
+});
+
+describe('ALTER script when a renamed column takes the name of a deleted column', () => {
+	const getCollectionWithRename = compMod => {
+		const collection = getCollection({
+			oldColumns: { a: { GUID: '1' }, b: { GUID: '2' }, c: { GUID: '3' } },
+			newColumns: { a: { GUID: '2' } },
+			compMod: {
+				newProperties: [
+					{ id: '2', name: 'a' },
+					{ id: '3', name: 'c' },
+				],
+				...compMod,
+			},
+		});
+		collection.properties.a.compMod.oldField.name = 'b';
+
+		return collection;
+	};
+	const oldColumns = [{ keyId: '1' }, { keyId: '3' }];
+	const newColumns = [{ keyId: '2' }, { keyId: '3' }];
+
+	it('recreates the unique constraint', () => {
+		const collection = getCollectionWithRename({
+			uniqueKey: {
+				old: [{ constraintName: 'k', compositeUniqueKey: oldColumns }],
+				new: [{ constraintName: 'k', compositeUniqueKey: newColumns }],
+			},
+		});
+
+		expect(getStatements(getModifyUniqueKeyConstraintsScriptDtos({ collection, dbVersion: 'v17.x' }))).toEqual([
+			'ALTER TABLE IF EXISTS s.t DROP CONSTRAINT IF EXISTS k;',
+			'ALTER TABLE IF EXISTS s.t ADD CONSTRAINT k UNIQUE ( a, c );',
+		]);
+	});
+
+	it('recreates the primary key', () => {
+		const collection = getCollectionWithRename({
+			primaryKey: {
+				old: [{ constraintName: 'k', compositePrimaryKey: oldColumns }],
+				new: [{ constraintName: 'k', compositePrimaryKey: newColumns }],
+			},
+		});
+
+		expect(getStatements(getModifyPkConstraintsScriptDtos(collection))).toEqual([
+			'ALTER TABLE IF EXISTS s.t DROP CONSTRAINT IF EXISTS k;',
+			'ALTER TABLE IF EXISTS s.t ADD CONSTRAINT k PRIMARY KEY ( a, c );',
+		]);
+	});
+
+	it('recreates the index', () => {
+		const index = { id: 'ix', indxName: 'ix', isActivated: true, index_method: 'btree' };
+		const collection = getCollectionWithRename({
+			Indxs: { old: [{ ...index, columns: oldColumns }], new: [{ ...index, columns: newColumns }] },
+		});
+
+		expect(getStatements(getModifyIndexesScriptDtos({ collection, dbVersion: 'v17.x' }))).toEqual([
+			'DROP INDEX IF EXISTS s.ix;',
+			expect.stringMatching(/^CREATE INDEX ix ON s\.t USING BTREE \( a.*, c/),
+		]);
 	});
 });
 

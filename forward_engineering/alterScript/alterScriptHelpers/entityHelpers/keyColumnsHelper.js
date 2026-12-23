@@ -36,6 +36,12 @@ const getComparedColumns = collection => {
  * */
 const getNewIdsByOldIds = collection => {
 	const { oldColumns, newColumns } = getComparedColumns(collection);
+	const newIds = new Set(Object.values(newColumns).map(({ GUID }) => GUID));
+	const areIdsComparable = Object.values(oldColumns).some(({ GUID }) => newIds.has(GUID));
+
+	if (areIdsComparable) {
+		return new Map();
+	}
 	const newNamesByOldNames = Object.fromEntries(
 		_.map(collection.properties, ({ compMod }) => [compMod?.oldField?.name, compMod?.newField?.name]),
 	);
@@ -51,6 +57,7 @@ const getNewIdsByOldIds = collection => {
 
 /**
  * The two compared models can have different ids for the same column. The returned collection only has the new ones.
+ * When the models share ids, a column can have the name of a deleted one, so only the ids tell them apart.
  *
  * @param {AlterCollectionDto} collection
  * @return {AlterCollectionDto}

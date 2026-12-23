@@ -8,7 +8,7 @@ const {
 	isObjectInDeltaModelActivated,
 } = require('../../../utils/general');
 const { getCommentOnConstraintStatement } = require('../../../ddlProvider/ddlHelpers/constraintsHelper');
-const { omitEmptyOptions } = require('./areConstraintOptionsEqual');
+const { getComparableOptions } = require('./areConstraintOptionsEqual');
 const { getKeyColumns } = require('./keyColumnsHelper');
 
 /**
@@ -17,7 +17,7 @@ const { getKeyColumns } = require('./keyColumnsHelper');
  * @typedef {{ name: string, comment: string, isActivated: boolean }} KeyComment
  */
 
-const ignoredProperties = ['GUID', 'id', 'indexComment'];
+const ignoredProperties = ['GUID', 'id', 'indexComment', 'alternateKey'];
 
 /**
  * @param {Object} key
@@ -26,7 +26,7 @@ const ignoredProperties = ['GUID', 'id', 'indexComment'];
  * */
 const areKeysEqualExceptComment = (key, otherKey) => {
 	const [comparableKey, otherComparableKey] = [key, otherKey].map(item =>
-		omitEmptyOptions(_.omit(item, ignoredProperties)),
+		getComparableOptions(_.omit(item, ignoredProperties)),
 	);
 
 	return _.isEqual(comparableKey, otherComparableKey);

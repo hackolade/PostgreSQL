@@ -5,7 +5,11 @@ const { AlterCollectionColumnKeyOptionDto } = require('../../types/AlterCollecti
  * @param {Object} options
  * @returns {Object}
  */
-const omitEmptyOptions = options => _.omitBy(options, value => !value || _.isEqual(value, []));
+const getComparableOptions = options => {
+	const definedOptions = _.omitBy(options, value => !value || _.isEqual(value, []));
+
+	return _.mapValues(definedOptions, value => (Array.isArray(value) ? _.map(value, 'keyId') : value));
+};
 
 /**
  * @param {Array<Partial<AlterCollectionColumnKeyOptionDto>>} oldConstraintOptions
@@ -17,7 +21,7 @@ const areConstraintOptionsEqual = (oldConstraintOptions = [], constraintOptions 
 		oldConstraintOptions.length === constraintOptions.length &&
 		_(oldConstraintOptions)
 			.differenceWith(constraintOptions, (oldOptions, options) =>
-				_.isEqual(omitEmptyOptions(oldOptions), omitEmptyOptions(options)),
+				_.isEqual(getComparableOptions(oldOptions), getComparableOptions(options)),
 			)
 			.isEmpty()
 	);
@@ -25,5 +29,5 @@ const areConstraintOptionsEqual = (oldConstraintOptions = [], constraintOptions 
 
 module.exports = {
 	areConstraintOptionsEqual,
-	omitEmptyOptions,
+	getComparableOptions,
 };
