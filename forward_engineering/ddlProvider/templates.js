@@ -24,7 +24,8 @@ module.exports = {
 	checkConstraint: '${name} CHECK (${expression})${noInherit}',
 
 	createForeignKeyConstraint:
-		'${name} FOREIGN KEY (${foreignKey}) REFERENCES ${primaryTable} (${primaryKey})${match}${onDelete}${onUpdate}${deferrable}${deferrableConstraintCheckTime}',
+		'${name} FOREIGN KEY (${foreignKey})\n' +
+		'\t\tREFERENCES ${primaryTable} (${primaryKey})${match}${onDelete}${onUpdate}${deferrable}${deferrableConstraintCheckTime}',
 
 	createKeyConstraint:
 		'${constraintName}${keyType}${columns}${includeNonKey}${storageParameters}${tablespace}${deferrable}${deferrableConstraintCheckTime}',
