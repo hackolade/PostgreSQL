@@ -2,7 +2,7 @@ const _ = require('lodash');
 const { getModifyViewCommentsScriptDtos } = require('./viewHelpers/commentsHelper');
 const { getRenameViewScriptDtos } = require('./viewHelpers/nameHelper');
 const { AlterScriptDto, SCRIPT_TYPE } = require('../types/AlterScriptDto');
-const { wrapInQuotes, getId, isViewActivated } = require('../../utils/general');
+const { wrapInQuotes, getId, isViewActivated, isMaterializedView } = require('../../utils/general');
 
 const getKeys = ({ view, collectionRefsDefinitionsMap, ddlProvider, app }) => {
 	const { mapProperties } = app.require('@hackolade/ddl-fe-utils');
@@ -79,7 +79,9 @@ const getDeleteViewScriptDto = app => view => {
 	const ddlProvider = require('../../ddlProvider/ddlProvider')(null, null, app);
 	const viewName = wrapInQuotes(view.code || view.name);
 
-	const script = ddlProvider.dropView(viewName);
+	const script = isMaterializedView(view)
+		? ddlProvider.dropMaterializedView(viewName)
+		: ddlProvider.dropView(viewName);
 	return AlterScriptDto.getInstance(script, isViewActivated(view), true, SCRIPT_TYPE.dropView, getId(view));
 };
 

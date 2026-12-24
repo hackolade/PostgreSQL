@@ -53,16 +53,7 @@ const { getTriggersScript, hydrateTriggers } = require('./ddlHelpers/triggerHelp
 const { isInterval } = require('./ddlHelpers/typeHelper');
 const { getLocaleProperties } = require('./ddlHelpers/databaseHelper');
 const materializedViewHelper = require('./ddlHelpers/materializedViewHelper');
-
-const getCheckOption = viewData => {
-	if (viewData.withCheckOption && viewData.checkTestingScope) {
-		return `\n\tWITH ${viewData.checkTestingScope} CHECK OPTION`;
-	}
-	if (viewData.withCheckOption) {
-		return '\n\tWITH CHECK OPTION';
-	}
-	return '';
-};
+const { getCheckOption, getRecursiveClause } = require('./ddlHelpers/viewHelper');
 
 const ddlProvider = () => {
 	return {
@@ -489,7 +480,7 @@ const ddlProvider = () => {
 			const viewName = getNamePrefixedWithSchemaName(viewData.name, viewData.schemaName);
 
 			const comment = assignTemplates(templates.comment, {
-				object: 'VIEW',
+				object: viewData.materialized ? 'MATERIALIZED VIEW' : 'VIEW',
 				objectName: viewName,
 				comment: wrapComment(viewData.comment),
 			});
@@ -497,6 +488,10 @@ const ddlProvider = () => {
 			const isActivated = isViewActivated(viewData, { isActivated: viewIsActivated });
 			const deactivatedWholeStatement = !isActivated;
 			const { columns, tables } = getViewData(viewData.keys);
+
+			if (_.isEmpty(tables) && !_.trim(viewData.selectStatement)) {
+				return '';
+			}
 			let columnsAsString = columns.map(column => column.statement).join(',\n\t\t');
 
 			if (!deactivatedWholeStatement) {
@@ -518,9 +513,11 @@ const ddlProvider = () => {
 						keys: columnsAsString,
 					});
 
-			const check_option = viewData.viewOptions?.check_option
-				? `check_option=${viewData.viewOptions?.check_option}`
-				: '';
+			const recursiveClause = getRecursiveClause({ viewData, isActivated });
+			const { checkOptionParameter, checkOptionClause } = getCheckOption({
+				viewData,
+				isRecursive: Boolean(recursiveClause.recursive),
+			});
 			const security_barrier = viewData.viewOptions?.security_barrier ? `security_barrier` : '';
 			const dbVersionWhereSecurityInvokerAppeared = 15;
 			const security_invoker =
@@ -529,8 +526,8 @@ const ddlProvider = () => {
 					? 'security_invoker'
 					: '';
 			const withOptions =
-				check_option || security_barrier || security_invoker
-					? `\n\tWITH (${_.compact([check_option, security_barrier, security_invoker]).join(',')})`
+				checkOptionParameter || security_barrier || security_invoker
+					? `\n\tWITH (${_.compact([checkOptionParameter, security_barrier, security_invoker]).join(',')})`
 					: '';
 
 			if (viewData.materialized) {
@@ -553,7 +550,8 @@ const ddlProvider = () => {
 				name: viewName,
 				orReplace: viewData.orReplace ? ' OR REPLACE' : '',
 				temporary: viewData.temporary ? ' TEMPORARY' : '',
-				checkOption: getCheckOption(viewData),
+				...recursiveClause,
+				checkOption: checkOptionClause,
 				comment: viewData.comment ? comment : '',
 				withOptions,
 				selectStatement,
@@ -585,6 +583,14 @@ const ddlProvider = () => {
 				viewName,
 			};
 			return assignTemplates(templates.dropView, templatesConfig);
+		},
+
+		/**
+		 * @param viewName {string}
+		 * @return string
+		 * */
+		dropMaterializedView(viewName) {
+			return assignTemplates(templates.dropMaterializedView, { viewName });
 		},
 
 		createViewIndex() {

@@ -25,11 +25,13 @@ const generateCreateViewScript = (viewName, selectStatement) => {
 };
 
 const prepareViewData = ({ viewData, viewOptions, triggers, tableToastOptions, selectStatement }) => {
+	const options = _.fromPairs(_.map(viewOptions?.view_options, splitByEqualitySymbol));
+	const checkOption = viewData?.check_option ?? (options.check_option && _.toUpper(options.check_option));
 	const data = {
 		selectStatement,
-		withCheckOption: viewData?.check_option !== 'NONE' || _.isNil(viewData?.check_option),
-		checkTestingScope: getCheckTestingScope(viewData?.check_option),
-		viewOptions: _.fromPairs(_.map(viewOptions?.view_options, splitByEqualitySymbol)),
+		withCheckOption: hasCheckOption(checkOption),
+		checkTestingScope: getCheckTestingScope(checkOption),
+		viewOptions: _.omit(options, 'check_option'),
 		temporary: viewOptions?.persistence === 't',
 		recursive: isViewRecursive(selectStatement),
 		description: viewOptions?.description,
@@ -49,6 +51,8 @@ const prepareMaterializedViewData = ({ viewData, viewOptions, tableToastOptions 
 		}),
 	};
 };
+
+const hasCheckOption = check_option => Boolean(check_option) && check_option !== 'NONE';
 
 const getCheckTestingScope = check_option => {
 	if (check_option === 'NONE') {
