@@ -14,6 +14,7 @@ const {
 	getWithOptions,
 	getCommentOnIndexStatement,
 } = require('../../../ddlProvider/ddlHelpers/indexHelper');
+const { alignColumnIds, getComparedColumns, getOldKeyConstraintNames } = require('./keyColumnsHelper');
 const assignTemplates = require('../../../utils/assignTemplates');
 const templates = require('../../../ddlProvider/templates');
 
@@ -30,9 +31,11 @@ const templates = require('../../../ddlProvider/templates');
  * @return {string | undefined}
  * */
 const getColumnNameById = ({ columnId, collection }) => {
-	const rolePropertiesEntries = _.toPairs(collection?.role?.properties || collection?.properties || {}).map(
-		([name, value]) => ({ ...value, name }),
-	);
+	const { newProperties } = collection?.role?.compMod || {};
+	const columns = newProperties
+		? getComparedColumns(collection).newColumns
+		: collection?.role?.properties || collection?.properties || {};
+	const rolePropertiesEntries = Object.entries(columns).map(([name, value]) => ({ ...value, name }));
 	const oldProperties = (collection?.role?.compMod?.oldProperties || []).map(property => ({
 		...property,
 		GUID: property.id,
@@ -268,7 +271,10 @@ const getDeletedIndexesScriptDtos = ({ collection, additionalDataForDdlProvider 
 	const newIndexes = collection?.role?.compMod?.Indxs?.new || [];
 	const oldIndexes = collection?.role?.compMod?.Indxs?.old || [];
 
+	const keyConstraintNames = getOldKeyConstraintNames(collection);
+
 	return oldIndexes
+		.filter(({ indxName }) => !keyConstraintNames.includes(indxName))
 		.filter(oldIndex => {
 			const correspondingNewIndex = newIndexes.find(newIndex =>
 				areOldIndexDtoAndNewIndexDtoDescribingSameDatabaseIndex({
@@ -466,7 +472,8 @@ const getModifiedIndexesScriptDtos = ({ collection, additionalDataForDdlProvider
  * @param {string} dbVersion
  * @return {Array<AlterScriptDto>}
  * */
-const getModifyIndexesScriptDtos = ({ collection, dbVersion }) => {
+const getModifyIndexesScriptDtos = ({ collection: comparedCollection, dbVersion }) => {
+	const collection = alignColumnIds(comparedCollection);
 	const additionalDataForDdlProvider = getAdditionalDataForDdlProvider({ dbVersion, collection });
 
 	const deletedIndexesScriptDtos = getDeletedIndexesScriptDtos({

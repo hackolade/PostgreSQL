@@ -219,6 +219,21 @@ const getColumnsList = (columns, isAllColumnsDeactivated, isParentActivated, map
 		: ' (' + columns.map(mapColumn).join(', ') + ')';
 };
 
+const getMultilineColumnsList = ({
+	columns,
+	isAllColumnsDeactivated,
+	isParentActivated,
+	mapColumn = columnMapToString,
+}) => {
+	const shouldCommentDeactivated = !isAllColumnsDeactivated && isParentActivated;
+	const { activatedItems, deactivatedItems } = divideIntoActivatedAndDeactivated(columns, mapColumn);
+	const items = shouldCommentDeactivated ? activatedItems : columns.map(mapColumn);
+	const deactivatedItemsComment =
+		shouldCommentDeactivated && deactivatedItems.length ? `\n\t\t/* ${deactivatedItems.join(', ')} */` : '';
+
+	return ` (\n\t\t${items.join(',\n\t\t')}${deactivatedItemsComment}\n\t)`;
+};
+
 const getKeyWithAlias = key => {
 	if (!key) {
 		return '';
@@ -432,6 +447,7 @@ module.exports = {
 	getNamePrefixedWithSchemaName,
 	wrapInQuotes,
 	getColumnsList,
+	getMultilineColumnsList,
 	getViewData,
 	getSchemaOfAlterCollection,
 	getFullCollectionName,

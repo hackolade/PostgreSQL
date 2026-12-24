@@ -60,13 +60,75 @@ it('marks a deactivated foreign key', () => {
 it('writes a separate foreign key', () => {
 	expect(ddlProvider.createForeignKey(relationship(), dbData, schemaData)).toEqual({
 		statement:
-			'ALTER TABLE IF EXISTS s.child ADD CONSTRAINT fk_child_parent FOREIGN KEY (parent_id) REFERENCES s.parent(id);',
+			'ALTER TABLE IF EXISTS s.child\n\tADD CONSTRAINT fk_child_parent\n\tFOREIGN KEY (\n\t\tparent_id\n\t)\n\tREFERENCES s.parent (\n\t\tid\n\t);',
 		isActivated: true,
 	});
 });
 
 it.fails('HCK-19176: writes a separate foreign key without a name', () => {
 	expect(ddlProvider.createForeignKey(relationship({ name: '' }), dbData, schemaData).statement).toBe(
-		'ALTER TABLE IF EXISTS s.child ADD FOREIGN KEY (parent_id) REFERENCES s.parent(id);',
+		'ALTER TABLE IF EXISTS s.child\n\tADD FOREIGN KEY (\n\t\tparent_id\n\t)\n\tREFERENCES s.parent (\n\t\tid\n\t);',
 	);
+});
+
+it('writes each clause of a separate composite foreign key on its own line', () => {
+	const keys = [
+		{ name: 'a', isActivated: true },
+		{ name: 'order', isActivated: true },
+		{ name: 'c', isActivated: false },
+	];
+
+	expect(
+		ddlProvider.createForeignKey(
+			relationship({
+				foreignKey: keys,
+				primaryKey: keys,
+				customProperties: {
+					relationshipOnDelete: 'CASCADE',
+					relationshipOnUpdate: 'NO ACTION',
+					relationshipMatch: 'FULL',
+					deferrable: 'DEFERRABLE',
+					deferrableConstraintCheckTime: 'INITIALLY DEFERRED',
+				},
+			}),
+			dbData,
+			schemaData,
+		),
+	).toEqual({
+		statement: [
+			'ALTER TABLE IF EXISTS s.child',
+			'\tADD CONSTRAINT fk_child_parent',
+			'\tFOREIGN KEY (',
+			'\t\ta,',
+			'\t\t"order"',
+			'\t\t/* c */',
+			'\t)',
+			'\tREFERENCES s.parent (',
+			'\t\ta,',
+			'\t\t"order"',
+			'\t\t/* c */',
+			'\t)',
+			'\tMATCH FULL',
+			'\tON DELETE CASCADE',
+			'\tON UPDATE NO ACTION',
+			'\tDEFERRABLE INITIALLY DEFERRED;',
+		].join('\n'),
+		isActivated: true,
+	});
+});
+
+it('comments out only a deactivated separate foreign key', () => {
+	const active = ddlProvider.createForeignKey(relationship(), dbData, schemaData);
+	const deactivated = ddlProvider.createForeignKey(relationship({ isActivated: false }), dbData, schemaData);
+
+	expect(ddlProvider.commentIfDeactivated(active.statement, active)).toBe(active.statement);
+	expect(ddlProvider.commentIfDeactivated(deactivated.statement, deactivated)).toBe(
+		`/*\n${deactivated.statement} */\n`,
+	);
+});
+
+it('does not comment out a deactivated table a second time', () => {
+	const table = '/*\nCREATE TABLE s.t (\n\tid integer\n);\n */\n';
+
+	expect(ddlProvider.commentIfDeactivated(table, { isActivated: false })).toBe(table);
 });

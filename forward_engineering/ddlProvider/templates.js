@@ -44,16 +44,19 @@ module.exports = {
 	renameMaterializedView: 'ALTER MATERIALIZED VIEW IF EXISTS ${viewName} RENAME TO ${newName};',
 
 	addCheckConstraint:
-		'ALTER TABLE IF EXISTS ${tableName} ADD CONSTRAINT ${constraintName} CHECK (${expression})${noInherit};',
+		'ALTER TABLE IF EXISTS ${tableName}\n\tADD CONSTRAINT ${constraintName}\n\tCHECK (${expression})${noInherit};',
 
 	dropConstraint: 'ALTER TABLE IF EXISTS ${tableName} DROP CONSTRAINT IF EXISTS ${constraintName};',
 
 	createForeignKey:
-		'ALTER TABLE IF EXISTS ${foreignTable} ADD CONSTRAINT ${name} FOREIGN KEY (${foreignKey}) REFERENCES ${primaryTable}(${primaryKey})${match}${onDelete}${onUpdate}${deferrable}${deferrableConstraintCheckTime};',
+		'ALTER TABLE IF EXISTS ${foreignTable}\n' +
+		'\tADD CONSTRAINT ${name}\n' +
+		'\tFOREIGN KEY${foreignKey}\n' +
+		'\tREFERENCES ${primaryTable}${primaryKey}${match}${onDelete}${onUpdate}${deferrable}${deferrableConstraintCheckTime};',
 
 	dropForeignKey: 'ALTER TABLE ${tableName} DROP CONSTRAINT ${fkConstraintName};',
 
-	addPkConstraint: 'ALTER TABLE IF EXISTS ${tableName} ADD ${constraintStatement};',
+	addPkConstraint: 'ALTER TABLE IF EXISTS ${tableName}\n\tADD ${constraintStatement};',
 
 	dropTable: 'DROP TABLE IF EXISTS ${tableName};',
 
@@ -90,7 +93,7 @@ module.exports = {
 
 	index:
 		'CREATE${unique} INDEX${concurrently}${ifNotExist} ${name}\n' +
-		' ON${only} ${tableName}${using}${keys}${options};\n',
+		'\tON${only} ${tableName}${using}${keys}${options};\n',
 
 	dropIndex: 'DROP INDEX IF EXISTS ${indexName};\n',
 
