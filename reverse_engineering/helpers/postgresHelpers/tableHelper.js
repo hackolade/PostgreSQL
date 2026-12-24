@@ -152,7 +152,7 @@ const prepareTableConstraints = (constraintsResult, attributesWithPositions, tab
 						...entityConstraints,
 						primaryKey: [
 							...entityConstraints.primaryKey,
-							getPrimaryKeyConstraint(constraint, attributesWithPositions),
+							getPrimaryKeyConstraint(constraint, attributesWithPositions, tableIndexes),
 						],
 					};
 				case 'u':
@@ -175,26 +175,35 @@ const prepareTableConstraints = (constraintsResult, attributesWithPositions, tab
 	);
 };
 
-const getPrimaryKeyConstraint = (constraint, tableColumns) => {
+const getPrimaryKeyConstraint = (constraint, tableColumns, tableIndexes) => {
 	return {
 		constraintName: constraint.constraint_name,
 		compositePrimaryKey: _.map(constraint.constraint_keys, getColumnNameByPosition(tableColumns)),
-		indexStorageParameters: _.join(constraint.storage_parameters, ','),
-		indexTablespace: constraint.tablespace,
+		...getKeyConstraintOptions(constraint, getConstraintIndex(constraint, tableIndexes)),
 	};
 };
 
 const getUniqueKeyConstraint = (constraint, tableColumns, tableIndexes) => {
-	const indexWithConstraint = _.find(tableIndexes, index => index.indexname === constraint.constraint_name);
-	const nullsDistinct = indexWithConstraint?.index_indnullsnotdistinct ? 'NULLS NOT DISTINCT' : '';
+	const constraintIndex = getConstraintIndex(constraint, tableIndexes);
 
 	return {
 		constraintName: constraint.constraint_name,
 		compositeUniqueKey: _.map(constraint.constraint_keys, getColumnNameByPosition(tableColumns)),
+		...getKeyConstraintOptions(constraint, constraintIndex),
+		...(constraintIndex?.index_indnullsnotdistinct && { nullsDistinct: 'NULLS NOT DISTINCT' }),
+	};
+};
+
+const getConstraintIndex = (constraint, tableIndexes) => _.find(tableIndexes, { indexname: constraint.index_name });
+
+const getKeyConstraintOptions = (constraint, constraintIndex) => {
+	const indexInclude = constraintIndex ? getIncludedColumns(constraintIndex) : [];
+
+	return {
+		...(indexInclude.length > 0 && { indexInclude }),
 		indexStorageParameters: _.join(constraint.storage_parameters, ','),
 		indexTablespace: constraint.tablespace,
-		indexComment: constraint.description,
-		...(nullsDistinct && { nullsDistinct }),
+		indexComment: constraint.description ?? constraintIndex?.index_comment,
 	};
 };
 
@@ -205,6 +214,12 @@ const getCheckConstraint = constraint => {
 		noInherit: constraint.no_inherit,
 		constrDescription: constraint.description,
 	};
+};
+
+const excludeConstraintIndexes = (tableIndexes, tableConstraints) => {
+	const keyConstraints = _.filter(tableConstraints, ({ constraint_type }) => ['p', 'u'].includes(constraint_type));
+
+	return _.differenceWith(tableIndexes, keyConstraints, ({ indexname }, { index_name }) => indexname === index_name);
 };
 
 const prepareTableIndexes = tableIndexesResult => {
@@ -271,6 +286,8 @@ const getVectorIndexProperties = indexData => {
 	});
 };
 
+const getIncludedColumns = ({ columns, number_of_keys }) => columns.slice(number_of_keys).map(name => ({ name }));
+
 const getIndexKeys = indexData => {
 	const hasExpressions = _.some(
 		indexData.columns,
@@ -278,7 +295,7 @@ const getIndexKeys = indexData => {
 	);
 
 	const keyCount = indexData.number_of_keys;
-	const include = indexData.columns.slice(keyCount).map(name => ({ name }));
+	const include = getIncludedColumns(indexData);
 
 	if (hasExpressions) {
 		return { columns: [], indxExpression: mapIndexExpressions(indexData).slice(0, keyCount), include };
@@ -422,6 +439,7 @@ module.exports = {
 	checkHaveJsonTypes,
 	prepareTableConstraints,
 	prepareTableLevelData,
+	excludeConstraintIndexes,
 	prepareTableIndexes,
 	getSampleDocSize,
 	prepareTableInheritance,

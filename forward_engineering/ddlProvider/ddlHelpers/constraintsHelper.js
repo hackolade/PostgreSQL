@@ -5,6 +5,7 @@ const {
 	getColumnsList,
 	getMultilineColumnsList,
 	wrapInQuotes,
+	wrapComment,
 } = require('../../utils/general');
 const assignTemplates = require('../../utils/assignTemplates');
 const templates = require('../templates');
@@ -122,6 +123,38 @@ const createKeyConstraint =
 	};
 
 /**
+ * @param {{ constraintName?: string, tableName: string, comment?: string, isRemoved?: boolean }} params
+ * @returns {string}
+ */
+const getCommentOnConstraintStatement = ({ constraintName, tableName, comment, isRemoved = false }) => {
+	if (!constraintName || (!comment && !isRemoved)) {
+		return '';
+	}
+
+	return assignTemplates(templates.comment, {
+		object: 'CONSTRAINT',
+		objectName: `${wrapInQuotes(_.trim(constraintName))} ON ${tableName}`,
+		comment: isRemoved ? 'NULL' : wrapComment(comment),
+	});
+};
+
+/**
+ * @param {{ keyConstraints: object[], tableName: string, isParentActivated: boolean }} params
+ * @returns {string}
+ */
+const getKeyConstraintComments = ({ keyConstraints, tableName, isParentActivated }) => {
+	return keyConstraints
+		.filter(({ errorMessage }) => !errorMessage)
+		.map(({ name, comment, columns }) =>
+			commentIfDeactivated(getCommentOnConstraintStatement({ constraintName: name, tableName, comment }), {
+				isActivated: !isParentActivated || !checkAllKeysDeactivated(columns),
+			}),
+		)
+		.filter(Boolean)
+		.join('\n');
+};
+
+/**
  * Cleans the check constraint expression by removing surrounding parentheses and trimming whitespace.
  * @param expression {string}
  * @returns string
@@ -161,6 +194,7 @@ const createInlineCheckConstraint = checkConstraint => {
  *         }>,
  *         storageParameters: string,
  *         tablespace: string,
+ *         comment?: string,
  * }}
  * @return {{
  *     statement: string,
@@ -169,11 +203,18 @@ const createInlineCheckConstraint = checkConstraint => {
  * */
 const alterKeyConstraint = (tableName, isParentActivated, keyData) => {
 	const constraintStatementDto = createKeyConstraint(templates, isParentActivated, { isMultiline: true })(keyData);
+	const addConstraintStatement = assignTemplates(templates.addPkConstraint, {
+		constraintStatement: constraintStatementDto.statement.trim(),
+		tableName,
+	});
+	const commentStatement = getCommentOnConstraintStatement({
+		constraintName: keyData.name,
+		tableName,
+		comment: keyData.comment,
+	});
+
 	return {
-		statement: assignTemplates(templates.addPkConstraint, {
-			constraintStatement: constraintStatementDto.statement.trim(),
-			tableName,
-		}),
+		statement: commentStatement ? `${addConstraintStatement}\n${commentStatement}` : addConstraintStatement,
 		isActivated: constraintStatementDto.isActivated,
 	};
 };
@@ -240,6 +281,8 @@ module.exports = {
 	createKeyConstraint,
 	alterKeyConstraint,
 	dropKeyConstraint,
+	getCommentOnConstraintStatement,
+	getKeyConstraintComments,
 	getConstraintsWarnings,
 	additionalPropertiesForForeignKey,
 	cleanCheckConstraint,

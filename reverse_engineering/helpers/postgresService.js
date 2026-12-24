@@ -12,6 +12,7 @@ const {
 	prepareTableConstraints,
 	getSampleDocSize,
 	prepareTableLevelData,
+	excludeConstraintIndexes,
 	prepareTableIndexes,
 	prepareTableInheritance,
 } = require('./postgresHelpers/tableHelper');
@@ -275,7 +276,7 @@ module.exports = {
 		const description = getDescriptionFromResult(descriptionResult);
 		const inherits = prepareTableInheritance(schemaName, inheritsResult);
 		const tableConstraint = prepareTableConstraints(tableConstraintsResult, tableColumns, tableIndexesResult);
-		const tableIndexes = prepareTableIndexes(tableIndexesResult);
+		const tableIndexes = prepareTableIndexes(excludeConstraintIndexes(tableIndexesResult, tableConstraintsResult));
 		const relationships = prepareForeignKeys(tableForeignKeys, tableName, schemaName, tableColumns);
 
 		const tableData = {
