@@ -39,14 +39,14 @@ it('writes an inline foreign key with all its options', () => {
 		),
 	).toEqual({
 		statement:
-			'CONSTRAINT fk_child_parent FOREIGN KEY (parent_id) REFERENCES s.parent (id) MATCH SIMPLE ON DELETE CASCADE ON UPDATE NO ACTION DEFERRABLE INITIALLY DEFERRED',
+			'CONSTRAINT fk_child_parent FOREIGN KEY (parent_id)\n\t\tREFERENCES s.parent (id)\n\t\tMATCH SIMPLE\n\t\tON DELETE CASCADE\n\t\tON UPDATE NO ACTION\n\t\tDEFERRABLE INITIALLY DEFERRED',
 		isActivated: true,
 	});
 });
 
 it('writes an inline foreign key without a name', () => {
 	expect(ddlProvider.createForeignKeyConstraint(relationship({ name: '' }), dbData, schemaData)).toEqual({
-		statement: 'FOREIGN KEY (parent_id) REFERENCES s.parent (id)',
+		statement: 'FOREIGN KEY (parent_id)\n\t\tREFERENCES s.parent (id)',
 		isActivated: true,
 	});
 });
@@ -55,6 +55,18 @@ it('marks a deactivated foreign key', () => {
 	expect(
 		ddlProvider.createForeignKeyConstraint(relationship({ isActivated: false }), dbData, schemaData).isActivated,
 	).toBe(false);
+});
+
+it('keeps the columns of an inline composite foreign key on one line', () => {
+	const keys = [
+		{ name: 'a', isActivated: true },
+		{ name: 'order', isActivated: true },
+	];
+
+	expect(
+		ddlProvider.createForeignKeyConstraint(relationship({ foreignKey: keys, primaryKey: keys }), dbData, schemaData)
+			.statement,
+	).toBe('CONSTRAINT fk_child_parent FOREIGN KEY (a, "order")\n\t\tREFERENCES s.parent (a, "order")');
 });
 
 it('writes a separate foreign key', () => {
@@ -131,4 +143,42 @@ it('does not comment out a deactivated table a second time', () => {
 	const table = '/*\nCREATE TABLE s.t (\n\tid integer\n);\n */\n';
 
 	expect(ddlProvider.commentIfDeactivated(table, { isActivated: false })).toBe(table);
+});
+
+it('comments out all the lines of a deactivated inline foreign key', () => {
+	const customProperties = { relationshipOnDelete: 'CASCADE' };
+	const foreignKeyConstraints = [
+		relationship({ name: 'fk_active', customProperties }),
+		relationship({ name: 'fk_deactivated', customProperties, isActivated: false }),
+	].map(foreignKey => ddlProvider.createForeignKeyConstraint(foreignKey, dbData, schemaData));
+
+	expect(
+		ddlProvider.createTable(
+			{
+				name: 'child',
+				columns: ['parent_id integer'],
+				columnDefinitions: [{ name: 'parent_id', type: 'integer', isActivated: true }],
+				checkConstraints: [],
+				foreignKeyConstraints,
+				keyConstraints: [],
+				schemaData,
+				dbData,
+				partitioning: { compositePartitionKey: [] },
+				storage_parameter: { autovacuum: {}, toast: {} },
+			},
+			true,
+		),
+	).toBe(
+		[
+			'CREATE TABLE s.child (',
+			'\tparent_id integer,',
+			'\tCONSTRAINT fk_active FOREIGN KEY (parent_id)',
+			'\t\tREFERENCES s.parent (id)',
+			'\t\tON DELETE CASCADE',
+			'\t/* CONSTRAINT fk_deactivated FOREIGN KEY (parent_id)',
+			'\t\tREFERENCES s.parent (id)',
+			'\t\tON DELETE CASCADE */',
+			');\n',
+		].join('\n'),
+	);
 });

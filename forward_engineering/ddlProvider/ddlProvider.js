@@ -388,10 +388,10 @@ const ddlProvider = () => {
 				name: name ? `CONSTRAINT ${wrapInQuotes(name)}` : '',
 				foreignKey: areKeysActivated ? foreignKeysToString(foreignKey) : foreignActiveKeysToString(foreignKey),
 				primaryKey: areKeysActivated ? foreignKeysToString(primaryKey) : foreignActiveKeysToString(primaryKey),
-				onDelete: foreignOnDelete ? ` ON DELETE ${foreignOnDelete}` : '',
-				onUpdate: foreignOnUpdate ? ` ON UPDATE ${foreignOnUpdate}` : '',
-				match: foreignMatch ? ` MATCH ${foreignMatch}` : '',
-				deferrable: deferrable ? ` ${deferrable}` : '',
+				onDelete: foreignOnDelete ? `\n\t\tON DELETE ${foreignOnDelete}` : '',
+				onUpdate: foreignOnUpdate ? `\n\t\tON UPDATE ${foreignOnUpdate}` : '',
+				match: foreignMatch ? `\n\t\tMATCH ${foreignMatch}` : '',
+				deferrable: deferrable ? `\n\t\t${deferrable}` : '',
 				deferrableConstraintCheckTime:
 					deferrable === 'DEFERRABLE' && deferrableConstraintCheckTime
 						? ` ${deferrableConstraintCheckTime}`
